@@ -469,6 +469,11 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
           </div>
         </div>
       )}
+      <p style={{ marginTop: 14, padding: '10px 12px', borderRadius: 8, background: 'var(--surface-alt)', border: '1px dashed var(--border)', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+        {hi
+          ? 'नोट: यह स्कोर गणना और अनुमानित रैंक केवल आपके द्वारा दर्ज किए गए उत्तरों एवं ExamGati पर उपलब्ध डेटा पर आधारित है। यह आधिकारिक परिणाम (Official Result) नहीं है; अंतिम अंक, नॉर्मलाइजेशन (Normalization) एवं कट-ऑफ केवल संबंधित भर्ती बोर्ड (SSC / RRB / IBPS) द्वारा जारी आधिकारिक परिणाम के आधार पर ही मान्य होंगे।'
+          : 'Note: This score calculation and estimated rank are indicative and based solely on your submitted response data. This is not an official result; final marks, normalization, and cut-offs are governed strictly by the official recruiting board (SSC / RRB / IBPS).'}
+      </p>
     </div>
   )
 }

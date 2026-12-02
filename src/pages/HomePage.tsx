@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { DailyQuizCard } from '../components/DailyQuizCard'
-import { EXAM_GROUPS, STATE_EXAMS, STATES, type ExamGroup, type PracticeSubject } from '../contentData'
-import { getExamBlueprint } from '../syllabusData'
+import { getAllExamBlueprints } from '../data/syllabusBlueprint'
+import type { ExamGroup, PracticeSubject } from '../contentData'
 import type { OfficialNotice, Page } from '../types'
 
 interface HomePageProps {
@@ -21,245 +21,272 @@ export const HomePage: React.FC<HomePageProps> = ({
   hi,
   selectedExamGroup,
   selectedExamName,
-  selectedState,
   onSelectExam,
-  onSelectState,
   onQuickUrlSubmit,
   onStartExamMock,
   onNavigate,
   officialNotices
 }) => {
   const [quickUrl, setQuickUrl] = useState('')
-  const blueprint = getExamBlueprint(selectedExamName, selectedExamGroup)
-  const activeGroupObj = EXAM_GROUPS.find(g => g.id === selectedExamGroup) || EXAM_GROUPS[0]
-  const examOptions = selectedExamGroup === 'State' ? (STATE_EXAMS[selectedState] || ['State PSC']) : activeGroupObj.exams
+  const blueprints = getAllExamBlueprints()
 
-  const filteredNotices = officialNotices.filter(n => {
-    const t = String(n.headline || '').toLowerCase()
-    if (/iit|nit|iiit|university|college|semester|admission|school|b\.sc|b\.a\./.test(t)) return false
-    return true
-  })
+  // Strictly Focused Non-Tech One-Day Exam Groups (No RRB JE / No State PSC clutter)
+  const groups: { id: ExamGroup; labelHi: string; labelEn: string }[] = [
+    { id: 'SSC', labelHi: 'SSC परीक्षाएँ (SSC Exams)', labelEn: 'SSC Exams' },
+    { id: 'Railway', labelHi: 'रेलवे परीक्षाएँ (Railway Non-Tech)', labelEn: 'Railway Exams' },
+    { id: 'Banking', labelHi: 'बैंकिंग परीक्षाएँ (Banking Exams)', labelEn: 'Banking Exams' },
+    { id: 'Police', labelHi: 'पुलिस भर्ती (Police Exams)', labelEn: 'Police Exams' }
+  ]
+
+  const activeGroup: ExamGroup = groups.some(g => g.id === selectedExamGroup) ? selectedExamGroup : 'SSC'
+  const groupExams = blueprints.filter(b => b.group === activeGroup)
+  const activeBlueprint = blueprints.find(b => b.name === selectedExamName) || groupExams[0] || blueprints[0]
+
+  // Filter out non-exam notices (IISER, Walk-in, District Tribal Member, College admissions)
+  const filteredNotices = officialNotices
+    .filter(n => {
+      const t = String(n.headline || '').toLowerCase()
+      if (/iiser|walkin|walk-in|tribal|non-official|iit|nit|iiit|university|college|semester|admission|school|b\.sc|b\.a\./.test(t)) {
+        return false
+      }
+      return true
+    })
+    .slice(0, 6)
+
+  function getNoticeBadge(headline: string) {
+    const h = headline.toLowerCase()
+    if (/result|merit list/.test(h)) return { label: hi ? 'रिजल्ट जारी (Result Out)' : 'Result Out', color: '#7c3aed' }
+    if (/admit card|hall ticket|skill test/.test(h)) return { label: hi ? 'एडमिट कार्ड (Admit Card)' : 'Admit Card', color: '#d97706' }
+    if (/answer key|omr/.test(h)) return { label: hi ? 'आंसर की (Answer Key)' : 'Answer Key', color: '#2563eb' }
+    return { label: hi ? 'नई भर्ती (New Vacancy)' : 'New Vacancy', color: '#059669' }
+  }
 
   const handleQuickSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (quickUrl.trim()) onQuickUrlSubmit(quickUrl.trim())
-    else onNavigate('score')
   }
 
   return (
-    <div className="eg-container">
-      {/* SINGLE CLEAN TARGET EXAM BAR */}
-      <section className="eg-card" style={{ marginBottom: 18, padding: '14px 16px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 10 }}>
-          <strong style={{ fontSize: '0.94rem', color: 'var(--primary)' }}>
-            {hi ? `🎯 चुनी गई परीक्षा: ${selectedExamName}` : `🎯 Target Exam: ${selectedExamName}`}
+    <div className="eg-container" style={{ paddingTop: 14, paddingBottom: 24 }}>
+      {/* 1. Focused Target Exam Selector */}
+      <section className="eg-card" style={{ marginBottom: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+          <strong style={{ fontSize: '0.92rem' }}>
+            🎯 {hi ? `लक्ष्य परीक्षा (Target Exam): ${activeBlueprint.name}` : `Target Exam: ${activeBlueprint.name}`}
           </strong>
-          {selectedExamGroup === 'State' && (
-            <select
-              value={selectedState}
-              onChange={e => {
-                const st = e.target.value
-                onSelectState(st)
-                onSelectExam('State', STATE_EXAMS[st]?.[0] || 'State PSC')
-              }}
-              style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-alt)', color: 'var(--text)', fontWeight: 600 }}
-            >
-              {STATES.map(st => <option key={st} value={st}>{st}</option>)}
-            </select>
-          )}
+          <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+            {hi ? 'चयनित परीक्षा के अनुसार सिलेबस, क्विज़ और स्कोर कैलकुलेटर सेट होंगे' : 'Syllabus, quizzes & score calculator adapt to your selected exam'}
+          </span>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
-          {EXAM_GROUPS.map(g => (
-            <button
-              key={g.id}
-              type="button"
-              onClick={() => onSelectExam(g.id, g.id === 'State' ? (STATE_EXAMS[selectedState]?.[0] || 'State PSC') : (g.exams[0] || selectedExamName))}
-              style={{
-                padding: '6px 12px', borderRadius: 999, fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
-                border: selectedExamGroup === g.id ? '1.5px solid var(--primary)' : '1px solid var(--border)',
-                background: selectedExamGroup === g.id ? 'var(--primary)' : 'var(--surface-alt)',
-                color: selectedExamGroup === g.id ? '#fff' : 'var(--text)'
-              }}
-            >
-              {hi ? g.titleHi : g.titleEn}
-            </button>
-          ))}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+          {groups.map(g => {
+            const isSel = activeGroup === g.id
+            const firstExam = blueprints.find(b => b.group === g.id)?.name || 'SSC CGL'
+            return (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => onSelectExam(g.id, firstExam)}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: 8,
+                  border: '1px solid var(--border)',
+                  background: isSel ? 'var(--accent)' : 'var(--surface-alt)',
+                  color: isSel ? '#fff' : 'var(--text)',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                {hi ? g.labelHi : g.labelEn}
+              </button>
+            )
+          })}
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          {examOptions.map(ex => (
-            <button
-              key={ex}
-              type="button"
-              onClick={() => onSelectExam(selectedExamGroup, ex)}
-              style={{
-                padding: '5px 11px', borderRadius: 8, fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer',
-                border: selectedExamName === ex ? '1.5px solid var(--accent)' : '1px solid var(--border)',
-                background: selectedExamName === ex ? 'rgba(249, 115, 22, 0.12)' : 'transparent',
-                color: selectedExamName === ex ? 'var(--accent)' : 'var(--text-muted)'
-              }}
-            >
-              {ex}
-            </button>
-          ))}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {groupExams.map(ex => {
+            const isSel = activeBlueprint.name === ex.name
+            return (
+              <button
+                key={ex.id}
+                type="button"
+                onClick={() => onSelectExam(activeGroup, ex.name)}
+                style={{
+                  padding: '5px 11px',
+                  borderRadius: 999,
+                  border: isSel ? '1.5px solid var(--accent)' : '1px solid var(--border)',
+                  background: isSel ? 'rgba(37, 99, 235, 0.1)' : 'var(--surface)',
+                  color: isSel ? 'var(--accent)' : 'var(--text)',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                {ex.name}
+              </button>
+            )
+          })}
         </div>
       </section>
 
-      {/* HERO + SAMPLE SCORECARD */}
-      <section className="eg-card" style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
-          <div style={{ flex: '1 1 300px' }}>
-            <span className="eg-badge accent" style={{ marginBottom: 8 }}>
-              {hi ? '2026 परीक्षा तैयारी एवं स्कोर विश्लेषण' : '2026 Exam Preparation & Score Analysis'}
-            </span>
-            <h1 style={{ margin: '0 0 8px', fontSize: '1.45rem', lineHeight: 1.3 }}>
-              {hi
-                ? `${selectedExamName} के नवीनतम पैटर्न पर मॉक टेस्ट, PYQ और तुरंत Answer Key स्कोर`
-                : `${selectedExamName} 2026 Pattern Mock Tests, Shift-wise PYQs & Instant Score Calculator`}
-            </h1>
-            <p style={{ margin: '0 0 12px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-              {hi
-                ? 'आपकी Answer Key URL या PDF से नेगेटिव मार्किंग सहित सेक्शन-वार नंबर और एक्यूरेसी तुरंत निकालें। (अपलोड की गई PDF सर्वर पर सेव नहीं होती।)'
-                : 'Calculate exact negative-marked section scores and accuracy from your response-sheet URL or PDF in 2 seconds. (Uploaded PDFs are never permanently stored.)'}
-            </p>
-            <form onSubmit={handleQuickSubmit} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <input
-                type="url"
-                value={quickUrl}
-                onChange={e => setQuickUrl(e.target.value)}
-                placeholder={hi ? 'DigiAlm / SSC / RRB Answer Key URL पेस्ट करें...' : 'Paste official Answer Key URL...'}
-                style={{ flex: '1 1 220px', padding: '9px 12px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface-alt)', color: 'var(--text)' }}
-              />
-              <button type="submit" className="eg-btn-primary">
-                {hi ? 'तुरंत स्कोर देखें →' : 'Check Score Now →'}
-              </button>
-              <button type="button" className="eg-icon-btn" style={{ width: 'auto', padding: '9px 14px', fontWeight: 700 }} onClick={() => onNavigate('score')}>
-                {hi ? 'PDF अपलोड करें' : 'Upload PDF'}
-              </button>
-            </form>
+      {/* 2. Hero Score Calculator & Quick Actions */}
+      <section className="eg-card" style={{ marginBottom: 16 }}>
+        <span className="eg-badge accent">
+          {hi ? '2026 परीक्षा तैयारी एवं स्कोर विश्लेषण (Exam Analysis)' : '2026 Exam Preparation & Score Analysis'}
+        </span>
+        <h1 style={{ fontSize: '1.4rem', margin: '8px 0 6px' }}>
+          {hi
+            ? `${activeBlueprint.name} 2026 पैटर्न मॉक टेस्ट, शिफ्ट-वार PYQ और त्वरित स्कोर कैलकुलेटर`
+            : `${activeBlueprint.name} 2026 Pattern Mock Tests, Shift-wise PYQs & Instant Score Calculator`}
+        </h1>
+        <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 12px' }}>
+          {hi
+            ? 'अपनी आधिकारिक उत्तर कुंजी (Answer Key) URL या PDF से 2 सेकंड में सटीक नेगेटिव मार्किंग सहित स्कोर और सेक्शन-वार विश्लेषण देखें।'
+            : 'Calculate exact negative-marked section scores and accuracy from your response-sheet URL or PDF in 2 seconds.'}
+        </p>
+
+        <form onSubmit={handleQuickSubmit} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+          <input
+            type="text"
+            value={quickUrl}
+            onChange={e => setQuickUrl(e.target.value)}
+            placeholder={hi ? 'आधिकारिक Answer Key URL यहाँ पेस्ट करें...' : 'Paste official Answer Key URL...'}
+            style={{ flex: '1 1 260px', padding: '9px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-alt)', color: 'var(--text)', fontSize: '0.85rem' }}
+          />
+          <button type="submit" className="eg-btn-primary">
+            {hi ? 'स्कोर जाँचें (Check Score) →' : 'Check Score Now →'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('score')}
+            style={{ padding: '9px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-alt)', color: 'var(--text)', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer' }}
+          >
+            {hi ? 'PDF अपलोड करें (Upload PDF)' : 'Upload PDF'}
+          </button>
+        </form>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10 }}>
+          <div onClick={() => onNavigate('score')} style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface-alt)', cursor: 'pointer' }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--accent)' }}>URL + PDF + MANUAL</div>
+            <div style={{ fontWeight: 800, fontSize: '0.92rem', margin: '3px 0' }}>{hi ? 'आंसर-की स्कोर कैलकुलेटर' : 'Answer-Key Score Calculator'}</div>
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{hi ? 'सटीक अंक, नेगेटिव मार्किंग व सेक्शन विश्लेषण' : 'Exact marks, negative marking & section breakdown'}</div>
           </div>
 
-          <div style={{ flex: '1 1 260px', padding: 14, borderRadius: 12, background: 'var(--surface-alt)', border: '1px solid var(--border)' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--primary)', marginBottom: 6 }}>
-              {hi ? `उदाहरण स्कोरकार्ड · ${selectedExamName}` : `SAMPLE SCORECARD · ${selectedExamName}`}
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-              <div><div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Net Score</div><strong style={{ fontSize: '1.22rem', color: '#10b981' }}>142.5 / 200</strong></div>
-              <div><div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Accuracy</div><strong style={{ fontSize: '1.08rem' }}>84.2%</strong></div>
-              <div><div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Correct / Wrong</div><strong style={{ fontSize: '0.92rem' }}>76 ✔ · 14 ✘</strong></div>
-            </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', borderTop: '1px dashed var(--border)', paddingTop: 6 }}>
-              Maths: 41.5/50 · Reasoning: 44.0/50 · GK/CA: 31.0/50 · Eng: 26.0/50
-            </div>
+          <div onClick={() => onStartExamMock()} style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface-alt)', cursor: 'pointer' }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--accent)' }}>CBT EXAM PATTERN</div>
+            <div style={{ fontWeight: 800, fontSize: '0.92rem', margin: '3px 0' }}>{hi ? `${activeBlueprint.name} 2026 मॉक टेस्ट` : `${activeBlueprint.name} 2026 Pattern Mocks`}</div>
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{hi ? 'नवीनतम आधिकारिक सिलेबस पर आधारित लाइव टाइमर टेस्ट' : 'Full CBT timer tests per latest official syllabus'}</div>
+          </div>
+
+          <div onClick={() => onNavigate('papers')} style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface-alt)', cursor: 'pointer' }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--accent)' }}>EXAMGATI VERIFIED ARCHIVE</div>
+            <div style={{ fontWeight: 800, fontSize: '0.92rem', margin: '3px 0' }}>{hi ? 'शिफ्ट-वार पिछले वर्ष के पेपर (PYQ)' : 'Original Shift-wise PYQ Papers'}</div>
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{hi ? '100% प्रश्नों व चरणबद्ध हल सहित असली शिफ्ट पेपर' : 'Authentic past-year shift papers with solutions'}</div>
+          </div>
+
+          <div onClick={() => onNavigate('current')} style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface-alt)', cursor: 'pointer' }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--accent)' }}>DATE-WISE EXAM CAPSULE</div>
+            <div style={{ fontWeight: 800, fontSize: '0.92rem', margin: '3px 0' }}>{hi ? `${activeBlueprint.name} करंट अफेयर्स` : `${activeBlueprint.name} Current Affairs`}</div>
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{hi ? 'स्थान, राज्य, मंत्री व मुख्य तथ्यों सहित दैनिक कैप्सूल' : 'Exam-syllabus filtered daily exam-capsule points'}</div>
           </div>
         </div>
       </section>
 
-      {/* 4 CLEAN FEATURE CARDS (NO ROBOTIC LABELS) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, marginBottom: 20 }}>
-        <div className="eg-card" style={{ cursor: 'pointer' }} onClick={() => onNavigate('score')}>
-          <span className="eg-badge accent">URL + PDF + Manual</span>
-          <h3 style={{ margin: '8px 0 4px', fontSize: '1.02rem' }}>{hi ? 'आंसर-की स्कोर कैलकुलेटर' : 'Answer-Key Score Calculator'}</h3>
-          <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-            {hi ? 'सही, गलत, नेगेटिव मार्किंग और सेक्शन-वार विश्लेषण' : 'Exact marks, negative marking & section breakdown'}
-          </p>
-        </div>
+      {/* 3. Systematic 2-Tab Daily Quiz */}
+      <DailyQuizCard hi={hi} selectedExamName={activeBlueprint.name} onOpenMock={() => onStartExamMock()} />
 
-        <div className="eg-card" style={{ cursor: 'pointer' }} onClick={() => onNavigate('tests')}>
-          <span className="eg-badge">{hi ? '10-प्रश्न फ्री ट्रायल' : '10-Q Free Trial'}</span>
-          <h3 style={{ margin: '8px 0 4px', fontSize: '1.02rem' }}>{hi ? `${selectedExamName} 2026 पैटर्न मॉक` : `${selectedExamName} 2026 Pattern Mocks`}</h3>
-          <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-            {hi ? 'नवीनतम आधिकारिक सिलेबस के अनुसार CBT टाइमर टेस्ट' : 'Full CBT timer tests per latest official syllabus'}
-          </p>
-        </div>
-
-        <div className="eg-card" style={{ cursor: 'pointer' }} onClick={() => onNavigate('papers')}>
-          <span className="eg-badge">2018–2025 Archive</span>
-          <h3 style={{ margin: '8px 0 4px', fontSize: '1.02rem' }}>{hi ? 'असली शिफ्ट-वार PYQ पेपर्स' : 'Original Shift-wise PYQ Papers'}</h3>
-          <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-            {hi ? 'पिछले वर्षों के वास्तविक प्रश्न पत्र हल और व्याख्या सहित' : 'Authentic past-year shift papers with solutions'}
-          </p>
-        </div>
-
-        <div className="eg-card" style={{ cursor: 'pointer' }} onClick={() => onNavigate('current')}>
-          <span className="eg-badge">{hi ? 'डेली + मंथली PDF' : 'Daily + Monthly PDF'}</span>
-          <h3 style={{ margin: '8px 0 4px', fontSize: '1.02rem' }}>{hi ? `${selectedExamName} करंट अफेयर्स` : `${selectedExamName} Current Affairs`}</h3>
-          <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-            {hi ? 'परीक्षा के सिलेबस के अनुसार दैनिक समाचार व मासिक बुक' : 'Exam-syllabus filtered daily news & monthly book'}
-          </p>
-        </div>
-      </div>
-
-      {/* EXAM-SPECIFIC DAILY QUIZ (CURRENT AFFAIRS + SUBJECT TABS) */}
-      <DailyQuizCard hi={hi} examGroup={selectedExamGroup} examName={selectedExamName} onUnlockFullMocks={() => onNavigate('tests')} />
-
-      {/* SELECTED EXAM OFFICIAL 2026 PATTERN & WEIGHTAGE */}
-      <section className="eg-card" style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+      {/* 4. Official Exam Pattern & Clean Topic Badges */}
+      <section className="eg-card" style={{ marginBottom: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
           <div>
-            <span className="eg-badge accent" style={{ marginBottom: 4 }}>{hi ? '2026 आधिकारिक परीक्षा पैटर्न' : '2026 Official Exam Pattern'}</span>
-            <h2 style={{ margin: 0, fontSize: '1.15rem' }}>
-              {selectedExamName} — {hi ? 'विषय-वार वेटेज और सिलेबस' : 'Subject Weightage & Syllabus'}
+            <span className="eg-badge accent">{hi ? '2026 आधिकारिक परीक्षा पैटर्न (Exam Pattern)' : '2026 Official Exam Pattern'}</span>
+            <h2 style={{ margin: '6px 0 2px', fontSize: '1.15rem' }}>
+              {hi ? `${activeBlueprint.name} — विषय भार एवं सिलेबस (Syllabus)` : `${activeBlueprint.name} — Subject Weightage & Syllabus`}
             </h2>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              {hi
+                ? `कुल प्रश्न: ${activeBlueprint.totalQuestions} · समय: ${activeBlueprint.durationMinutes} मिनट · मार्किंग: +${activeBlueprint.positiveMark} / -${activeBlueprint.negativeMark}`
+                : `Total Questions: ${activeBlueprint.totalQuestions} · Duration: ${activeBlueprint.durationMinutes} min · Marking: +${activeBlueprint.positiveMark} / -${activeBlueprint.negativeMark}`}
+            </div>
           </div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            
-            <button type="button" className="eg-btn-primary" onClick={() => onStartExamMock()}>
-              {hi ? `${selectedExamName} मॉक शुरू करें` : `Start ${selectedExamName} Mock`}
-            </button>
-          </div>
+          <button type="button" className="eg-btn-primary" onClick={() => onStartExamMock()}>
+            {hi ? `${activeBlueprint.name} मॉक शुरू करें` : `Start ${activeBlueprint.name} Mock`}
+          </button>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginBottom: 14, fontSize: '0.88rem', fontWeight: 700 }}>
-          <span>{hi ? `कुल प्रश्न: ${blueprint.totalQuestions}` : `Total Questions: ${blueprint.totalQuestions}`}</span>
-          <span>• {hi ? `समय: ${blueprint.durationMinutes} min` : `Duration: ${blueprint.durationMinutes} min`}</span>
-          <span>• {hi ? `मार्किंग: +${blueprint.positiveMarks} / -${blueprint.negativeMarks}` : `Marking: +${blueprint.positiveMarks} / -${blueprint.negativeMarks}`}</span>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-          {blueprint.sections.map(sec => (
-            <div key={sec.subject} style={{ padding: 12, borderRadius: 12, background: 'var(--surface-alt)', border: '1px solid var(--border)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, marginBottom: 4 }}>
-                <span>{hi ? sec.subject : sec.subject}</span>
-                <span style={{ color: 'var(--primary)' }}>{sec.weightage}%</span>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 12 }}>
+          {activeBlueprint.subjects.map(sub => (
+            <div key={sub.key} style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface-alt)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 10 }}>
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <strong style={{ fontSize: '0.9rem' }}>{hi ? sub.nameHi : sub.nameEn}</strong>
+                  <span style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--accent)' }}>{sub.weightage}</span>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                  {(hi ? sub.topicsHi : sub.topicsEn).map((topic, ti) => (
+                    <span
+                      key={ti}
+                      style={{
+                        display: 'inline-block',
+                        padding: '3px 9px',
+                        borderRadius: 999,
+                        background: 'var(--surface)',
+                        border: '1px solid var(--border)',
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        lineHeight: 1.35
+                      }}
+                    >
+                      {topic}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <p style={{ margin: '0 0 10px', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                {hi ? sec.topicsHi : sec.topicsEn}
-              </p>
-              <button type="button" className="eg-icon-btn" style={{ width: '100%', padding: '6px 10px', fontSize: '0.8rem', fontWeight: 700 }} onClick={() => onStartExamMock()}>
-                {hi ? 'टॉपिक प्रैक्टिस करें →' : 'Practice Subject →'}
+
+              <button
+                type="button"
+                onClick={() => onStartExamMock(sub.key as PracticeSubject)}
+                style={{ alignSelf: 'flex-start', background: 'none', border: 'none', color: 'var(--accent)', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer', padding: 0 }}
+              >
+                {hi ? 'विषय अभ्यास करें (Practice) →' : 'Practice Subject →'}
               </button>
             </div>
           ))}
         </div>
       </section>
 
-      {/* CLEAN GOVT JOB ALERTS */}
+      {/* 5. Clean Govt Recruitment Alerts with Distinct Status Badges */}
       <section className="eg-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <div>
-            <span className="eg-badge accent" style={{ marginBottom: 4 }}>{hi ? '2026 सरकारी भर्ती अलर्ट्स' : '2026 Govt Recruitment Alerts'}</span>
-            <h2 style={{ margin: 0, fontSize: '1.15rem' }}>
-              {hi ? 'नवीनतम सरकारी नौकरी, एडमिट कार्ड और रिजल्ट' : 'Latest Govt Vacancies, Admit Cards & Results'}
-            </h2>
-          </div>
+        <span className="eg-badge accent">{hi ? '2026 सरकारी भर्ती अलर्ट (Recruitment Alerts)' : '2026 Govt Recruitment Alerts'}</span>
+        <h2 style={{ margin: '6px 0 12px', fontSize: '1.15rem' }}>
+          {hi ? 'नवीनतम सरकारी भर्तियाँ, एडमिट कार्ड एवं रिजल्ट' : 'Latest Govt Vacancies, Admit Cards & Results'}
+        </h2>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 10 }}>
+          {filteredNotices.map((n, idx) => {
+            const badge = getNoticeBadge(n.headline)
+            return (
+              <div key={idx} style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface-alt)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+                <div>
+                  <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 6, background: badge.color, color: '#fff', fontSize: '0.7rem', fontWeight: 800, marginBottom: 6 }}>
+                    {badge.label}
+                  </span>
+                  <div style={{ fontWeight: 700, fontSize: '0.86rem', lineHeight: 1.4 }}>{n.headline}</div>
+                </div>
+                <a
+                  href={n.portalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--accent)', textDecoration: 'none' }}
+                >
+                  {hi ? 'आधिकारिक सूचना देखें (Official Notice) ↗' : 'View Official Notice ↗'}
+                </a>
+              </div>
+            )
+          })}
         </div>
-        {filteredNotices.length === 0 ? (
-          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-            {hi ? 'नवीनतम सरकारी भर्ती अधिसूचनाएँ अपडेट की जा रही हैं...' : 'Refreshing latest government recruitment notifications...'}
-          </p>
-        ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
-            {filteredNotices.slice(0, 6).map(n => (
-              <a key={n.id} href={n.portalUrl} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', color: 'inherit', padding: 12, borderRadius: 12, background: 'var(--surface-alt)', border: '1px solid var(--border)', display: 'block' }}>
-                <div style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--primary)', marginBottom: 4 }}>{n.examName}</div>
-                <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: 6 }}>{n.headline}</div>
-                <span style={{ fontSize: '0.78rem', color: 'var(--accent)', fontWeight: 700 }}>{hi ? 'नोटिफिकेशन देखें ↗' : 'View Official Notice ↗'}</span>
-              </a>
-            ))}
-          </div>
-        )}
       </section>
     </div>
   )

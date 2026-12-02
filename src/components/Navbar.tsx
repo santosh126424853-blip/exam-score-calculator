@@ -6,9 +6,9 @@ interface NavbarProps {
   onNavigate: (page: Page) => void
   hi: boolean
   onToggleLang: () => void
-  theme: 'light' | 'dark'
+  theme: 'dark' | 'light'
   onToggleTheme: () => void
-  selectedExamName: string
+  selectedExamName?: string
   authUser: AuthUser | null
 }
 
@@ -19,76 +19,85 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleLang,
   theme,
   onToggleTheme,
-  selectedExamName,
   authUser
 }) => {
-  const navItems: Array<{ id: Page; labelHi: string; labelEn: string; icon: string }> = [
-    { id: 'home', labelHi: 'होम', labelEn: 'Home', icon: '⌂' },
-    { id: 'score', labelHi: 'स्कोर कैलकुलेटर', labelEn: 'Score Calculator', icon: '▤' },
-    { id: 'tests', labelHi: 'मॉक टेस्ट', labelEn: 'Mock Tests', icon: '◷' },
-    { id: 'papers', labelHi: 'PYQ पेपर्स', labelEn: 'PYQ Papers', icon: '▣' },
-    { id: 'current', labelHi: 'करंट अफेयर्स', labelEn: 'Current Affairs', icon: '◉' }
+  const navItems: { id: Page; labelEn: string; labelHi: string }[] = [
+    { id: 'home', labelEn: 'Home', labelHi: 'होम (Home)' },
+    { id: 'score', labelEn: 'Score Calculator', labelHi: 'स्कोर कैलकुलेटर (Score)' },
+    { id: 'tests', labelEn: 'Mock Tests', labelHi: 'मॉक टेस्ट (Mocks)' },
+    { id: 'papers', labelEn: 'PYQ Papers', labelHi: 'PYQ पेपर्स' },
+    { id: 'current', labelEn: 'Current Affairs', labelHi: 'करंट अफेयर्स (CA)' }
   ]
 
-  return (
-    <>
-      <header className="eg-header no-print">
-        <div className="eg-container eg-header-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <button type="button" className="eg-brand" onClick={() => onNavigate('home')}>
-              <img src="/examgati-logo.svg" alt="ExamGati" />
-            </button>
-            <button
-              type="button"
-              className="eg-exam-pill"
-              onClick={() => onNavigate('home')}
-              title={hi ? 'मुख्य परीक्षा बदलें' : 'Change Target Exam'}
-            >
-              <span>{selectedExamName}</span>
-              <span>▾</span>
-            </button>
-          </div>
+  const userLabel = authUser
+    ? (authUser.email ? authUser.email.split('@')[0] : authUser.phone || 'Account')
+    : (hi ? 'लॉगिन (Login)' : 'Login')
 
-          <nav className="eg-nav-desktop" aria-label="Primary">
-            {navItems.map(item => (
+  return (
+    <header style={{ position: 'sticky', top: 0, zIndex: 40, background: 'var(--surface)', borderBottom: '1px solid var(--border)' }}>
+      <div className="eg-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingTop: 10, paddingBottom: 10, flexWrap: 'wrap' }}>
+        <div
+          onClick={() => onNavigate('home')}
+          style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontWeight: 900, fontSize: '1.15rem', letterSpacing: '-0.02em' }}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: 8, background: 'var(--accent)', color: '#fff', fontSize: '0.9rem' }}>
+            EG
+          </span>
+          <span>ExamGati</span>
+        </div>
+
+        <nav style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          {navItems.map(item => {
+            const active = page === item.id
+            return (
               <button
                 key={item.id}
                 type="button"
-                className={`eg-nav-btn ${page === item.id ? 'active' : ''}`}
                 onClick={() => onNavigate(item.id)}
+                style={{
+                  padding: '6px 11px',
+                  borderRadius: 8,
+                  border: active ? '1px solid var(--accent)' : '1px solid transparent',
+                  background: active ? 'var(--accent)' : 'transparent',
+                  color: active ? '#fff' : 'var(--text)',
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
               >
                 {hi ? item.labelHi : item.labelEn}
               </button>
-            ))}
-          </nav>
+            )
+          })}
+        </nav>
 
-          <div className="eg-header-actions">
-            <button type="button" className="eg-icon-btn" onClick={onToggleLang}>
-              {hi ? 'EN' : 'हिन्दी'}
-            </button>
-            <button type="button" className="eg-icon-btn" onClick={onToggleTheme} aria-label="Theme">
-              {theme === 'dark' ? '☀' : '☾'}
-            </button>
-            <button type="button" className="eg-btn-primary" onClick={() => onNavigate('account')}>
-              {authUser ? (hi ? 'अकाउंट' : 'Account') : (hi ? 'लॉगिन' : 'Login')}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <nav className="eg-bottom-nav no-print" aria-label="Mobile Navigation">
-        {navItems.map(item => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <button
-            key={item.id}
             type="button"
-            className={`eg-bottom-btn ${page === item.id ? 'active' : ''}`}
-            onClick={() => onNavigate(item.id)}
+            onClick={onToggleLang}
+            title={hi ? 'Switch to English' : 'हिन्दी में बदलें'}
+            style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-alt)', color: 'var(--text)', fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer' }}
           >
-            <span className="eg-bottom-icon">{item.icon}</span>
-            <span>{hi ? item.labelHi.split(' ')[0] : item.labelEn.split(' ')[0]}</span>
+            {hi ? 'English' : 'हिन्दी'}
           </button>
-        ))}
-      </nav>
-    </>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            title="Toggle Theme"
+            style={{ padding: '5px 9px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-alt)', color: 'var(--text)', fontSize: '0.82rem', cursor: 'pointer' }}
+          >
+            {theme === 'dark' ? '☀️' : '☾'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('account')}
+            className="eg-btn-primary"
+            style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+          >
+            {userLabel}
+          </button>
+        </div>
+      </div>
+    </header>
   )
 }
