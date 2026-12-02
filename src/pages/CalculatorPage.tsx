@@ -64,8 +64,8 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
 }) => {
   const [mode, setMode] = useState<InputMode>('html-link')
   const [urlInput, setUrlInput] = useState(initialUrl || '')
-  const [positive, setPositive] = useState('1')
-  const [negative, setNegative] = useState('0.25')
+  const [positive, setPositive] = useState<number>(2)
+  const [negative, setNegative] = useState<number>(0.5)
   const [exam, setExam] = useState<ExamIdentity>({ examName: selectedExamName, examDate: '', shift: '', set: '' })
   const [keyRows, setKeyRows] = useState<AnswerRow[]>([])
   const [responseRows, setResponseRows] = useState<AnswerRow[]>([])
@@ -96,8 +96,8 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
       }))
     }
     if (parsed.markingScheme) {
-      setPositive(String(parsed.markingScheme.marksPerCorrect))
-      setNegative(String(parsed.markingScheme.negativeMarksPerWrong))
+      setPositive(Number(parsed.markingScheme.marksPerCorrect) || 0)
+      setNegative(Number(parsed.markingScheme.negativeMarksPerWrong) || 0)
     }
     if (parsed.answerKey.length) setKeyRows(parsed.answerKey)
     if (parsed.responses.length) setResponseRows(parsed.responses)
@@ -342,11 +342,11 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
           </div>
           <div>
             <label className="eg-label">{hi ? 'सही अंक (+)' : 'Positive (+)'}</label>
-            <input className="eg-input" type="number" step="0.25" value={positive} onChange={e => setPositive(e.target.value)} />
+            <input className="eg-input" type="number" step="0.25" value={positive} onChange={e => setPositive(Number(e.target.value))} />
           </div>
           <div>
             <label className="eg-label">{hi ? 'नेगेटिव (-)' : 'Negative (-)'}</label>
-            <input className="eg-input" type="number" step="0.01" value={negative} onChange={e => setNegative(e.target.value)} />
+            <input className="eg-input" type="number" step="0.01" value={negative} onChange={e => setNegative(Number(e.target.value))} />
           </div>
         </div>
 
