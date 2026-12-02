@@ -21,7 +21,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   hi,
   selectedExamGroup,
   selectedExamName,
-  onSelectExam,
+  onSelectExam: _onSelectExam,
   onQuickUrlSubmit,
   onStartExamMock,
   onNavigate,
@@ -53,14 +53,6 @@ export const HomePage: React.FC<HomePageProps> = ({
     })
     .slice(0, 6)
 
-  function getNoticeBadge(headline: string) {
-    const h = headline.toLowerCase()
-    if (/result|merit list/.test(h)) return { label: hi ? 'रिजल्ट जारी (Result Out)' : 'Result Out', color: '#7c3aed' }
-    if (/admit card|hall ticket|skill test/.test(h)) return { label: hi ? 'एडमिट कार्ड (Admit Card)' : 'Admit Card', color: '#d97706' }
-    if (/answer key|omr/.test(h)) return { label: hi ? 'आंसर की (Answer Key)' : 'Answer Key', color: '#2563eb' }
-    return { label: hi ? 'नई भर्ती (New Vacancy)' : 'New Vacancy', color: '#059669' }
-  }
-
   const handleQuickSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (quickUrl.trim()) onQuickUrlSubmit(quickUrl.trim())
@@ -68,69 +60,6 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   return (
     <div className="eg-container" style={{ paddingTop: 14, paddingBottom: 24 }}>
-      {/* 1. Focused Target Exam Selector */}
-      <section className="eg-card" style={{ marginBottom: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
-          <strong style={{ fontSize: '0.92rem' }}>
-            🎯 {hi ? `लक्ष्य परीक्षा (Target Exam): ${activeBlueprint.name}` : `Target Exam: ${activeBlueprint.name}`}
-          </strong>
-          <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-            {hi ? 'चयनित परीक्षा के अनुसार सिलेबस, क्विज़ और स्कोर कैलकुलेटर सेट होंगे' : 'Syllabus, quizzes & score calculator adapt to your selected exam'}
-          </span>
-        </div>
-
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-          {groups.map(g => {
-            const isSel = activeGroup === g.id
-            const firstExam = blueprints.find(b => b.group === g.id)?.name || 'SSC CGL'
-            return (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => onSelectExam(g.id, firstExam)}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: 8,
-                  border: '1px solid var(--border)',
-                  background: isSel ? 'var(--accent)' : 'var(--surface-alt)',
-                  color: isSel ? '#fff' : 'var(--text)',
-                  fontSize: '0.8rem',
-                  fontWeight: 700,
-                  cursor: 'pointer'
-                }}
-              >
-                {hi ? g.labelHi : g.labelEn}
-              </button>
-            )
-          })}
-        </div>
-
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {groupExams.map(ex => {
-            const isSel = activeBlueprint.name === ex.name
-            return (
-              <button
-                key={ex.id}
-                type="button"
-                onClick={() => onSelectExam(activeGroup, ex.name)}
-                style={{
-                  padding: '5px 11px',
-                  borderRadius: 999,
-                  border: isSel ? '1.5px solid var(--accent)' : '1px solid var(--border)',
-                  background: isSel ? 'rgba(37, 99, 235, 0.1)' : 'var(--surface)',
-                  color: isSel ? 'var(--accent)' : 'var(--text)',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  cursor: 'pointer'
-                }}
-              >
-                {ex.name}
-              </button>
-            )
-          })}
-        </div>
-      </section>
-
       {/* 2. Hero Score Calculator & Quick Actions */}
       <section className="eg-card" style={{ marginBottom: 16 }}>
         <span className="eg-badge accent">
@@ -257,36 +186,67 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 5. Clean Govt Recruitment Alerts with Distinct Status Badges */}
+      {/* 5. Clean Grouped Govt Recruitment Alerts (One Header Per Category + Point-by-Point List) */}
       <section className="eg-card">
         <span className="eg-badge accent">{hi ? '2026 सरकारी भर्ती अलर्ट (Recruitment Alerts)' : '2026 Govt Recruitment Alerts'}</span>
-        <h2 style={{ margin: '6px 0 12px', fontSize: '1.15rem' }}>
+        <h2 style={{ margin: '6px 0 14px', fontSize: '1.15rem' }}>
           {hi ? 'नवीनतम सरकारी भर्तियाँ, एडमिट कार्ड एवं रिजल्ट' : 'Latest Govt Vacancies, Admit Cards & Results'}
         </h2>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 10 }}>
-          {filteredNotices.map((n, idx) => {
-            const badge = getNoticeBadge(n.headline)
-            return (
-              <div key={idx} style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface-alt)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
-                <div>
-                  <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 6, background: badge.color, color: '#fff', fontSize: '0.7rem', fontWeight: 800, marginBottom: 6 }}>
-                    {badge.label}
-                  </span>
-                  <div style={{ fontWeight: 700, fontSize: '0.86rem', lineHeight: 1.4 }}>{n.headline}</div>
+        {(() => {
+          const buckets = [
+            {
+              key: 'result',
+              title: hi ? 'रिजल्ट (Result Out)' : 'Result Out',
+              color: '#7c3aed',
+              items: filteredNotices.filter(n => /result|merit list/i.test(n.headline))
+            },
+            {
+              key: 'admit',
+              title: hi ? 'एडमिट कार्ड (Admit Card)' : 'Admit Card',
+              color: '#d97706',
+              items: filteredNotices.filter(n => /admit card|hall ticket|skill test/i.test(n.headline))
+            },
+            {
+              key: 'answer',
+              title: hi ? 'आंसर की (Answer Key)' : 'Answer Key',
+              color: '#2563eb',
+              items: filteredNotices.filter(n => /answer key|omr/i.test(n.headline))
+            },
+            {
+              key: 'job',
+              title: hi ? 'नई भर्ती (Latest Jobs)' : 'Latest Jobs',
+              color: '#059669',
+              items: filteredNotices.filter(n => !/result|merit list|admit card|hall ticket|skill test|answer key|omr/i.test(n.headline))
+            }
+          ].filter(b => b.items.length > 0);
+
+          return (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 14 }}>
+              {buckets.map(bucket => (
+                <div key={bucket.key} style={{ borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface-alt)', overflow: 'hidden' }}>
+                  <div style={{ padding: '8px 12px', background: bucket.color, color: '#fff', fontWeight: 800, fontSize: '0.88rem' }}>
+                    {bucket.title}
+                  </div>
+                  <ul style={{ margin: 0, padding: '10px 14px 10px 26px', display: 'grid', gap: 8, fontSize: '0.84rem', lineHeight: 1.45 }}>
+                    {bucket.items.map((n, i) => (
+                      <li key={i}>
+                        <a
+                          href={n.portalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ color: 'var(--text)', fontWeight: 600, textDecoration: 'none' }}
+                        >
+                          {n.headline} <span style={{ color: 'var(--accent)', fontWeight: 700 }}>↗</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <a
-                  href={n.portalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--accent)', textDecoration: 'none' }}
-                >
-                  {hi ? 'आधिकारिक सूचना देखें (Official Notice) ↗' : 'View Official Notice ↗'}
-                </a>
-              </div>
-            )
-          })}
-        </div>
+              ))}
+            </div>
+          );
+        })()}
       </section>
     </div>
   )

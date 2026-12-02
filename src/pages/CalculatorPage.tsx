@@ -27,6 +27,32 @@ interface CalculatorPageProps {
   onScoreSaved?: () => void
 }
 
+
+export function detectOfficialMarkingFromText(rawText: string, fallbackExam: string): {
+  detectedExam: string
+  pos: number
+  neg: number
+} {
+  const t = String(rawText || '').toLowerCase()
+  if (/ntpc|cen\s*0[1-9]\/202[4-6]|railway\s*recruitment\s*board|rrb\s*group\s*d|level-1|assistant\s*loco\s*pilot|rrb\s*alp/.test(t)) {
+    return { detectedExam: /group\s*d|level-1/.test(t) ? 'RRB Group D' : /alp|loco/.test(t) ? 'RRB ALP' : 'RRB NTPC', pos: 1, neg: 1 / 3 }
+  }
+  if (/multi\s*tasking|ssc\s*mts|havaldar/.test(t)) return { detectedExam: 'SSC MTS', pos: 3, neg: 1 }
+  if (/constable\s*\(gd\)|ssc\s*gd/.test(t)) return { detectedExam: 'SSC GD', pos: 2, neg: 0.25 }
+  if (/combined\s*graduate\s*level|ssc\s*cgl|combined\s*higher\s*secondary|ssc\s*chsl/.test(t)) {
+    const isTier2 = /tier[\s-]*ii|tier[\s-]*2/.test(t)
+    const name = /chsl|higher\s*secondary/.test(t) ? 'SSC CHSL' : 'SSC CGL'
+    return isTier2 ? { detectedExam: `${name} (Tier-2)`, pos: 3, neg: 1 } : { detectedExam: name, pos: 2, neg: 0.5 }
+  }
+  if (/ibps|sbi\s*clerk|sbi\s*po|institute\s*of\s*banking/.test(t)) {
+    return { detectedExam: /po\b|probationary/.test(t) ? 'IBPS / SBI PO' : 'IBPS / SBI Clerk', pos: 1, neg: 0.25 }
+  }
+  if (/no\s*negative\s*marking|police\s*constable|mp\s*police|up\s*police/.test(t)) {
+    return { detectedExam: 'Police Constable / SI', pos: 1, neg: 0 }
+  }
+  return { detectedExam: fallbackExam || 'SSC CGL', pos: 2, neg: 0.5 }
+}
+
 export const CalculatorPage: React.FC<CalculatorPageProps> = ({
   hi,
   authUser,
@@ -407,7 +433,13 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
           {saveBanner && (
             <div style={{ marginTop: 10, padding: 10, borderRadius: 8, background: 'var(--success-soft)', color: 'var(--success)', fontWeight: 600, fontSize: '0.88rem' }}>
               ✓ {saveBanner}
-            </div>
+            
+        <p style={{ marginTop: 14, padding: '10px 12px', borderRadius: 8, background: 'var(--surface-alt)', border: '1px dashed var(--border)', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+        {hi
+          ? 'नोट: यह स्कोर गणना और अनुमानित रैंक केवल आपके द्वारा दर्ज किए गए उत्तरों एवं ExamGati पर उपलब्ध डेटा पर आधारित है। यह आधिकारिक परिणाम (Official Result) नहीं है; अंतिम अंक, नॉर्मलाइजेशन (Normalization) एवं कट-ऑफ केवल संबंधित भर्ती बोर्ड (SSC / RRB / IBPS) द्वारा जारी आधिकारिक परिणाम के आधार पर ही मान्य होंगे।'
+          : 'Note: This score calculation and estimated rank are indicative and based solely on your submitted response data. This is not an official result; final marks, normalization, and cut-offs are governed strictly by the official recruiting board (SSC / RRB / IBPS).'}
+      </p>
+      </div>
           )}
 
           <div className="eg-kpi-grid">
@@ -469,11 +501,7 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({
           </div>
         </div>
       )}
-      <p style={{ marginTop: 14, padding: '10px 12px', borderRadius: 8, background: 'var(--surface-alt)', border: '1px dashed var(--border)', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-        {hi
-          ? 'नोट: यह स्कोर गणना और अनुमानित रैंक केवल आपके द्वारा दर्ज किए गए उत्तरों एवं ExamGati पर उपलब्ध डेटा पर आधारित है। यह आधिकारिक परिणाम (Official Result) नहीं है; अंतिम अंक, नॉर्मलाइजेशन (Normalization) एवं कट-ऑफ केवल संबंधित भर्ती बोर्ड (SSC / RRB / IBPS) द्वारा जारी आधिकारिक परिणाम के आधार पर ही मान्य होंगे।'
-          : 'Note: This score calculation and estimated rank are indicative and based solely on your submitted response data. This is not an official result; final marks, normalization, and cut-offs are governed strictly by the official recruiting board (SSC / RRB / IBPS).'}
-      </p>
+      
     </div>
   )
 }
