@@ -1,3 +1,4 @@
+import { AdminPanelPage } from './pages/AdminPanelPage'
 import { LegalPage } from './pages/LegalPage'
 import { useEffect, useState } from 'react'
 import './App.css'
@@ -10,7 +11,7 @@ import { HomePage } from './pages/HomePage'
 import { MockTestPage } from './pages/MockTestPage'
 import { PyqLibraryPage } from './pages/PyqLibraryPage'
 import type { StoredAttempt } from './storage'
-import type { AuthUser, ExtractedPaperQuestion, OfficialNotice, Page } from './types'
+import type { AuthUser, ExtractedPaperQuestion, OfficialNotice } from './types'
 
 function mapExtractedToPractice(
   examName: string,
@@ -52,7 +53,7 @@ export function App() {
   useEffect(() => {
     fetch('/api/auto-mock').then(r => r.ok ? r.json() : null).then((d: any) => { if (Array.isArray(d?.latestSets)) setLatestSets(d.latestSets) }).catch(() => {})
   }, [])
-  const [page, setPage] = useState<Page>('home')
+  const [page, setPage] = useState<any>(() => (window.location.hash === '#/admin' ? 'admin' : 'home'))
 
   const [selectedExamGroup, setSelectedExamGroup] = useState<ExamGroup>(() => {
     const saved = localStorage.getItem('examgati.examGroup')
@@ -185,7 +186,8 @@ export function App() {
       </div>
 
       <main className="eg-main">
-        {page === 'home' && (
+        {page === 'admin' && <AdminPanelPage hi={hi} onBack={() => { window.location.hash = ''; setPage('home') }} />}
+      {page === 'home' && (
           <HomePage
             hi={hi}
             selectedExamGroup={selectedExamGroup}
