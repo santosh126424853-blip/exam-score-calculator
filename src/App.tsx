@@ -285,7 +285,12 @@ export function App() {
             <span>© {new Date().getFullYear()} ExamGati</span>
           </div>
         </div>
-      </footer>
+        <div style={{ textAlign: 'center', paddingBottom: 10, fontSize: '0.75rem' }}>
+        <button type="button" onClick={() => setPage('admin')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', textDecoration: 'underline' }}>
+          Founder Admin
+        </button>
+      </div>
+    </footer>
     </div>
   )
 }
