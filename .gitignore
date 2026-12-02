@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env
+.env.*
+*.log
+.DS_Store
+.vscode/
+.idea/
+src_backup_*/
+ExamGati_*.zip
+ExamScore_*.zip

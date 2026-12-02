@@ -1,0 +1,16 @@
+EXAMGATI FINAL INTEGRATED BUILD (UI + LOGO + AUTO-SYNC + GUEST PYQ ENGINE)
+
+DEPLOY STEPS:
+1. Extract into repository root (where package.json is located):
+   unzip -o ExamGati_Final_Master_Release.zip -d .
+   rm -f ExamGati_Final_Master_Release.zip
+2. Check build:
+   npx tsc --noEmit && npm run build
+3. Push to GitHub:
+   git add . && git commit -m "Deploy ExamGati Master Release" && git push origin main
+
+D1 MIGRATIONS (Run in order if not yet applied):
+- migrations/0001_init.sql
+- migrations/0002_progress_papers_auth.sql
+- migrations/0003_guest_question_submissions.sql
+- migrations/0004_automation_syllabus.sql

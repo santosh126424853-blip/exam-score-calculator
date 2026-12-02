@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 100" role="img" aria-label="ExamGati">
+  <defs>
+    <linearGradient id="egNavy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E40AF"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="egFlame" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="10" width="80" height="80" rx="20" fill="url(#egNavy)"/>
+  <path d="M26 62 L44 44 L54 54 L74 30" fill="none" stroke="url(#egFlame)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M58 30 H74 V46" fill="none" stroke="url(#egFlame)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26 72 H72" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+  <text x="104" y="61" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="44" letter-spacing="-1.2" fill="#0F172A">Exam<tspan fill="#EA580C">Gati</tspan></text>
+  <text x="106" y="82" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="600" font-size="13" letter-spacing="2.4" fill="#64748B">SMART EXAM ENGINE</text>
+</svg>
