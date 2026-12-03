@@ -113,7 +113,7 @@ export function App() {
       .catch(() => {})
   }
   function handlePlayExtractedMock(title: string, rawQuestions: ExtractedPaperQuestion[]) {
-    if (!authUser) { setPage('account'); return; }
+    
     const converted = mapExtractedToPractice(title, rawQuestions)
     setExternalMock({ title, questions: converted })
     setPage('tests')
@@ -161,7 +161,7 @@ export function App() {
               setQuickCalcUrl(url)
               setPage('score')
             }}
-            onStartExamMock={subj => { if (!authUser) { setPage('account'); return; }
+            onStartExamMock={subj => { 
               setMockSubject(subj || 'All')
               setPage('tests')
             }}
@@ -182,21 +182,7 @@ export function App() {
           />
         )}
 
-        {page === 'papers' && !authUser && (
-          <div className="eg-container" style={{ maxWidth: 480 }}>
-            <div className="eg-card" style={{ textAlign: 'center' }}>
-              <span className="eg-badge accent" style={{ margin: '0 auto 10px' }}>MEMBER ACCESS ONLY</span>
-              <h2 style={{ margin: '0 0 8px' }}>{hi ? 'मॉक टेस्ट और PYQ के लिए लॉगिन करें' : 'Sign in to Access Mock Tests & PYQs'}</h2>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', marginBottom: 18 }}>
-                {hi ? 'स्कोर कैलकुलेटर और डेली क्विज़ फ्री हैं, लेकिन लाइव मॉक टेस्ट और PYQ पेपर देने के लिए लॉगिन आवश्यक है।' : 'Score Calculator & Daily Quiz are free, but live Mock Tests & PYQ Papers require signing in.'}
-              </p>
-              <button type="button" className="eg-btn-primary" style={{ width: '100%' }} onClick={() => setPage('account')}>
-                {hi ? 'अभी लॉगिन करें →' : 'Sign In Now →'}
-              </button>
-            </div>
-          </div>
-        )}
-        {page === 'tests' && (
+                {page === 'tests' && (
           <MockTestPage
             hi={hi}
             authUser={authUser}
@@ -209,7 +195,7 @@ export function App() {
           />
         )}
 
-        {page === 'papers' && authUser && (
+        {page === 'papers' && (
           <PyqLibraryPage
             hi={hi}
             selectedExamName={selectedExamName}
