@@ -26,7 +26,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   selectedExamGroup = 'SSC',
   selectedExamName = 'SSC CGL',
   onSelectExam,
-  authUser
+  authUser: _authUser
 }) => {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeCategory, setActiveCategory] = useState<ExamGroup>(selectedExamGroup)
@@ -62,10 +62,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'papers', labelEn: 'PYQ Papers', labelHi: 'PYQ पेपर्स' },
     { id: 'current', labelEn: 'Current Affairs', labelHi: 'करंट अफेयर्स (CA)' }
   ]
-
-  const userLabel = authUser
-    ? (authUser.email ? authUser.email.split('@')[0] : authUser.phone || 'Account')
-    : (hi ? 'लॉगिन (Login)' : 'Login')
 
   const subExams = blueprints.filter(b => b.group === activeCategory)
 
@@ -227,14 +223,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             {theme === 'dark' ? '☀️' : '☾'}
           </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('account')}
-            className="eg-btn-primary"
-            style={{ padding: '6px 11px', fontSize: '0.79rem' }}
-          >
-            {userLabel}
-          </button>
+          
         </div>
       </div>
     </header>

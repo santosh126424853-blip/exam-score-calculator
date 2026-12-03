@@ -313,12 +313,6 @@ export const MockTestPage: React.FC<MockTestPageProps> = ({
         </span>
         <div style={{ marginBottom: 8 }}><span className="eg-badge accent">PATTERN MODEL MOCKS · 2026 CA REFRESHED</span></div>
       
-      <div style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--surface-alt)', border: '1px solid var(--border)', marginBottom: 14, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-        <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--primary)' }}>
-          {hi ? '🎯 10-प्रश्नों का फ्री ट्रायल मॉक उपलब्ध (फुल 100-प्रश्न टेस्ट और स्कोर हिस्ट्री के लिए लॉगिन करें)' : '🎯 10-Question Free Trial Mock Available (Sign in for Full 100-Q Tests & Score History)'}
-        </span>
-      </div>
-
       <h2 style={{ margin: '0 0 14px', fontSize: '1.3rem' }}>
           {hi ? 'मॉक टेस्ट और ऑब्जेक्टिव प्रैक्टिस सेट' : 'Mock Tests & Objective Practice Sets'}
         </h2>
