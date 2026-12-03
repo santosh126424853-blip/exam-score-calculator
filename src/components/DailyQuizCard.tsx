@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 
 interface DailyQuizCardProps {
   hi: boolean
@@ -9,6 +9,8 @@ interface DailyQuizCardProps {
 interface QuizQuestion {
   id: string
   tab: 'ca' | 'subject'
+  date?: string
+  subjectKey?: string
   subjectTag: string
   qHi: string
   qEn: string
@@ -25,60 +27,103 @@ interface QuizQuestion {
 
 const QUIZ_BANK: QuizQuestion[] = [
   {
-    id: 'ca-2026-1',
+    id: 'ca-2026-12-03',
     tab: 'ca',
-    subjectTag: 'करंट अफेयर्स (Current Affairs)',
+    date: '2026-12-03',
+    subjectTag: 'करंट अफेयर्स · 03 Dec 2026',
     qHi: 'भारत के किस शहर में देश की पहली पूर्णतः सौर ऊर्जा संचालित रेल कोच रखरखाव कार्यशाला (Solar Rail Workshop) का उद्घाटन किया गया?',
     qEn: 'In which Indian city was the country’s first fully solar-powered rail coach maintenance workshop inaugurated?',
-    optionsHi: ['भोपाल, मध्य प्रदेश (Bhopal, MP)', 'कोटा, राजस्थान (Kota, Rajasthan)', 'वडोदरा, गुजरात (Vadodara, Gujarat)', 'बिलासपुर, छत्तीसगढ़ (Bilaspur, CG)'],
+    optionsHi: ['भोपाल, मध्य प्रदेश', 'कोटा, राजस्थान', 'वडोदरा, गुजरात', 'बिलासपुर, छत्तीसगढ़'],
     optionsEn: ['Bhopal, Madhya Pradesh', 'Kota, Rajasthan', 'Vadodara, Gujarat', 'Bilaspur, Chhattisgarh'],
     correctIndex: 0,
-    stepsHi: 'स्थान (Place): भोपाल | राज्य (State): मध्य प्रदेश | मुख्य तथ्य (Key Fact): पश्चिम मध्य रेलवे (WCR) के अंतर्गत इस कार्यशाला की छत पर 2.5 MW क्षमता का सोलर प्लांट स्थापित किया गया है।',
-    stepsEn: 'Place: Bhopal | State: Madhya Pradesh | Key Fact: A 2.5 MW rooftop solar plant powers the entire coach maintenance unit under West Central Railway.'
+    stepsHi: 'स्थान: भोपाल (मध्य प्रदेश) | पश्चिम मध्य रेलवे (WCR) की कोच रखरखाव कार्यशाला की छत पर 2.5 MW सोलर प्लांट स्थापित किया गया है।',
+    stepsEn: 'Location: Bhopal, Madhya Pradesh | A 2.5 MW rooftop solar plant powers the coach maintenance unit under West Central Railway.'
   },
   {
-    id: 'ca-2026-2',
+    id: 'ca-2026-12-02',
     tab: 'ca',
-    subjectTag: 'अर्थव्यवस्था एवं बैंकिंग (Economy & Banking)',
-    qHi: 'भारतीय रिज़र्व बैंक (RBI) द्वारा मौद्रिक नीति समिति (MPC) की बैठक में निर्धारित रेपो दर (Repo Rate) किस स्तर पर स्थिर रखी गई है?',
-    qEn: 'At what level has the Reserve Bank of India (RBI) Monetary Policy Committee (MPC) kept the policy Repo Rate unchanged?',
+    date: '2026-12-02',
+    subjectTag: 'अर्थव्यवस्था एवं बैंकिंग · 02 Dec 2026',
+    qHi: 'भारतीय रिज़र्व बैंक (RBI) की मौद्रिक नीति समिति (MPC) ने पॉलिसी रेपो दर (Repo Rate) किस स्तर पर स्थिर रखी है?',
+    qEn: 'At what level has the Reserve Bank of India (RBI) Monetary Policy Committee (MPC) kept the policy Repo Rate?',
     optionsHi: ['6.25%', '6.50%', '6.00%', '5.75%'],
     optionsEn: ['6.25%', '6.50%', '6.00%', '5.75%'],
     correctIndex: 1,
-    stepsHi: 'संस्था (Institution): भारतीय रिज़र्व बैंक (RBI) | गवर्नर (Governor): संजय मल्होत्रा | मुख्य तथ्य (Key Fact): मुद्रास्फीति (Inflation) को 4% के लक्ष्य के भीतर रखने हेतु रेपो दर (Repo Rate) 6.50% पर अपरिवर्तित रखी गई।',
-    stepsEn: 'Institution: Reserve Bank of India (RBI) | Key Fact: Policy Repo Rate retained at 6.50% to align retail inflation with the 4% medium-term target.'
+    stepsHi: 'RBI MPC ने खुदरा मुद्रास्फीति को 4% के लक्ष्य के अनुरूप रखने के लिए रेपो दर 6.50% पर अपरिवर्तित रखी।',
+    stepsEn: 'RBI MPC retained the policy Repo Rate at 6.50% to keep retail inflation aligned with the 4% medium-term target.'
+  },
+  {
+    id: 'ca-2026-12-01',
+    tab: 'ca',
+    date: '2026-12-01',
+    subjectTag: 'विज्ञान एवं अंतरिक्ष · 01 Dec 2026',
+    qHi: 'ISRO के नए पुन: प्रयोज्य प्रक्षेपण यान (RLV) मिशन का मुख्य उद्देश्य क्या है?',
+    qEn: 'What is the primary objective of ISRO’s Reusable Launch Vehicle (RLV) mission?',
+    optionsHi: ['प्रक्षेपण लागत घटाना और पेलोड का सुरक्षित पुनर्प्रयोग', 'केवल मौसम उपग्रह छोड़ना', 'समुद्री सर्वेक्षण करना', 'अंतरिक्ष पर्यटन स्टेशन बनाना'],
+    optionsEn: ['Reduce launch cost and enable safe payload recovery', 'Launch only weather satellites', 'Conduct ocean surveys', 'Build a space tourism hotel'],
+    correctIndex: 0,
+    stepsHi: 'RLV तकनीक से रॉकेट चरणों को सुरक्षित वापस लाकर पुनः उपयोग किया जा सकता है, जिससे अंतरिक्ष प्रक्षेपण लागत काफी कम होती है।',
+    stepsEn: 'RLV technology enables safe recovery and reuse of launch stages, significantly lowering orbital launch costs.'
   },
   {
     id: 'sub-math-1',
     tab: 'subject',
-    subjectTag: 'गणित (Mathematics · Profit & Loss)',
-    qHi: 'यदि किसी वस्तु का क्रय मूल्य (Cost Price) ₹800 है और इसे 15% लाभ (Profit) पर बेचा जाता है, तो विक्रय मूल्य (Selling Price) क्या होगा?',
+    subjectKey: 'Mathematics',
+    subjectTag: 'गणित · Profit & Loss',
+    qHi: 'यदि किसी वस्तु का क्रय मूल्य (CP) ₹800 है और इसे 15% लाभ पर बेचा जाता है, तो विक्रय मूल्य (SP) क्या होगा?',
     qEn: 'If the Cost Price (CP) of an article is ₹800 and it is sold at a 15% profit, what is the Selling Price (SP)?',
     optionsHi: ['₹900', '₹920', '₹940', '₹880'],
     optionsEn: ['₹900', '₹920', '₹940', '₹880'],
     correctIndex: 1,
-    formulaHi: 'विक्रय मूल्य (SP) = क्रय मूल्य (CP) × (100 + लाभ%) / 100',
-    formulaEn: 'Selling Price (SP) = CP × (100 + Profit%) / 100',
-    stepsHi: 'चरण 1: CP = ₹800, लाभ% = 15% | चरण 2: SP = 800 × 115 / 100 = 8 × 115 = ₹920।',
-    stepsEn: 'Step 1: CP = ₹800, Profit% = 15% | Step 2: SP = 800 × 115 / 100 = 8 × 115 = ₹920.',
-    trickHi: '800 का 10% = ₹80 और 5% = ₹40 → कुल लाभ = ₹120 → 800 + 120 = ₹920 (5 सेकंड में हल)।',
-    trickEn: '10% of 800 = ₹80 and 5% = ₹40 → Total Profit = ₹120 → 800 + 120 = ₹920 (Solved in 5 sec).'
+    formulaHi: 'SP = CP × (100 + लाभ%) / 100',
+    formulaEn: 'SP = CP × (100 + Profit%) / 100',
+    stepsHi: 'चरण 1: CP = ₹800, लाभ = 15% | चरण 2: SP = 800 × 115 / 100 = ₹920।',
+    stepsEn: 'Step 1: CP = ₹800, Profit = 15% | Step 2: SP = 800 × 115 / 100 = ₹920.',
+    trickHi: '800 का 10% = ₹80 और 5% = ₹40 → कुल लाभ ₹120 → 800 + 120 = ₹920।',
+    trickEn: '10% of 800 = ₹80 + 5% = ₹40 → Profit ₹120 → 800 + 120 = ₹920.'
   },
   {
     id: 'sub-reas-1',
     tab: 'subject',
-    subjectTag: 'तर्कशक्ति (Reasoning · Number Series)',
-    qHi: 'दी गई श्रृंखला (Series) में अगला पद ज्ञात कीजिए: 6, 11, 21, 36, 56, ?',
-    qEn: 'Find the next term in the given series: 6, 11, 21, 36, 56, ?',
+    subjectKey: 'Reasoning',
+    subjectTag: 'तर्कशक्ति · Number Series',
+    qHi: 'दी गई श्रृंखला में अगला पद ज्ञात कीजिए: 6, 11, 21, 36, 56, ?',
+    qEn: 'Find the next term in the series: 6, 11, 21, 36, 56, ?',
     optionsHi: ['76', '81', '86', '91'],
     optionsEn: ['76', '81', '86', '91'],
     correctIndex: 1,
-    formulaHi: 'अंतर पैटर्न (Difference Pattern): +5, +10, +15, +20, +25',
+    formulaHi: 'अंतर पैटर्न: +5, +10, +15, +20, +25',
     formulaEn: 'Difference Pattern: +5, +10, +15, +20, +25',
-    stepsHi: 'चरण 1: 6 + 5 = 11 | चरण 2: 11 + 10 = 21 | चरण 3: 21 + 15 = 36 | चरण 4: 36 + 20 = 56 | चरण 5: 56 + 25 = 81।',
-    stepsEn: 'Step 1: 6 + 5 = 11 | Step 2: 11 + 10 = 21 | Step 3: 21 + 15 = 36 | Step 4: 36 + 20 = 56 | Step 5: 56 + 25 = 81.',
-    trickHi: 'अंतर हर बार 5 बढ़ रहा है (5 का पहाड़ा) — सीधे 56 में 25 जोड़ें = 81।',
-    trickEn: 'Differences increase by +5 each step — directly add 25 to 56 = 81.'
+    stepsHi: '6+5=11, 11+10=21, 21+15=36, 36+20=56, 56+25=81।',
+    stepsEn: '6+5=11, 11+10=21, 21+15=36, 36+20=56, 56+25=81.',
+    trickHi: 'अंतर हर कदम पर +5 बढ़ रहा है — 56 + 25 = 81।',
+    trickEn: 'Step differences increase by +5 — 56 + 25 = 81.'
+  },
+  {
+    id: 'sub-gk-1',
+    tab: 'subject',
+    subjectKey: 'General Awareness',
+    subjectTag: 'सामान्य अध्ययन · Indian Polity',
+    qHi: 'भारतीय संविधान के किस अनुच्छेद (Article) में संवैधानिक उपचारों का अधिकार दिया गया है?',
+    qEn: 'Which Article of the Indian Constitution provides the Right to Constitutional Remedies?',
+    optionsHi: ['अनुच्छेद 19', 'अनुच्छेद 21', 'अनुच्छेद 32', 'अनुच्छेद 44'],
+    optionsEn: ['Article 19', 'Article 21', 'Article 32', 'Article 44'],
+    correctIndex: 2,
+    stepsHi: 'अनुच्छेद 32 के अंतर्गत सर्वोच्च न्यायालय को बंदी प्रत्यक्षीकरण, परमादेश आदि रिट जारी करने का अधिकार है।',
+    stepsEn: 'Under Article 32, the Supreme Court can issue writs such as Habeas Corpus and Mandamus to enforce Fundamental Rights.'
+  },
+  {
+    id: 'sub-eng-1',
+    tab: 'subject',
+    subjectKey: 'English',
+    subjectTag: 'अंग्रेज़ी · Idioms & Phrases',
+    qHi: 'Choose the meaning of the idiom: "To bite the bullet".',
+    qEn: 'Choose the meaning of the idiom: "To bite the bullet".',
+    optionsHi: ['To avoid a difficult task', 'To face a difficult situation bravely', 'To complain loudly', 'To leave abruptly'],
+    optionsEn: ['To avoid a difficult task', 'To face a difficult situation bravely', 'To complain loudly', 'To leave abruptly'],
+    correctIndex: 1,
+    stepsHi: '"To bite the bullet" का अर्थ है किसी कठिन या अप्रिय परिस्थिति का साहसपूर्वक सामना करना।',
+    stepsEn: '"To bite the bullet" means to accept and face a difficult or unpleasant situation with courage.'
   }
 ]
 
@@ -87,6 +132,8 @@ const REPORT_KEY = 'eg_reported_questions_v1'
 
 export const DailyQuizCard: React.FC<DailyQuizCardProps> = ({ hi, selectedExamName }) => {
   const [activeTab, setActiveTab] = useState<'ca' | 'subject' | 'saved'>('ca')
+  const [selectedDate, setSelectedDate] = useState<string>('ALL')
+  const [selectedSubject, setSelectedSubject] = useState<string>('ALL')
   const [idx, setIdx] = useState(0)
   const [selectedOpt, setSelectedOpt] = useState<number | null>(null)
   const [savedIds, setSavedIds] = useState<string[]>(() => {
@@ -96,9 +143,21 @@ export const DailyQuizCard: React.FC<DailyQuizCardProps> = ({ hi, selectedExamNa
   const [reportReason, setReportReason] = useState('answer')
   const [reportMsg, setReportMsg] = useState('')
 
-  const list = activeTab === 'saved'
-    ? QUIZ_BANK.filter(q => savedIds.includes(q.id))
-    : QUIZ_BANK.filter(q => q.tab === activeTab)
+  const caDates = useMemo(() => {
+    return Array.from(new Set(QUIZ_BANK.filter(q => q.tab === 'ca' && q.date).map(q => q.date!)))
+  }, [])
+
+  const subjectKeys = useMemo(() => {
+    return Array.from(new Set(QUIZ_BANK.filter(q => q.tab === 'subject' && q.subjectKey).map(q => q.subjectKey!)))
+  }, [])
+
+  const list = useMemo(() => {
+    if (activeTab === 'saved') return QUIZ_BANK.filter(q => savedIds.includes(q.id))
+    if (activeTab === 'ca') {
+      return QUIZ_BANK.filter(q => q.tab === 'ca' && (selectedDate === 'ALL' || q.date === selectedDate))
+    }
+    return QUIZ_BANK.filter(q => q.tab === 'subject' && (selectedSubject === 'ALL' || q.subjectKey === selectedSubject))
+  }, [activeTab, selectedDate, selectedSubject, savedIds])
 
   const current = list[idx] || list[0]
 
@@ -128,13 +187,13 @@ export const DailyQuizCard: React.FC<DailyQuizCardProps> = ({ hi, selectedExamNa
 
   return (
     <section className="eg-card" style={{ marginBottom: 18 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
         <div>
           <span className="eg-badge accent">
             {hi ? `डेली प्रैक्टिस क्विज़ · ${selectedExamName}` : `Daily Practice Quiz · ${selectedExamName}`}
           </span>
           <h2 style={{ margin: '6px 0 0', fontSize: '1.15rem' }}>
-            {hi ? 'सिलेबस-आधारित डेली क्विज़ (Syllabus-Based Daily Quiz)' : 'Syllabus-Based Daily Quiz'}
+            {hi ? 'सिलेबस-आधारित डेली क्विज़' : 'Syllabus-Based Daily Quiz'}
           </h2>
         </div>
 
@@ -190,6 +249,50 @@ export const DailyQuizCard: React.FC<DailyQuizCardProps> = ({ hi, selectedExamNa
         </div>
       </div>
 
+      {activeTab === 'ca' && (
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+          <button
+            type="button"
+            onClick={() => { setSelectedDate('ALL'); setIdx(0); setSelectedOpt(null) }}
+            style={{ padding: '4px 9px', borderRadius: 999, border: '1px solid var(--border)', background: selectedDate === 'ALL' ? 'var(--accent)' : 'var(--surface-alt)', color: selectedDate === 'ALL' ? '#fff' : 'var(--text)', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}
+          >
+            {hi ? 'सभी तारीखें' : 'All Dates'}
+          </button>
+          {caDates.map(d => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => { setSelectedDate(d); setIdx(0); setSelectedOpt(null) }}
+              style={{ padding: '4px 9px', borderRadius: 999, border: '1px solid var(--border)', background: selectedDate === d ? 'var(--accent)' : 'var(--surface-alt)', color: selectedDate === d ? '#fff' : 'var(--text)', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}
+            >
+              {d}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {activeTab === 'subject' && (
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+          <button
+            type="button"
+            onClick={() => { setSelectedSubject('ALL'); setIdx(0); setSelectedOpt(null) }}
+            style={{ padding: '4px 9px', borderRadius: 999, border: '1px solid var(--border)', background: selectedSubject === 'ALL' ? 'var(--accent)' : 'var(--surface-alt)', color: selectedSubject === 'ALL' ? '#fff' : 'var(--text)', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}
+          >
+            {hi ? 'सभी विषय' : 'All Subjects'}
+          </button>
+          {subjectKeys.map(sk => (
+            <button
+              key={sk}
+              type="button"
+              onClick={() => { setSelectedSubject(sk); setIdx(0); setSelectedOpt(null) }}
+              style={{ padding: '4px 9px', borderRadius: 999, border: '1px solid var(--border)', background: selectedSubject === sk ? 'var(--accent)' : 'var(--surface-alt)', color: selectedSubject === sk ? '#fff' : 'var(--text)', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}
+            >
+              {sk}
+            </button>
+          ))}
+        </div>
+      )}
+
       {!current ? (
         <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem' }}>
           {hi ? 'अभी कोई प्रश्न सेव नहीं है। किसी भी प्रश्न पर "🔖 Save" दबाकर रिवीजन नोटबुक में जोड़ें।' : 'No saved questions yet. Click "🔖 Save" on any question to add it to your revision notebook.'}
@@ -242,15 +345,15 @@ export const DailyQuizCard: React.FC<DailyQuizCardProps> = ({ hi, selectedExamNa
             <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--surface-alt)', border: '1px solid var(--border)', marginBottom: 12, fontSize: '0.84rem', lineHeight: 1.55 }}>
               {current.formulaHi && (
                 <div style={{ marginBottom: 4 }}>
-                  <strong>📐 {hi ? 'सूत्र (Formula):' : 'Formula:'}</strong> {hi ? current.formulaHi : current.formulaEn}
+                  <strong>📐 {hi ? 'सूत्र:' : 'Formula:'}</strong> {hi ? current.formulaHi : current.formulaEn}
                 </div>
               )}
               <div style={{ marginBottom: current.trickHi ? 4 : 0 }}>
-                <strong>📝 {hi ? 'विस्तृत हल (Step-by-Step):' : 'Step-by-Step Solution:'}</strong> {hi ? current.stepsHi : current.stepsEn}
+                <strong>📝 {hi ? 'विस्तृत हल:' : 'Step-by-Step Solution:'}</strong> {hi ? current.stepsHi : current.stepsEn}
               </div>
               {current.trickHi && (
                 <div style={{ color: 'var(--accent)', fontWeight: 700 }}>
-                  ⚡ {hi ? 'एग्जाम हॉल ट्रिक (Exam Shortcut):' : 'Exam Hall Shortcut:'} {hi ? current.trickHi : current.trickEn}
+                  ⚡ {hi ? 'एग्जाम ट्रिक:' : 'Exam Shortcut:'} {hi ? current.trickHi : current.trickEn}
                 </div>
               )}
             </div>
@@ -263,14 +366,14 @@ export const DailyQuizCard: React.FC<DailyQuizCardProps> = ({ hi, selectedExamNa
                 onClick={() => toggleSave(current.id)}
                 style={{ padding: '5px 10px', borderRadius: 7, border: '1px solid var(--border)', background: 'var(--surface-alt)', color: 'var(--text)', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}
               >
-                {savedIds.includes(current.id) ? (hi ? '🔖 सेव किया गया' : '🔖 Saved') : (hi ? '🔖 सेव करें (Save)' : '🔖 Save Question')}
+                {savedIds.includes(current.id) ? (hi ? '🔖 सेव्ड' : '🔖 Saved') : (hi ? '🔖 सेव करें' : '🔖 Save Question')}
               </button>
               <button
                 type="button"
                 onClick={() => setReportOpen(r => !r)}
                 style={{ padding: '5px 10px', borderRadius: 7, border: '1px solid var(--border)', background: 'var(--surface-alt)', color: '#ef4444', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}
               >
-                🚩 {hi ? 'त्रुटि रिपोर्ट (Report)' : 'Report Error'}
+                🚩 {hi ? 'त्रुटि रिपोर्ट' : 'Report Error'}
               </button>
             </div>
 
@@ -300,9 +403,9 @@ export const DailyQuizCard: React.FC<DailyQuizCardProps> = ({ hi, selectedExamNa
           {reportOpen && (
             <form onSubmit={submitReport} style={{ marginTop: 10, padding: 10, borderRadius: 8, background: 'var(--surface-alt)', border: '1px solid var(--border)', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <select value={reportReason} onChange={e => setReportReason(e.target.value)} style={{ padding: '5px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: '0.8rem' }}>
-                <option value="question">{hi ? 'प्रश्न गलत है (Wrong Question)' : 'Question is wrong'}</option>
-                <option value="answer">{hi ? 'उत्तर गलत है (Wrong Answer)' : 'Answer key is wrong'}</option>
-                <option value="solution">{hi ? 'हल गलत है (Wrong Solution)' : 'Solution is wrong'}</option>
+                <option value="question">{hi ? 'प्रश्न गलत है' : 'Question is wrong'}</option>
+                <option value="answer">{hi ? 'उत्तर गलत है' : 'Answer key is wrong'}</option>
+                <option value="solution">{hi ? 'हल गलत है' : 'Solution is wrong'}</option>
               </select>
               <button type="submit" className="eg-btn-primary" style={{ padding: '5px 12px', fontSize: '0.78rem' }}>
                 {hi ? 'रिपोर्ट भेजें' : 'Submit Report'}

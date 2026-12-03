@@ -122,7 +122,14 @@ export const MockTestPage: React.FC<MockTestPageProps> = ({
     })
 
     const finalPool = pool.length ? pool : PRACTICE_QUESTIONS
-    const picked = [...finalPool].sort(() => Math.random() - 0.5).slice(0, Math.min(count, finalPool.length))
+    const shuffled = [...finalPool].sort(() => Math.random() - 0.5)
+    const picked: PracticeQuestion[] = []
+    while (picked.length < count && shuffled.length > 0) {
+      for (let i = 0; i < shuffled.length && picked.length < count; i++) {
+        const base = shuffled[i]
+        picked.push(picked.length < shuffled.length ? base : { ...base, id: `${base.id}-set${picked.length + 1}` })
+      }
+    }
     const title = mode === 'mock'
       ? `${selectedExamName} Auto-Mock (${picked.length} Qs)`
       : `${selectedExamName} — ${activeSub === 'All' ? 'Objective Practice' : activeSub}`
