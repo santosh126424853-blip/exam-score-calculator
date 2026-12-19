@@ -134,6 +134,108 @@
     }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important;transition:none !important; } }
 
+  
+    /* Phase 3 visual polish: vibrant modern-mix finish with restrained shine. */
+    :root {
+      --eg-violet:#7457e8;
+      --eg-cyan:#13b8c5;
+      --eg-coral:#ff826e;
+      --eg-gold:#f3b94f;
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 8% 5%, rgba(116,87,232,.075), transparent 27rem),
+        radial-gradient(ellipse at 92% 18%, rgba(19,184,197,.07), transparent 25rem),
+        #f4f7fc !important;
+    }
+    header {
+      background:rgba(255,255,255,.86) !important;
+      border-bottom-color:rgba(210,222,240,.9) !important;
+      box-shadow:0 10px 34px rgba(28,48,91,.075) !important;
+    }
+    header button:first-child > div {
+      position:relative;overflow:hidden;
+      background:linear-gradient(135deg,#234fc3 0%,#6c55e8 55%,#14aeb4 100%) !important;
+      box-shadow:0 8px 20px rgba(83,87,205,.3),inset 0 1px 0 rgba(255,255,255,.35);
+    }
+    header button:first-child > div:after {
+      content:"";position:absolute;inset:-70% auto -70% -35%;width:42%;
+      transform:rotate(28deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+      animation:eg-logo-shine 5.5s ease-in-out infinite;
+    }
+    header button:first-child > span { background:linear-gradient(90deg,#142e55,#315fc1 60%,#0b9e9a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent; }
+    .eg-hero {
+      border:1px solid rgba(192,210,239,.9);
+      background:
+        radial-gradient(circle at 88% 12%,rgba(19,184,197,.16),transparent 30%),
+        radial-gradient(circle at 7% 100%,rgba(116,87,232,.13),transparent 34%),
+        linear-gradient(118deg,#fff 0%,#f5f7ff 52%,#edfaff 100%);
+      box-shadow:0 25px 65px rgba(38,62,117,.105),inset 0 1px 0 rgba(255,255,255,.95);
+    }
+    .eg-hero:before {
+      content:"";position:absolute;z-index:0;top:-55%;left:-35%;width:28%;height:210%;
+      transform:rotate(24deg);pointer-events:none;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.68),transparent);
+      animation:eg-hero-shine 9s ease-in-out infinite;
+    }
+    .eg-hero-content,.eg-hero-art { z-index:1; }
+    .eg-eyebrow { color:#4f51b8; }
+    .eg-live-dot { background:#11b7a5;box-shadow:0 0 0 4px rgba(17,183,165,.13),0 0 15px rgba(17,183,165,.45); }
+    .eg-hero h1 span,.eg-about-copy h2 span {
+      background:linear-gradient(100deg,#365fd2 0%,#7956e8 48%,#0da9a5 100%);
+      -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    }
+    .eg-search-wrap {
+      border-color:#d4def1;
+      box-shadow:0 12px 30px rgba(50,76,145,.11),inset 0 1px 0 #fff;
+    }
+    .eg-search-wrap:focus-within { border-color:#8c8de7;box-shadow:0 0 0 4px rgba(116,87,232,.1),0 12px 30px rgba(50,76,145,.1); }
+    .eg-art-card-main {
+      border-color:rgba(198,215,241,.95);
+      background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(242,248,255,.93));
+      box-shadow:0 22px 55px rgba(39,73,139,.17),inset 0 1px 0 #fff;
+    }
+    .eg-art-icon { background:linear-gradient(145deg,#315fd4,#7a59e8 62%,#12aeb4);box-shadow:0 7px 17px rgba(91,88,207,.25); }
+    .eg-art-card-float { border:1px solid rgba(210,223,241,.9);background:rgba(255,255,255,.96);box-shadow:0 12px 30px rgba(39,73,139,.12); }
+    .eg-art-card-float > span { background:linear-gradient(145deg,#e7f9f6,#eaf0ff);color:#2878ad; }
+    .eg-tool-count { background:linear-gradient(135deg,#fff,#f2f6ff);border-color:#dce5f4;box-shadow:0 5px 15px rgba(40,66,116,.04); }
+    .eg-tool-count b { color:#6658d8; }
+    .tool-card {
+      overflow:hidden;
+      background:linear-gradient(145deg,#fff 0%,#fbfcff 68%,#f5f8ff 100%) !important;
+      border-color:#e0e7f3 !important;
+      box-shadow:0 7px 22px rgba(32,57,101,.055),inset 0 1px 0 #fff !important;
+    }
+    .tool-card:before {
+      content:"";position:absolute;left:0;top:0;bottom:0;width:3px;opacity:.72;
+      background:linear-gradient(180deg,#416cdb,#8a62e8,#18b5b0);
+      transition:width .2s ease,opacity .2s ease;
+    }
+    .tool-card:hover:before { width:5px;opacity:1; }
+    .tool-card:nth-child(6n+1) > div:first-child { background:linear-gradient(145deg,#e8efff,#dce7ff) !important;color:#315fd1 !important; }
+    .tool-card:nth-child(6n+2) > div:first-child { background:linear-gradient(145deg,#e6f9f6,#d6f3ef) !important;color:#0b9b8d !important; }
+    .tool-card:nth-child(6n+3) > div:first-child { background:linear-gradient(145deg,#fff2e7,#ffe4d8) !important;color:#dc7951 !important; }
+    .tool-card:nth-child(6n+4) > div:first-child { background:linear-gradient(145deg,#f0eaff,#e6ddff) !important;color:#7654d7 !important; }
+    .tool-card:nth-child(6n+5) > div:first-child { background:linear-gradient(145deg,#fff7df,#ffedbd) !important;color:#bd861d !important; }
+    .tool-card:nth-child(6n) > div:first-child { background:linear-gradient(145deg,#e4f4ff,#d8ebff) !important;color:#287eae !important; }
+    .tool-card:hover { box-shadow:0 19px 42px rgba(50,76,145,.13) !important;border-color:#b9c8ed !important; }
+    .eg-trust-strip { background:linear-gradient(110deg,rgba(255,255,255,.95),rgba(246,249,255,.9));box-shadow:0 10px 30px rgba(35,62,108,.045); }
+    .eg-trust-strip > div > span { background:linear-gradient(145deg,#eaf0ff,#e6f8f6);box-shadow:inset 0 0 0 1px rgba(89,111,190,.06); }
+    .eg-about-section {
+      background:
+        radial-gradient(circle at 100% 0%,rgba(19,184,197,.075),transparent 35%),
+        linear-gradient(125deg,#fff,#f4f7ff);
+      box-shadow:0 12px 34px rgba(35,62,108,.055),inset 0 1px 0 #fff;
+    }
+    .eg-about-list > div { box-shadow:0 4px 14px rgba(35,62,108,.035);transition:transform .18s ease,border-color .18s ease; }
+    .eg-about-list > div:hover { transform:translateX(3px);border-color:#c9d6f0; }
+    .tool-view,#legal-view { background:linear-gradient(145deg,#fff,#fcfdff) !important; }
+    @keyframes eg-hero-shine { 0%,18% { left:-40%;opacity:0; } 28% { opacity:.8; } 55%,100% { left:125%;opacity:0; } }
+    @keyframes eg-logo-shine { 0%,25% { left:-45%;opacity:0; } 38% { opacity:.8; } 65%,100% { left:130%;opacity:0; } }
+    @media(prefers-reduced-motion:reduce) {
+      .eg-hero:before,header button:first-child > div:after { animation:none !important; }
+    }
+
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
