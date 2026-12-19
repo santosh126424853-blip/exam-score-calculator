@@ -33,8 +33,9 @@
     button, a { -webkit-tap-highlight-color: transparent; }
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(99,102,241,.35); outline-offset: 2px; }
     @media (max-width: 767px) {
-      header > div { min-height: 3.9rem; }
-      header nav.mobile-quick-nav { display: flex !important; width: 100%; overflow-x: auto; padding: .35rem 1rem .65rem; gap: .5rem; scrollbar-width: none; }
+      header > div { min-height: 3.9rem; flex-wrap: wrap; }
+      header > div > a { order: 2; }
+      header nav.mobile-quick-nav { order: 3; flex: 0 0 100%; display: flex !important; width: 100%; overflow-x: auto; padding: .35rem 1rem .65rem; gap: .5rem; scrollbar-width: none; }
       header nav.mobile-quick-nav::-webkit-scrollbar { display: none; }
       header nav.mobile-quick-nav button { flex: 0 0 auto; border: 1px solid #e2e8f0; background: #f8faff; border-radius: 999px; padding: .45rem .75rem; font-size: .72rem; font-weight: 650; color: #475569; }
       #home-view > div:first-child { border-radius: 1.25rem; }
@@ -705,18 +706,54 @@
       }
     }
 
-    // Age Calculator
-    document.getElementById('age-cutoff').valueAsDate = new Date();
+    // Age Calculator — parse date-only values in local calendar fields (no UTC offset drift).
+    function localDateInputValue(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+    document.getElementById('age-cutoff').value = localDateInputValue();
     function calculateAge() {
-      const dobVal = document.getElementById('age-dob').value, cutVal = document.getElementById('age-cutoff').value;
-      if (!dobVal || !cutVal) return alert('Select both dates.');
-      const dob = new Date(dobVal), cut = new Date(cutVal);
-      if (dob > cut) return alert('DOB cannot be after Cut-off date.');
-      let y = cut.getFullYear() - dob.getFullYear(), m = cut.getMonth() - dob.getMonth(), d = cut.getDate() - dob.getDate();
-      if (d < 0) { m--; d += new Date(cut.getFullYear(), cut.getMonth(), 0).getDate(); }
-      if (m < 0) { y--; m += 12; }
+      const dobVal = document.getElementById('age-dob').value;
+      const cutVal = document.getElementById('age-cutoff').value;
       const box = document.getElementById('age-result');
-      box.innerHTML = `<div class="text-xl font-extrabold">${y} Years, ${m} Months, ${d} Days</div>`;
+      if (!dobVal || !cutVal) {
+        box.textContent = 'Please select both your date of birth and the cut-off date.';
+        box.classList.remove('hidden');
+        return;
+      }
+      const parseDate = value => {
+        const parts = value.split('-').map(Number);
+        if (parts.length !== 3) return null;
+        const [year, month, day] = parts;
+        const date = new Date(year, month - 1, day);
+        return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+      };
+      const dob = parseDate(dobVal);
+      const cut = parseDate(cutVal);
+      if (!dob || !cut) {
+        box.textContent = 'Please enter valid calendar dates.';
+        box.classList.remove('hidden');
+        return;
+      }
+      if (dob > cut) {
+        box.textContent = 'Date of birth cannot be after the cut-off date.';
+        box.classList.remove('hidden');
+        return;
+      }
+      let years = cut.getFullYear() - dob.getFullYear();
+      let months = cut.getMonth() - dob.getMonth();
+      let days = cut.getDate() - dob.getDate();
+      if (days < 0) {
+        months--;
+        days += new Date(cut.getFullYear(), cut.getMonth(), 0).getDate();
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+      box.textContent = `${years} Years, ${months} Months, ${days} Days`;
       box.classList.remove('hidden');
     }
 
