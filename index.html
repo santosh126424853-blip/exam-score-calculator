@@ -391,10 +391,23 @@
 
     function searchTools(q) {
       const term = q.toLowerCase().trim();
-      document.querySelectorAll('.tool-card').forEach(card => {
+      const cards = [...document.querySelectorAll('.tool-card')];
+      let visible = 0;
+      cards.forEach(card => {
         const hay = (card.dataset.name + ' ' + card.innerText).toLowerCase();
-        card.style.display = hay.includes(term) ? 'block' : 'none';
+        const match = !term || hay.includes(term);
+        card.style.display = match ? '' : 'none';
+        if (match) visible++;
       });
+      let empty = document.getElementById('tools-empty');
+      if (!empty) {
+        empty = document.createElement('p');
+        empty.id = 'tools-empty';
+        empty.className = 'col-span-full rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500';
+        empty.textContent = 'No tools found. Try another search.';
+        document.getElementById('tools-grid').appendChild(empty);
+      }
+      empty.classList.toggle('hidden', visible > 0);
     }
 
     // Score Calculator
@@ -571,60 +584,115 @@
       document.getElementById('rz-h').value = h;
       document.getElementById('rz-kb').value = kb;
     }
-    function resizeImage() {
+    async function resizeImage() {
       const file = document.getElementById('rz-file').files[0];
+      const w = Number(document.getElementById('rz-w').value);
+      const h = Number(document.getElementById('rz-h').value);
+      const maxKB = Number(document.getElementById('rz-kb').value);
       if (!file) return alert('Select an image first.');
-      const w = parseInt(document.getElementById('rz-w').value) || 200;
-      const h = parseInt(document.getElementById('rz-h').value) || 230;
-      const maxKB = parseInt(document.getElementById('rz-kb').value) || 50;
+      if (!file.type.startsWith('image/')) return alert('Please select a valid image file.');
+      if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > 5000 || h > 5000) return alert('Enter valid width and height (1–5000 px).');
+      if (!Number.isFinite(maxKB) || maxKB < 1 || maxKB > 10240) return alert('Enter a valid maximum size (1–10240 KB).');
+
       const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = w; canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(img, 0, 0, w, h);
-        let q = 0.92, dataUrl = canvas.toDataURL('image/jpeg', q);
-        while (dataUrl.length * 0.75 / 1024 > maxKB && q > 0.1) { q -= 0.05; dataUrl = canvas.toDataURL('image/jpeg', q); }
-        document.getElementById('rz-preview').src = dataUrl;
-        document.getElementById('rz-download').href = dataUrl;
-        document.getElementById('rz-info').textContent = `${w}×${h} px • ~${Math.round(dataUrl.length * 0.75 / 1024)} KB`;
-        document.getElementById('rz-result').classList.remove('hidden');
+      const objectUrl = URL.createObjectURL(file);
+      img.onload = async () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Canvas is unavailable');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          let quality = 0.92;
+          let blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+          while (blob && blob.size > maxKB * 1024 && quality > 0.12) {
+            quality = Math.max(0.12, quality - 0.06);
+            blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+          }
+          if (!blob) throw new Error('Could not create the resized image');
+
+          const resultUrl = URL.createObjectURL(blob);
+          const preview = document.getElementById('rz-preview');
+          const download = document.getElementById('rz-download');
+          if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+          preview.dataset.objectUrl = resultUrl;
+          preview.src = resultUrl;
+          download.href = resultUrl;
+          const actualKB = blob.size / 1024;
+          document.getElementById('rz-info').textContent =
+            `${w}×${h} px • ${actualKB.toFixed(1)} KB` +
+            (actualKB > maxKB ? ' • Target size not reached; try smaller dimensions.' : ' • Size target met.');
+          document.getElementById('rz-result').classList.remove('hidden');
+        } catch (error) {
+          alert('Image resize failed. Please try another image.');
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+        }
       };
-      img.src = URL.createObjectURL(file);
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        alert('This image could not be opened. Please try another file.');
+      };
+      img.src = objectUrl;
     }
 
     // PDF Merger
     async function mergePDFs() {
-      const files = document.getElementById('pm-files').files, status = document.getElementById('pm-status');
-      if (files.length < 2) return status.textContent = 'Select at least 2 PDF files.';
-      status.textContent = 'Merging...';
-      const mergedPdf = await PDFLib.PDFDocument.create();
-      for (const f of files) {
-        const pdf = await PDFLib.PDFDocument.load(await f.arrayBuffer());
-        (await mergedPdf.copyPages(pdf, pdf.getPageIndices())).forEach(p => mergedPdf.addPage(p));
+      const files = [...document.getElementById('pm-files').files];
+      const status = document.getElementById('pm-status');
+      if (files.length < 2) { status.textContent = 'Select at least 2 PDF files.'; return; }
+      if (!window.PDFLib) { status.textContent = 'PDF service did not load. Check your internet connection and retry.'; return; }
+      status.textContent = 'Merging PDFs...';
+      try {
+        const mergedPdf = await PDFLib.PDFDocument.create();
+        for (const file of files) {
+          if (file.type && file.type !== 'application/pdf') throw new Error('One selected file is not a PDF.');
+          const pdf = await PDFLib.PDFDocument.load(await file.arrayBuffer());
+          const pages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+          pages.forEach(page => mergedPdf.addPage(page));
+        }
+        const blob = new Blob([await mergedPdf.save()], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url; link.download = 'examgati-merged.pdf';
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = `Success! ${files.length} PDFs merged and downloaded.`;
+      } catch (error) {
+        status.textContent = 'Could not merge the PDFs. Check that every file is a valid, unencrypted PDF.';
       }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([await mergedPdf.save()], { type: 'application/pdf' }));
-      a.download = 'examgati-merged.pdf'; a.click();
-      status.textContent = 'Merged PDF downloaded.';
     }
 
     // Image to PDF
     async function convertImagesToPDF() {
-      const files = document.getElementById('i2p-files').files, status = document.getElementById('i2p-status');
-      if (!files.length) return status.textContent = 'Select at least 1 image.';
+      const files = [...document.getElementById('i2p-files').files];
+      const status = document.getElementById('i2p-status');
+      if (!files.length) { status.textContent = 'Select at least 1 JPG or PNG image.'; return; }
+      if (!window.PDFLib) { status.textContent = 'PDF service did not load. Check your internet connection and retry.'; return; }
       status.textContent = 'Creating PDF...';
-      const pdfDoc = await PDFLib.PDFDocument.create();
-      for (const f of files) {
-        const bytes = await f.arrayBuffer();
-        const img = f.type === 'image/png' ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
-        pdfDoc.addPage([img.width, img.height]).drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+      try {
+        const pdfDoc = await PDFLib.PDFDocument.create();
+        for (const file of files) {
+          const bytes = await file.arrayBuffer();
+          let img;
+          if (file.type === 'image/png') img = await pdfDoc.embedPng(bytes);
+          else if (file.type === 'image/jpeg' || file.type === 'image/jpg') img = await pdfDoc.embedJpg(bytes);
+          else throw new Error('Unsupported image type');
+          const page = pdfDoc.addPage([img.width, img.height]);
+          page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+        }
+        const blob = new Blob([await pdfDoc.save()], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url; link.download = 'examgati-images.pdf';
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = `Success! ${files.length} images converted and downloaded.`;
+      } catch (error) {
+        status.textContent = 'Could not create the PDF. Please use valid JPG or PNG images.';
       }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([await pdfDoc.save()], { type: 'application/pdf' }));
-      a.download = 'examgati-images.pdf'; a.click();
-      status.textContent = 'PDF downloaded.';
     }
 
     // Age Calculator
@@ -644,7 +712,9 @@
 
     // Typing Test
     function initTypingTest() {
-      typingInitialized = true; clearInterval(tpTimer); tpStarted = false;
+      typingInitialized = true;
+      clearInterval(tpTimer);
+      tpStarted = false;
       tpTimeLeft = parseInt(document.getElementById('tp-duration').value) || 60;
       document.getElementById('tp-time').textContent = tpTimeLeft + 's';
       document.getElementById('tp-wpm').textContent = '0';
@@ -654,19 +724,35 @@
       document.getElementById('tp-passage').textContent = samplePassage;
     }
     function handleTyping() {
+      const input = document.getElementById('tp-input');
+      const typed = input.value;
       const totalDur = parseInt(document.getElementById('tp-duration').value) || 60;
-      if (!tpStarted) {
+      if (tpTimeLeft <= 0) return;
+
+      if (!tpStarted && typed.length) {
         tpStarted = true;
         tpTimer = setInterval(() => {
-          tpTimeLeft--; document.getElementById('tp-time').textContent = tpTimeLeft + 's';
-          if (tpTimeLeft <= 0) { clearInterval(tpTimer); document.getElementById('tp-input').disabled = true; }
+          tpTimeLeft = Math.max(0, tpTimeLeft - 1);
+          document.getElementById('tp-time').textContent = tpTimeLeft + 's';
+          updateTypingStats();
+          if (tpTimeLeft <= 0) {
+            clearInterval(tpTimer);
+            input.disabled = true;
+          }
         }, 1000);
       }
+      updateTypingStats();
+      if (typed.length >= samplePassage.length) {
+        clearInterval(tpTimer);
+        input.disabled = true;
+      }
+    }
+    function updateTypingStats() {
       const typed = document.getElementById('tp-input').value;
-      let correct = 0;
-      for (let i = 0; i < typed.length; i++) if (typed[i] === samplePassage[i]) correct++;
-      const elapsedMin = Math.max((totalDur - tpTimeLeft) / 60, 1 / 60);
-      document.getElementById('tp-wpm').textContent = Math.round((correct / 5) / elapsedMin);
+      const correct = [...typed].filter((char, index) => char === samplePassage[index]).length;
+      const elapsedSeconds = Math.max(1, (parseInt(document.getElementById('tp-duration').value) || 60) - tpTimeLeft);
+      const elapsedMinutes = elapsedSeconds / 60;
+      document.getElementById('tp-wpm').textContent = Math.round((typed.length / 5) / elapsedMinutes);
       document.getElementById('tp-acc').textContent = (typed.length ? Math.round((correct / typed.length) * 100) : 100) + '%';
     }
   </script>
