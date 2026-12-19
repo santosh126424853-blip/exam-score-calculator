@@ -14,6 +14,33 @@
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .tool-view { display: none; }
     .tool-view.active { display: block; }
+  
+    /* ExamGati Phase 1 — visual layer only; existing tool logic is intentionally untouched. */
+    :root { color-scheme: light; }
+    body { background: #f5f7fc !important; color: #172033; }
+    header { background: rgba(255,255,255,.94) !important; box-shadow: 0 8px 28px rgba(23,32,51,.06); backdrop-filter: blur(14px); }
+    header > div { max-width: 76rem !important; min-height: 4.25rem; }
+    main { max-width: 76rem !important; padding-top: clamp(1.5rem,4vw,3.25rem) !important; }
+    #home-view > div:first-child { max-width: 58rem; margin-inline: auto; padding: clamp(1.5rem,4vw,3rem) clamp(1rem,4vw,2.5rem); border: 1px solid #e4e9f4; border-radius: 1.75rem; background: radial-gradient(circle at 12% 0%, rgba(99,102,241,.13), transparent 34%), linear-gradient(135deg,#fff 0%,#f7f8ff 100%); box-shadow: 0 18px 55px rgba(35,48,90,.07); }
+    #home-view h1 { font-size: clamp(1.85rem,4.4vw,3.15rem) !important; line-height: 1.12; letter-spacing: -.045em; }
+    #home-view > div:first-child p { font-size: clamp(.9rem,1.5vw,1.05rem) !important; line-height: 1.7; }
+    #tool-search { min-height: 3.25rem; border-radius: 1rem !important; border-color: #d9e0ee !important; box-shadow: 0 8px 24px rgba(30,41,59,.06) !important; }
+    .tool-card { min-height: 12.25rem; border-radius: 1.35rem !important; padding: 1.4rem !important; box-shadow: 0 4px 16px rgba(30,41,59,.035); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+    .tool-card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(30,41,59,.09) !important; }
+    .tool-card h2 { font-size: 1rem !important; letter-spacing: -.015em; }
+    .tool-card p { font-size: .82rem !important; line-height: 1.6; }
+    .tool-view { border-radius: 1.5rem !important; box-shadow: 0 12px 38px rgba(30,41,59,.055) !important; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(99,102,241,.35); outline-offset: 2px; }
+    @media (max-width: 767px) {
+      header > div { min-height: 3.9rem; }
+      header nav.mobile-quick-nav { display: flex !important; width: 100%; overflow-x: auto; padding: .35rem 1rem .65rem; gap: .5rem; scrollbar-width: none; }
+      header nav.mobile-quick-nav::-webkit-scrollbar { display: none; }
+      header nav.mobile-quick-nav button { flex: 0 0 auto; border: 1px solid #e2e8f0; background: #f8faff; border-radius: 999px; padding: .45rem .75rem; font-size: .72rem; font-weight: 650; color: #475569; }
+      #home-view > div:first-child { border-radius: 1.25rem; }
+      .tool-card { min-height: auto; }
+      .tool-view { padding: 1.15rem !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -32,6 +59,14 @@
         <button onclick="openTool('resizer')" class="hover:text-indigo-600">Photo Resizer</button>
         <button onclick="openTool('pdfmerge')" class="hover:text-indigo-600">PDF Merger</button>
         <button onclick="openTool('typing')" class="hover:text-indigo-600">Typing Test</button>
+      </nav>
+
+      <nav class="mobile-quick-nav md:hidden" aria-label="Quick tool navigation">
+        <button type="button" onclick="goHome()">All Tools</button>
+        <button type="button" onclick="openTool('score')">Score</button>
+        <button type="button" onclick="openTool('resizer')">Photo</button>
+        <button type="button" onclick="openTool('pdfmerge')">PDF</button>
+        <button type="button" onclick="openTool('typing')">Typing</button>
       </nav>
 
       <a href="https://t.me/examgati" target="_blank" rel="noopener" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
