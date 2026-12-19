@@ -429,11 +429,14 @@
     }
 
     function renderScoreResults(correct, wrong, skip, rows = []) {
-      const pos = parseFloat(document.getElementById('sc-pos').value) || 1;
-      const neg = parseFloat(document.getElementById('sc-neg').value) || 0;
+      const pos = Number(document.getElementById('sc-pos').value);
+      const neg = Number(document.getElementById('sc-neg').value);
+      if (!Number.isFinite(pos) || pos < 0 || !Number.isFinite(neg) || neg < 0) {
+        setScStatus('Enter valid positive and negative marking values.', 'error');
+        return false;
+      }
       const total = correct + wrong + skip;
       const finalScore = (correct * pos) - (wrong * neg);
-
       document.getElementById('res-total').textContent = total;
       document.getElementById('res-correct').textContent = correct;
       document.getElementById('res-wrong').textContent = wrong;
@@ -443,23 +446,26 @@
 
       const wrap = document.getElementById('res-table-wrap');
       const tbody = document.getElementById('res-tbody');
-      if (rows.length > 0) {
-        tbody.innerHTML = rows.slice(0, 200).map(r => `
-          <tr>
-            <td class="px-3 py-2 font-medium">${r.q}</td>
-            <td class="px-3 py-2">${r.chosen}</td>
-            <td class="px-3 py-2 font-medium">${r.ans}</td>
-            <td class="px-3 py-2 font-semibold ${r.status === 'Correct' ? 'text-emerald-600' : r.status === 'Wrong' ? 'text-rose-600' : 'text-amber-600'}">${r.status}</td>
-          </tr>
-        `).join('');
-        wrap.classList.remove('hidden');
-      } else {
-        wrap.classList.add('hidden');
-      }
+      tbody.replaceChildren();
+      rows.slice(0, 500).forEach(r => {
+        const tr = document.createElement('tr');
+        [r.q, r.chosen, r.ans, r.status].forEach((value, index) => {
+          const td = document.createElement('td');
+          td.className = 'px-3 py-2 ' + (index === 0 ? 'font-medium ' : '') +
+            (index === 3 ? 'font-semibold ' + (r.status === 'Correct' ? 'text-emerald-600' : r.status === 'Wrong' ? 'text-rose-600' : 'text-amber-600') : '');
+          td.textContent = String(value ?? '--');
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      wrap.classList.toggle('hidden', rows.length === 0);
+      return true;
     }
 
     async function readFileAsText(file) {
-      if (file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf') {
+      const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
+      if (isPdf) {
+        if (!window.pdfjsLib) throw new Error('PDF reader library did not load.');
         const buf = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
         let fullText = '';
@@ -493,9 +499,9 @@
           if (ansMatch) rightAns = ansMatch[1].toUpperCase();
         }
         let status = 'Skipped';
-        if (chosen === '--') skip++;
-        else if (rightAns !== '--' && chosen === rightAns) { correct++; status = 'Correct'; }
-        else if (rightAns !== '--') { wrong++; status = 'Wrong'; }
+        if (chosen === '--' || rightAns === '--') skip++;
+        else if (chosen === rightAns) { correct++; status = 'Correct'; }
+        else { wrong++; status = 'Wrong'; }
         rows.push({ q: `Q${idx + 1}`, chosen, ans: rightAns, status });
       });
       return { correct, wrong, skip, rows };
@@ -537,9 +543,13 @@
     async function fetchKeyFromLink() {
       const url = document.getElementById('sc-url').value.trim();
       if (!url) return setScStatus('Paste an answer key URL first.', 'error');
+      let parsedUrl;
+      try { parsedUrl = new URL(url); } catch { return setScStatus('Enter a valid full URL starting with https://', 'error'); }
+      if (!['http:', 'https:'].includes(parsedUrl.protocol)) return setScStatus('Only HTTP or HTTPS links are supported.', 'error');
       setScStatus('Fetching link...');
       try {
-        const res = await fetch(url);
+        const res = await fetch(parsedUrl.href);
+        if (!res.ok) throw new Error('Request failed');
         const parsed = parseDigialmHtml(await res.text());
         if (parsed && parsed.rows.length > 0) {
           renderScoreResults(parsed.correct, parsed.wrong, parsed.skip, parsed.rows);
@@ -566,13 +576,13 @@
         qIds.forEach(q => {
           const ans = offMap[q], chosen = candMap[q] || '--';
           let status = 'Skipped';
-          if (chosen === '--') skip++;
+          if (chosen === '--' || ans === '--') skip++;
           else if (chosen === ans) { correct++; status = 'Correct'; }
           else { wrong++; status = 'Wrong'; }
           rows.push({ q: `Q${q}`, chosen, ans, status });
         });
         renderScoreResults(correct, wrong, skip, rows);
-        setScStatus(`Compared ${qIds.length} questions.`, 'ok');
+        setScStatus(`Compared ${qIds.length} official-key questions. Candidate answers not found are counted as skipped.`, 'ok');
       } catch (e) {
         setScStatus('Error comparing files.', 'error');
       }
