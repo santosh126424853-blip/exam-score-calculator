@@ -236,6 +236,60 @@
       .eg-hero:before,header button:first-child > div:after { animation:none !important; }
     }
 
+  
+    /* Phase 3.1 — stronger, unmistakable colour treatment */
+    body.bg-slate-50 { background:#eef2fb !important; }
+    header.bg-white { background:linear-gradient(100deg,#ffffff 0%,#f0f4ff 58%,#e7fbfa 100%) !important; }
+    header button:first-child > div {
+      background:linear-gradient(135deg,#1745b5 0%,#6847d8 52%,#079eaa 100%) !important;
+      color:#fff !important;
+      box-shadow:0 8px 22px rgba(75,73,195,.38) !important;
+    }
+    header button:first-child > span { color:#18376b !important; }
+    .eg-hero {
+      background:
+        radial-gradient(circle at 88% 16%,rgba(255,255,255,.2),transparent 25%),
+        linear-gradient(120deg,#142f69 0%,#3158bd 48%,#654bc2 76%,#087f91 120%) !important;
+      border:1px solid #294a9b !important;
+      box-shadow:0 24px 60px rgba(34,57,132,.25) !important;
+    }
+    .eg-hero h1,.eg-hero h1 span { color:#fff !important;-webkit-text-fill-color:#fff !important;background:none !important; }
+    .eg-hero-copy { color:#e5edff !important; }
+    .eg-eyebrow { color:#c6fff5 !important; }
+    .eg-live-dot { background:#72f4d8 !important;box-shadow:0 0 0 5px rgba(114,244,216,.2),0 0 18px rgba(114,244,216,.8) !important; }
+    .eg-hero-points { color:#f1f5ff !important; }
+    .eg-hero-points b { color:#7af0d8 !important; }
+    .eg-search-wrap { border:2px solid rgba(255,255,255,.7) !important;box-shadow:0 12px 32px rgba(7,18,59,.24) !important; }
+    .eg-search-wrap > span { color:#3158bd !important; }
+    .eg-art-card-main { background:linear-gradient(145deg,#fff 0%,#e8f4ff 100%) !important;border:1px solid #c9dcff !important; }
+    .eg-art-icon { background:linear-gradient(135deg,#ffad45,#f36b72 55%,#8c58df) !important; }
+    .eg-art-card-float { background:#fff !important;border:1px solid #b8d7ef !important; }
+    .eg-art-card-float > span { background:linear-gradient(135deg,#0aa99c,#38c9b0) !important;color:#fff !important; }
+    .eg-section-heading h2 { color:#152e61 !important; }
+    .eg-section-kicker { color:#5b49c8 !important; }
+    .eg-tool-count { background:linear-gradient(120deg,#e8edff,#e0fbf7) !important;border-color:#c9d7f4 !important; }
+    #tools-grid > .tool-card:nth-child(6n+1) { background:linear-gradient(145deg,#fff 0%,#edf2ff 100%) !important;border-color:#cbd8ff !important; }
+    #tools-grid > .tool-card:nth-child(6n+2) { background:linear-gradient(145deg,#fff 0%,#e8fbf5 100%) !important;border-color:#bce9dc !important; }
+    #tools-grid > .tool-card:nth-child(6n+3) { background:linear-gradient(145deg,#fff 0%,#fff0e8 100%) !important;border-color:#f4d1bd !important; }
+    #tools-grid > .tool-card:nth-child(6n+4) { background:linear-gradient(145deg,#fff 0%,#eaf6ff 100%) !important;border-color:#c6e3f6 !important; }
+    #tools-grid > .tool-card:nth-child(6n+5) { background:linear-gradient(145deg,#fff 0%,#fff8e5 100%) !important;border-color:#f1dfae !important; }
+    #tools-grid > .tool-card:nth-child(6n) { background:linear-gradient(145deg,#fff 0%,#f4eefe 100%) !important;border-color:#ddcafa !important; }
+    #tools-grid > .tool-card:nth-child(6n+1) > div:first-child { background:#315ed0 !important;color:#fff !important; }
+    #tools-grid > .tool-card:nth-child(6n+2) > div:first-child { background:#079b88 !important;color:#fff !important; }
+    #tools-grid > .tool-card:nth-child(6n+3) > div:first-child { background:#e77a42 !important;color:#fff !important; }
+    #tools-grid > .tool-card:nth-child(6n+4) > div:first-child { background:#2387c2 !important;color:#fff !important; }
+    #tools-grid > .tool-card:nth-child(6n+5) > div:first-child { background:#c18a16 !important;color:#fff !important; }
+    #tools-grid > .tool-card:nth-child(6n) > div:first-child { background:#7950c8 !important;color:#fff !important; }
+    #tools-grid > .tool-card h2 { color:#1b3156 !important; }
+    #tools-grid > .tool-card p { color:#586b88 !important; }
+    .eg-trust-strip { background:linear-gradient(105deg,#e7efff,#e3f8f4) !important;border-color:#cbdcf1 !important; }
+    .eg-trust-strip > div > span { background:linear-gradient(135deg,#315ed0,#0b9d95) !important;color:#fff !important; }
+    .eg-about-section { background:linear-gradient(120deg,#eaf0ff 0%,#fff 48%,#e4f8f5 100%) !important;border-color:#d2def1 !important; }
+    .eg-about-list > div { background:#fff !important;border-color:#d6e1f0 !important; }
+    @media(max-width:767px) {
+      .eg-hero { background:linear-gradient(145deg,#142f69 0%,#3158bd 55%,#087f91 120%) !important; }
+    }
+
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
