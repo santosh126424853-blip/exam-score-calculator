@@ -1652,6 +1652,29 @@
     function updateWordCountTool(){
       const v=document.getElementById('wc-text').value;document.getElementById('wc-words').textContent=(v.trim().match(/\S+/g)||[]).length;document.getElementById('wc-chars').textContent=[...v].length;document.getElementById('wc-no-space').textContent=[...v.replace(/\s/g,'')].length;document.getElementById('wc-lines').textContent=v.length?v.split(/\r\n|\r|\n/).length:0;
     }
+
+    // Clear stale feedback when users choose a new file, so old results are not mistaken for the new selection.
+    document.addEventListener('change', event => {
+      const field = event.target;
+      if (!(field instanceof HTMLInputElement) || field.type !== 'file') return;
+      const statusByInput = {
+        'ic-file': 'ic-status',
+        'pc-file': 'pc-status',
+        'pj-file': 'pj-status',
+        'sc-single-file': 'sc-status',
+        'sc-cand-file': 'sc-status',
+        'sc-off-file': 'sc-status'
+      };
+      const statusId = statusByInput[field.id];
+      if (statusId) {
+        const status = document.getElementById(statusId);
+        if (status) status.textContent = '';
+      }
+      if (field.id === 'rz-file') {
+        const result = document.getElementById('rz-result');
+        if (result) result.classList.add('hidden');
+      }
+    });
   </script>
 </body>
 </html>
