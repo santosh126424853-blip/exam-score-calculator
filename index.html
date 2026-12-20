@@ -1426,14 +1426,15 @@
     async function basicCompressPDF(){
       const file=document.getElementById('pc-file').files[0], status=document.getElementById('pc-status');
       if(!file){status.textContent='Please select a PDF.';return;}
+      if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a valid PDF file.';return;}
+      if(file.size>80*1024*1024){status.textContent='This PDF is over 80 MB. Use a smaller file or split it first.';return;}
       if(!window.PDFLib||!window.pdfjsLib){status.textContent='PDF libraries did not load. Refresh and try again.';return;}
       const quality=Number(document.getElementById('pc-quality').value)||0.60;
       status.textContent='Compressing pages… large PDFs may take a little time.';
+      let pdf=null, canvas=null;
       try{
-        if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a valid PDF file.';return;}
-      if(file.size>80*1024*1024){status.textContent='This PDF is over 80 MB. Use a smaller file or split it first.';return;}
-      const data=new Uint8Array(await file.arrayBuffer());
-        const pdf=await pdfjsLib.getDocument({data}).promise;
+        const data=new Uint8Array(await file.arrayBuffer());
+        pdf=await pdfjsLib.getDocument({data}).promise;
         if(pdf.numPages>100){status.textContent='This file has more than 100 pages. Split it into smaller files first.';return;}
         const out=await PDFLib.PDFDocument.create();
         for(let n=1;n<=pdf.numPages;n++){
@@ -1441,7 +1442,7 @@
           const page=await pdf.getPage(n), viewport=page.getViewport({scale:1});
           const scale=Math.min(1.5,Math.sqrt(16000000/(viewport.width*viewport.height)));
           const renderViewport=page.getViewport({scale});
-          const canvas=document.createElement('canvas');
+          canvas=document.createElement('canvas');
           canvas.width=Math.max(1,Math.floor(renderViewport.width));canvas.height=Math.max(1,Math.floor(renderViewport.height));
           const ctx=canvas.getContext('2d');
           if(!ctx)throw new Error('Canvas unavailable');
@@ -1452,17 +1453,21 @@
           const pdfWidth=viewport.width*0.75,pdfHeight=viewport.height*0.75;
           const outPage=out.addPage([pdfWidth,pdfHeight]);
           outPage.drawImage(image,{x:0,y:0,width:pdfWidth,height:pdfHeight});
-          canvas.width=1;canvas.height=1;
+          canvas.width=1;canvas.height=1;canvas=null;
           if(page.cleanup)page.cleanup();
         }
         const bytes=await out.save({useObjectStreams:true});
         const blob=new Blob([bytes],{type:'application/pdf'});
         downloadBlobTool(blob,'examgati-compressed.pdf');
-        const delta=((1-blob.size/file.size)*100);
+        const delta=(1-blob.size/file.size)*100;
         status.textContent='Done. Original '+(file.size/1024).toFixed(1)+' KB · Output '+(blob.size/1024).toFixed(1)+' KB · '+(delta>=0?delta.toFixed(1)+'% smaller':Math.abs(delta).toFixed(1)+'% larger')+'. Pages are rasterized; text is no longer selectable.';
-        if(pdf.destroy)await pdf.destroy();
       }catch(e){status.textContent='Could not compress this PDF. It may be encrypted, damaged or too large. Try splitting it first.';}
+      finally{
+        if(canvas){canvas.width=1;canvas.height=1;}
+        if(pdf&&pdf.destroy){try{await pdf.destroy();}catch(e){}}
+      }
     }
+
     async function splitPDFTool(){
       const file=document.getElementById('ps-file').files[0], status=document.getElementById('ps-status');
       if(!file){status.textContent='Please select a PDF.';return;}if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a PDF file.';return;}if(file.size>80*1024*1024){status.textContent='This PDF is over 80 MB.';return;}if(!window.PDFLib){status.textContent='PDF library failed to load.';return;}
