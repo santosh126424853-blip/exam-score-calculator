@@ -1159,9 +1159,30 @@
     }
 
     function addImagePDFFiles(input) {
+      const status = document.getElementById('i2p-status');
       const incoming = [...input.files];
-      incoming.forEach(file => { if (!imagePdfQueue.some(item => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified)) imagePdfQueue.push(file); });
-      input.value = ''; renderOrderedFileList('i2p-file-list', imagePdfQueue, 'image'); document.getElementById('i2p-status').textContent = '';
+      const allowed = file => {
+        const type = (file.type || '').toLowerCase();
+        const name = file.name.toLowerCase();
+        return type === 'image/jpeg' || type === 'image/png' ||
+          (!type && /\.(jpe?g|png)$/i.test(name));
+      };
+      const invalid = incoming.filter(file => !allowed(file));
+      const unique = incoming.filter(file => allowed(file) &&
+        !imagePdfQueue.some(item => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified));
+      const nextCount = imagePdfQueue.length + unique.length;
+      const nextBytes = imagePdfQueue.reduce((sum, file) => sum + file.size, 0) + unique.reduce((sum, file) => sum + file.size, 0);
+      input.value = '';
+      if (invalid.length) status.textContent = 'Only valid JPG and PNG images are supported. Unsupported files were skipped.';
+      else status.textContent = '';
+      if (nextCount > 50) {
+        status.textContent = 'You can add up to 50 images in total. Remove some images before adding more.';
+      } else if (nextBytes > 80 * 1024 * 1024) {
+        status.textContent = 'The selected images would exceed the 80 MB total limit. Remove some images or choose smaller files.';
+      } else {
+        imagePdfQueue.push(...unique);
+      }
+      renderOrderedFileList('i2p-file-list', imagePdfQueue, 'image');
     }
     function moveOrderedFile(kind, index, direction) {
       const queue = imagePdfQueue, next = index + direction;
