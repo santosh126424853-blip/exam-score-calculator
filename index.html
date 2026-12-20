@@ -667,8 +667,8 @@
       <h2 class="text-xl font-extrabold text-slate-900">🎂 Age Calculator</h2>
       <p class="text-xs text-slate-500">Date format: DD/MM/YYYY (दिन/महीना/साल)</p>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Date of Birth</label><input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" id="age-dob" autocomplete="bday" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Cut-Off Date</label><input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" id="age-cutoff" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Date of Birth</label><input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" id="age-dob" autocomplete="bday" aria-label="Date of birth in day month year format" oninput="formatAgeDateInput(this)" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Cut-Off Date</label><input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" id="age-cutoff" aria-label="Cut-off date in day month year format" oninput="formatAgeDateInput(this)" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
       </div>
       <button onclick="calculateAge()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Calculate Age</button>
       <div id="age-result" class="hidden bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-xl p-4 text-center"></div>
@@ -1326,6 +1326,12 @@
     formatAgeDateInput(document.getElementById('age-cutoff'));
     const today = new Date();
     document.getElementById('age-cutoff').value = [String(today.getDate()).padStart(2,'0'), String(today.getMonth()+1).padStart(2,'0'), today.getFullYear()].join('/');
+    function formatAgeDateInput(input) {
+      const digits = input.value.replace(/\\D/g, '').slice(0, 8);
+      const day = digits.slice(0, 2), month = digits.slice(2, 4), year = digits.slice(4, 8);
+      input.value = day + (digits.length > 2 ? '/' + month : '') + (digits.length > 4 ? '/' + year : '');
+    }
+
     function calculateAge() {
       const dobVal = document.getElementById('age-dob').value.trim();
       const cutVal = document.getElementById('age-cutoff').value.trim();
