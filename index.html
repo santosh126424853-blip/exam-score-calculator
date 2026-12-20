@@ -882,16 +882,25 @@
       const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
       if (isPdf) {
         if (!window.pdfjsLib) throw new Error('PDF reader library did not load.');
+        if (file.size > 50 * 1024 * 1024) throw new Error('PDF is larger than 50 MB.');
         const buf = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-        let fullText = '';
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const tc = await page.getTextContent();
-          fullText += tc.items.map(it => it.str).join(' ') + '\n';
+        let pdf = null;
+        try {
+          pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          if (pdf.numPages > 200) throw new Error('PDF has more than 200 pages.');
+          let fullText = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const tc = await page.getTextContent();
+            fullText += tc.items.map(it => it.str).join(' ') + '\n';
+            if (page.cleanup) page.cleanup();
+          }
+          return fullText;
+        } finally {
+          if (pdf && pdf.destroy) { try { await pdf.destroy(); } catch (error) {} }
         }
-        return fullText;
       }
+      if (file.size > 20 * 1024 * 1024) throw new Error('File is larger than 20 MB.');
       return await file.text();
     }
 
