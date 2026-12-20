@@ -427,7 +427,54 @@
           <div><span>02</span><p><strong>Add your details</strong><small>Upload a file or enter the required information.</small></p></div>
           <div><span>03</span><p><strong>Get your result</strong><small>Download or use the result right away.</small></p></div>
         </div>
+      <section class="space-y-4">
+        <div><p class="text-xs font-bold tracking-widest text-indigo-600">MORE FREE UTILITIES</p><h2 class="text-2xl font-extrabold text-slate-900">Everyday tools</h2><p class="text-sm text-slate-600">Quick calculators and file utilities, free to use in your browser.</p></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button class="tool-card text-left" onclick="openTool('imgcompress')"><span class="text-2xl">🗜️</span><h3 class="font-bold mt-2">Image Compressor</h3><p class="text-xs text-slate-500 mt-1">Reduce JPG, PNG and WebP image size.</p></button>
+          <button class="tool-card text-left" onclick="openTool('pdfcompress')"><span class="text-2xl">📉</span><h3 class="font-bold mt-2">PDF Compressor</h3><p class="text-xs text-slate-500 mt-1">Try basic PDF re-optimization locally.</p></button>
+          <button class="tool-card text-left" onclick="openTool('pdfsplit')"><span class="text-2xl">✂️</span><h3 class="font-bold mt-2">Split PDF</h3><p class="text-xs text-slate-500 mt-1">Extract a page range into a new PDF.</p></button>
+          <button class="tool-card text-left" onclick="openTool('qrcode')"><span class="text-2xl">▦</span><h3 class="font-bold mt-2">QR Code Generator</h3><p class="text-xs text-slate-500 mt-1">Create a QR code from text or a link.</p></button>
+          <button class="tool-card text-left" onclick="openTool('gst')"><span class="text-2xl">🧾</span><h3 class="font-bold mt-2">GST Calculator</h3><p class="text-xs text-slate-500 mt-1">Add or remove GST and view tax split.</p></button>
+          <button class="tool-card text-left" onclick="openTool('emi')"><span class="text-2xl">🏦</span><h3 class="font-bold mt-2">EMI Calculator</h3><p class="text-xs text-slate-500 mt-1">Estimate monthly loan payments.</p></button>
+          <button class="tool-card text-left" onclick="openTool('percentage')"><span class="text-2xl">％</span><h3 class="font-bold mt-2">Percentage Calculator</h3><p class="text-xs text-slate-500 mt-1">Find percentage, increase or decrease.</p></button>
+          <button class="tool-card text-left" onclick="openTool('wordcount')"><span class="text-2xl">📝</span><h3 class="font-bold mt-2">Word & Character Counter</h3><p class="text-xs text-slate-500 mt-1">Count words, characters and lines.</p></button>
+        </div>
       </section>
+      </section>
+    </section>
+
+    <!-- ==================== NEW EVERYDAY TOOLS ==================== -->
+    <section id="tool-imgcompress" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">🗜️ Image Compressor</h2><p class="text-sm text-slate-600">Compress an image in your browser. Output is JPG; transparent areas become white.</p>
+      <input id="ic-file" type="file" accept="image/*" class="w-full text-sm border rounded-xl p-3"/>
+      <div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">Max width (px)<input id="ic-width" type="number" min="1" max="10000" value="1600" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">JPG quality (%)<input id="ic-quality" type="number" min="10" max="95" value="75" class="block w-full border rounded-lg p-2 mt-1"/></label></div>
+      <button onclick="compressImageTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Compress image</button><p id="ic-status" class="text-sm text-slate-600" aria-live="polite"></p>
+    </section>
+    <section id="tool-pdfcompress" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">📉 PDF Compressor (basic)</h2><p class="text-sm text-slate-600">Re-saves a PDF locally. This does not recompress embedded images, so file size may reduce only slightly or may not reduce. Encrypted PDFs may not work.</p>
+      <input id="pc-file" type="file" accept="application/pdf,.pdf" class="w-full text-sm border rounded-xl p-3"/><button onclick="basicCompressPDF()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Re-save PDF</button><p id="pc-status" class="text-sm text-slate-600" aria-live="polite"></p>
+    </section>
+    <section id="tool-pdfsplit" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">✂️ Split PDF</h2><p class="text-sm text-slate-600">Extract a continuous page range. Page numbers start at 1.</p>
+      <input id="ps-file" type="file" accept="application/pdf,.pdf" class="w-full text-sm border rounded-xl p-3"/><div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">From page<input id="ps-from" type="number" min="1" value="1" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">To page<input id="ps-to" type="number" min="1" value="1" class="block w-full border rounded-lg p-2 mt-1"/></label></div><button onclick="splitPDFTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Extract pages</button><p id="ps-status" class="text-sm text-slate-600" aria-live="polite"></p>
+    </section>
+    <section id="tool-qrcode" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">▦ QR Code Generator</h2><p class="text-sm text-slate-600">Generate a QR code for a URL or plain text. Avoid putting sensitive information in a QR code.</p>
+      <textarea id="qr-text" rows="3" placeholder="Enter a website URL or text" class="w-full border rounded-xl p-3 text-sm"></textarea><button onclick="generateQRTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Generate QR</button><div id="qr-output" class="flex flex-col items-center gap-3"></div>
+    </section>
+    <section id="tool-gst" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">🧾 GST Calculator</h2><p class="text-sm text-slate-600">Estimate GST. Select whether the entered amount is before or after tax.</p>
+      <div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">Amount (₹)<input id="gst-amount" type="number" min="0" step="0.01" value="1000" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">GST rate<select id="gst-rate" class="block w-full border rounded-lg p-2 mt-1"><option>5</option><option>12</option><option selected>18</option><option>28</option></select></label></div>
+      <div class="flex gap-4 text-sm"><label><input type="radio" name="gst-mode" value="add" checked/> Add GST</label><label><input type="radio" name="gst-mode" value="remove"/> Remove GST</label></div><button onclick="calculateGSTTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Calculate GST</button><div id="gst-result" class="text-sm bg-slate-50 rounded-xl p-4" aria-live="polite"></div>
+    </section>
+    <section id="tool-emi" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">🏦 EMI Calculator</h2><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><label class="text-xs font-semibold">Loan amount (₹)<input id="emi-principal" type="number" min="0" value="500000" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">Annual interest (%)<input id="emi-rate" type="number" min="0" step="0.01" value="9" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">Tenure (months)<input id="emi-months" type="number" min="1" value="60" class="block w-full border rounded-lg p-2 mt-1"/></label></div><button onclick="calculateEMITool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Calculate EMI</button><div id="emi-result" class="text-sm bg-slate-50 rounded-xl p-4" aria-live="polite"></div><p class="text-xs text-slate-500">Estimate only. Actual lender charges, fees and rounding may differ.</p>
+    </section>
+    <section id="tool-percentage" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">％ Percentage Calculator</h2><div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">Value A<input id="pct-a" type="number" value="25" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">Value B<input id="pct-b" type="number" value="200" class="block w-full border rounded-lg p-2 mt-1"/></label></div><div class="flex flex-wrap gap-2"><button onclick="percentageTool('of')" class="bg-indigo-600 text-white rounded-lg px-3 py-2 text-sm">A% of B</button><button onclick="percentageTool('is')" class="bg-indigo-600 text-white rounded-lg px-3 py-2 text-sm">A is what % of B?</button><button onclick="percentageTool('change')" class="bg-indigo-600 text-white rounded-lg px-3 py-2 text-sm">% change A → B</button></div><div id="pct-result" class="text-sm bg-slate-50 rounded-xl p-4" aria-live="polite"></div>
+    </section>
+    <section id="tool-wordcount" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">📝 Word & Character Counter</h2><textarea id="wc-text" rows="8" oninput="updateWordCountTool()" placeholder="Type or paste your text here..." class="w-full border rounded-xl p-3 text-sm"></textarea><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"><div class="bg-indigo-50 rounded-xl p-3"><b id="wc-words">0</b><small class="block text-slate-500">Words</small></div><div class="bg-indigo-50 rounded-xl p-3"><b id="wc-chars">0</b><small class="block text-slate-500">Characters</small></div><div class="bg-indigo-50 rounded-xl p-3"><b id="wc-no-space">0</b><small class="block text-slate-500">No spaces</small></div><div class="bg-indigo-50 rounded-xl p-3"><b id="wc-lines">0</b><small class="block text-slate-500">Lines</small></div></div>
     </section>
 
     <!-- ==================== TOOL 1: SCORE CALCULATOR ==================== -->
@@ -1084,6 +1131,54 @@
       const elapsedMinutes = elapsedSeconds / 60;
       document.getElementById('tp-wpm').textContent = Math.round((typed.length / 5) / elapsedMinutes);
       document.getElementById('tp-acc').textContent = (typed.length ? Math.round((correct / typed.length) * 100) : 100) + '%';
+    }
+    
+    function downloadBlobTool(blob, filename) {
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+    function compressImageTool() {
+      const file=document.getElementById('ic-file').files[0], status=document.getElementById('ic-status');
+      if(!file){status.textContent='Please select an image first.';return;}
+      const maxW=Math.min(10000,Math.max(1,Number(document.getElementById('ic-width').value)||1600));
+      const quality=Math.min(0.95,Math.max(0.1,(Number(document.getElementById('ic-quality').value)||75)/100));
+      const img=new Image(), url=URL.createObjectURL(file);
+      img.onload=()=>{const scale=Math.min(1,maxW/img.naturalWidth);const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(url);if(!b){status.textContent='Could not encode this image.';return;}downloadBlobTool(b,'examgati-compressed.jpg');status.textContent='Original: '+(file.size/1024).toFixed(1)+' KB · Output: '+(b.size/1024).toFixed(1)+' KB';},'image/jpeg',quality);};
+      img.onerror=()=>{URL.revokeObjectURL(url);status.textContent='This image could not be opened.';};img.src=url;
+    }
+    async function basicCompressPDF(){
+      const file=document.getElementById('pc-file').files[0], status=document.getElementById('pc-status');
+      if(!file){status.textContent='Please select a PDF.';return;} if(!window.PDFLib){status.textContent='PDF library failed to load. Refresh and try again.';return;}
+      try{const bytes=await file.arrayBuffer();const doc=await PDFLib.PDFDocument.load(bytes);const out=await doc.save({useObjectStreams:true});const blob=new Blob([out],{type:'application/pdf'});downloadBlobTool(blob,'examgati-optimized.pdf');status.textContent='Original '+(file.size/1024).toFixed(1)+' KB · Output '+(blob.size/1024).toFixed(1)+' KB. This basic re-save may not reduce image-heavy PDFs.';}catch(e){status.textContent='Unable to process this PDF. It may be encrypted or damaged.';}
+    }
+    async function splitPDFTool(){
+      const file=document.getElementById('ps-file').files[0], status=document.getElementById('ps-status');
+      if(!file){status.textContent='Please select a PDF.';return;}if(!window.PDFLib){status.textContent='PDF library failed to load.';return;}
+      try{const src=await PDFLib.PDFDocument.load(await file.arrayBuffer());const from=Number(document.getElementById('ps-from').value),to=Number(document.getElementById('ps-to').value);if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>src.getPageCount()){status.textContent='Enter a valid page range (1–'+src.getPageCount()+').';return;}const out=await PDFLib.PDFDocument.create();const pages=await out.copyPages(src,Array.from({length:to-from+1},(_,i)=>from-1+i));pages.forEach(p=>out.addPage(p));downloadBlobTool(new Blob([await out.save()],{type:'application/pdf'}),'examgati-pages-'+from+'-'+to+'.pdf');status.textContent='Extracted '+pages.length+' page(s) successfully.';}catch(e){status.textContent='Unable to read this PDF. It may be encrypted or damaged.';}
+    }
+    function generateQRTool(){
+      const value=document.getElementById('qr-text').value.trim(), box=document.getElementById('qr-output');box.innerHTML='';
+      if(!value){box.textContent='Enter text or a URL first.';return;}if(!window.QRCode){box.textContent='QR library did not load. Refresh and try again.';return;}
+      const target=document.createElement('div');box.appendChild(target);try{new QRCode(target,{text:value,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});const b=document.createElement('button');b.className='bg-slate-900 text-white rounded-lg px-3 py-2 text-sm';b.textContent='Download QR';b.onclick=()=>{const node=target.querySelector('canvas')||target.querySelector('img');if(!node)return;const a=document.createElement('a');a.href=node.tagName==='CANVAS'?node.toDataURL('image/png'):node.src;a.download='examgati-qr.png';a.click();};box.appendChild(b);}catch(e){box.textContent='Could not generate this QR code.';}
+    }
+    function calculateGSTTool(){
+      const amount=Number(document.getElementById('gst-amount').value),rate=Number(document.getElementById('gst-rate').value),mode=document.querySelector('input[name="gst-mode"]:checked').value,box=document.getElementById('gst-result');
+      if(!Number.isFinite(amount)||amount<0){box.textContent='Enter a valid non-negative amount.';return;}const tax=mode==='add'?amount*rate/100:amount*rate/(100+rate),base=mode==='add'?amount:amount-tax,total=mode==='add'?amount+tax:amount;
+      box.innerHTML='<div>Taxable amount: <b>₹'+base.toFixed(2)+'</b></div><div>GST ('+rate+'%): <b>₹'+tax.toFixed(2)+'</b></div><div>CGST: ₹'+(tax/2).toFixed(2)+' · SGST: ₹'+(tax/2).toFixed(2)</div><div class="mt-2 text-lg font-extrabold">Total: ₹'+total.toFixed(2)+'</div><small class="text-slate-500">For intra-state split; IGST may apply to inter-state supplies. Verify applicable tax treatment.</small>';
+    }
+    function calculateEMITool(){
+      const p=Number(document.getElementById('emi-principal').value),annual=Number(document.getElementById('emi-rate').value),n=Number(document.getElementById('emi-months').value),box=document.getElementById('emi-result');
+      if(!Number.isFinite(p)||p<=0||!Number.isFinite(annual)||annual<0||!Number.isInteger(n)||n<1||n>1200){box.textContent='Enter a valid loan amount, rate and tenure.';return;}const r=annual/1200,emi=r===0?p/n:p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1),total=emi*n;box.innerHTML='<div>Monthly EMI: <b>₹'+emi.toLocaleString('en-IN',{maximumFractionDigits:2})+'</b></div><div>Total interest: ₹'+(total-p).toLocaleString('en-IN',{maximumFractionDigits:2})+'</div><div>Total repayment: ₹'+total.toLocaleString('en-IN',{maximumFractionDigits:2})+'</div>';
+    }
+    function percentageTool(mode){
+      const a=Number(document.getElementById('pct-a').value),b=Number(document.getElementById('pct-b').value),box=document.getElementById('pct-result');if(!Number.isFinite(a)||!Number.isFinite(b)){box.textContent='Enter valid numbers.';return;}
+      if(mode==='of')box.textContent=a+'% of '+b+' = '+(a*b/100).toFixed(4).replace(/\.?0+$/,'');
+      else if(mode==='is')box.textContent=b===0?'Cannot divide by zero.':a+' is '+(a/b*100).toFixed(2)+'% of '+b+'.';
+      else box.textContent=a===0?'Percentage change from zero is undefined.':'Change from '+a+' to '+b+' = '+((b-a)/Math.abs(a)*100).toFixed(2)+'%.';
+    }
+    function updateWordCountTool(){
+      const v=document.getElementById('wc-text').value;document.getElementById('wc-words').textContent=(v.trim().match(/\S+/g)||[]).length;document.getElementById('wc-chars').textContent=[...v].length;document.getElementById('wc-no-space').textContent=[...v.replace(/\s/g,'')].length;document.getElementById('wc-lines').textContent=v.length?v.split(/\r\n|\r|\n/).length:0;
     }
   </script>
 </body>
