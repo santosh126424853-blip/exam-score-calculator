@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#102746" />
   <meta property="og:title" content="ExamGati — Free Online Exam Tools" />
-  <meta property="og:description" content="Free tools for exam forms, answer keys, PDFs, photos, age and typing practice." />
+  <meta property="og:description" content="Free exam score, photo, PDF, QR, GST, EMI, age and typing tools." />
   <title>ExamGati — Free Exam Tools</title>
-  <meta name="description" content="Calculate answer key scores, resize photos & signatures, merge PDFs, convert images to PDF, check cut-off age & practice typing." />
+  <meta name="description" content="Free online tools: exam score calculator, photo resizer, PDF merge, split and compression, image to PDF, QR code, GST, EMI, percentage, age and typing test." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='38' font-weight='800' fill='%23ffffff'%3EE%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
@@ -344,7 +344,7 @@
         <div class="eg-hero-content">
           <div class="eg-eyebrow"><span class="eg-live-dot"></span> SIMPLE TOOLS. SMARTER EXAM PREPARATION.</div>
           <h1>Everything you need for your <span>exam journey.</span></h1>
-          <p class="eg-hero-copy">Free, easy-to-use tools for exam forms, answer keys, documents and typing practice — all in one place.</p>
+          <p class="eg-hero-copy">Free, easy-to-use tools for exam forms, answer keys, photos, PDFs and everyday calculations — all in one place.</p>
           <div class="eg-search-wrap">
             <span aria-hidden="true">⌕</span>
             <input type="text" id="tool-search" oninput="searchTools(this.value)" placeholder="What do you need help with? Search tools..." aria-label="Search free tools" />
@@ -353,7 +353,7 @@
           <div class="eg-hero-points">
             <span><b>✓</b> 100% free to use</span>
             <span><b>✓</b> No sign-up required</span>
-            <span><b>✓</b> Files stay on your device</span>
+            <span><b>✓</b> Files are processed in your browser</span>
           </div>
         </div>
         <div class="eg-hero-art" aria-hidden="true">
@@ -734,7 +734,7 @@
       const cards = [...document.querySelectorAll('.tool-card')];
       let visible = 0;
       cards.forEach(card => {
-        const hay = (card.dataset.name + ' ' + card.innerText).toLowerCase();
+        const hay = ((card.dataset.name || '') + ' ' + card.innerText).toLowerCase();
         const match = !term || hay.includes(term);
         card.style.display = match ? '' : 'none';
         if (match) visible++;
@@ -940,7 +940,7 @@
       const h = Number(document.getElementById('rz-h').value);
       const maxKB = Number(document.getElementById('rz-kb').value);
       if (!file) return alert('Select an image first.');
-      if (!file.type.startsWith('image/')) return alert('Please select a valid image file.');
+      if ((file.type && !file.type.startsWith('image/')) || !/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name)) return alert('Please select a supported image file.');
       if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > 5000 || h > 5000) return alert('Enter valid width and height (1–5000 px).');
       if (!Number.isFinite(maxKB) || maxKB < 1 || maxKB > 10240) return alert('Enter a valid maximum size (1–10240 KB).');
 
@@ -1002,22 +1002,19 @@
       const files = [...document.getElementById('pm-files').files];
       const status = document.getElementById('pm-status');
       if (files.length < 2) { status.textContent = 'Select at least 2 PDF files.'; return; }
+      if (files.length > 30) { status.textContent = 'Please select no more than 30 PDFs at a time.'; return; }
       if (!window.PDFLib) { status.textContent = 'PDF service did not load. Check your internet connection and retry.'; return; }
       status.textContent = 'Merging PDFs...';
       try {
         const mergedPdf = await PDFLib.PDFDocument.create();
         for (const file of files) {
-          if (file.type && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) throw new Error('One selected file is not a PDF.');
+          if ((file.type && file.type !== 'application/pdf') || !file.name.toLowerCase().endsWith('.pdf')) throw new Error('One selected file is not a PDF.');
           const pdf = await PDFLib.PDFDocument.load(await file.arrayBuffer());
           const pages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
           pages.forEach(page => mergedPdf.addPage(page));
         }
         const blob = new Blob([await mergedPdf.save()], { type: 'application/pdf' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url; link.download = 'examgati-merged.pdf';
-        document.body.appendChild(link); link.click(); link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        downloadBlobTool(blob, 'examgati-merged.pdf');
         status.textContent = `Success! ${files.length} PDFs merged and downloaded.`;
       } catch (error) {
         status.textContent = 'Could not merge the PDFs. Check that every file is a valid, unencrypted PDF. If the error continues, try a smaller file.';
@@ -1029,6 +1026,7 @@
       const files = [...document.getElementById('i2p-files').files];
       const status = document.getElementById('i2p-status');
       if (!files.length) { status.textContent = 'Select at least 1 JPG or PNG image.'; return; }
+      if (files.length > 50) { status.textContent = 'Please select no more than 50 images at a time.'; return; }
       if (!window.PDFLib) { status.textContent = 'PDF service did not load. Check your internet connection and retry.'; return; }
       status.textContent = 'Creating PDF...';
       try {
@@ -1045,11 +1043,7 @@
           page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
         }
         const blob = new Blob([await pdfDoc.save()], { type: 'application/pdf' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url; link.download = 'examgati-images.pdf';
-        document.body.appendChild(link); link.click(); link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        downloadBlobTool(blob, 'examgati-images.pdf');
         status.textContent = `Success! ${files.length} images converted and downloaded.`;
       } catch (error) {
         status.textContent = 'Could not create the PDF. Please use valid JPG or PNG images.';
@@ -1122,9 +1116,9 @@
     }
     function handleTyping() {
       const input = document.getElementById('tp-input');
-      const typed = input.value;
-      const totalDur = parseInt(document.getElementById('tp-duration').value) || 60;
-      if (tpTimeLeft <= 0) return;
+      const typed = input.value.slice(0, samplePassage.length);
+      if (input.value.length > samplePassage.length) input.value = typed;
+      if (tpTimeLeft <= 0 || input.disabled) return;
 
       if (!tpStarted && typed.length) {
         tpStarted = true;
@@ -1146,10 +1140,11 @@
       }
     }
     function updateTypingStats() {
-      const typed = document.getElementById('tp-input').value;
-      const compared = [...typed].slice(0, samplePassage.length);
+      const typed = document.getElementById('tp-input').value.slice(0, samplePassage.length);
+      const compared = [...typed];
       const correct = compared.filter((char, index) => char === samplePassage[index]).length;
-      const elapsedSeconds = Math.max(1, (parseInt(document.getElementById('tp-duration').value) || 60) - tpTimeLeft);
+      const duration = Math.max(1, Number(document.getElementById('tp-duration').value) || 60);
+      const elapsedSeconds = Math.max(1, duration - tpTimeLeft);
       const elapsedMinutes = elapsedSeconds / 60;
       document.getElementById('tp-wpm').textContent = Math.round((typed.length / 5) / elapsedMinutes);
       document.getElementById('tp-acc').textContent = (typed.length ? Math.round((correct / typed.length) * 100) : 100) + '%';
@@ -1180,7 +1175,9 @@
       const quality=Number(document.getElementById('pc-quality').value)||0.60;
       status.textContent='Compressing pages… large PDFs may take a little time.';
       try{
-        const data=new Uint8Array(await file.arrayBuffer());
+        if(file.type&&file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a valid PDF file.';return;}
+      if(file.size>80*1024*1024){status.textContent='This PDF is over 80 MB. Use a smaller file or split it first.';return;}
+      const data=new Uint8Array(await file.arrayBuffer());
         const pdf=await pdfjsLib.getDocument({data}).promise;
         if(pdf.numPages>100){status.textContent='This file has more than 100 pages. Split it into smaller files first.';return;}
         const out=await PDFLib.PDFDocument.create();
@@ -1201,6 +1198,7 @@
           const outPage=out.addPage([pdfWidth,pdfHeight]);
           outPage.drawImage(image,{x:0,y:0,width:pdfWidth,height:pdfHeight});
           canvas.width=1;canvas.height=1;
+          if(page.cleanup)page.cleanup();
         }
         const bytes=await out.save({useObjectStreams:true});
         const blob=new Blob([bytes],{type:'application/pdf'});
@@ -1212,7 +1210,7 @@
     }
     async function splitPDFTool(){
       const file=document.getElementById('ps-file').files[0], status=document.getElementById('ps-status');
-      if(!file){status.textContent='Please select a PDF.';return;}if(file.type&&file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a PDF file.';return;}if(!window.PDFLib){status.textContent='PDF library failed to load.';return;}
+      if(!file){status.textContent='Please select a PDF.';return;}if(file.type&&file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a PDF file.';return;}if(file.size>80*1024*1024){status.textContent='This PDF is over 80 MB.';return;}if(!window.PDFLib){status.textContent='PDF library failed to load.';return;}
       try{const src=await PDFLib.PDFDocument.load(await file.arrayBuffer());const from=Number(document.getElementById('ps-from').value),to=Number(document.getElementById('ps-to').value);if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>src.getPageCount()){status.textContent='Enter a valid page range (1–'+src.getPageCount()+').';return;}const out=await PDFLib.PDFDocument.create();const pages=await out.copyPages(src,Array.from({length:to-from+1},(_,i)=>from-1+i));pages.forEach(p=>out.addPage(p));downloadBlobTool(new Blob([await out.save()],{type:'application/pdf'}),'examgati-pages-'+from+'-'+to+'.pdf');status.textContent='Extracted '+pages.length+' page(s) successfully.';}catch(e){status.textContent='Unable to read this PDF. It may be encrypted or damaged.';}
     }
     function generateQRTool(){
