@@ -367,7 +367,7 @@
 
       <div class="eg-section-heading">
         <div><span class="eg-section-kicker">YOUR DIGITAL EXAM TOOLKIT</span><h2>Free tools, made useful.</h2><p>Choose a tool and get started in seconds.</p></div>
-        <span class="eg-tool-count"><b>14</b> FREE TOOLS</span>
+        <span class="eg-tool-count"><b>15</b> FREE TOOLS</span>
       </div>
 
       <!-- Clean 6-Card Grid -->
@@ -415,6 +415,7 @@
         </div>
         <div onclick="openTool('imgcompress')" data-name="image compressor compress jpg png webp photo size" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-cyan-600 group-hover:text-white transition">🗜️</div><h2 class="text-base font-bold text-slate-900 mb-1">Image Compressor</h2><p class="text-xs text-slate-500 leading-relaxed">Reduce image file size in your browser.</p></div>
         <div onclick="openTool('pdfcompress')" data-name="pdf compressor reduce pdf file size" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-blue-600 group-hover:text-white transition">📉</div><h2 class="text-base font-bold text-slate-900 mb-1">PDF Compressor</h2><p class="text-xs text-slate-500 leading-relaxed">Create a lower-size, image-based PDF.</p></div>
+         <div onclick="openTool('pdftojpg')" data-name="pdf to jpg convert pdf page to image jpeg" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">🖼️</div><h2 class="text-base font-bold text-slate-900 mb-1">PDF to JPG</h2><p class="text-xs text-slate-500 leading-relaxed">Convert any selected PDF page into a JPG image.</p></div>
         <div onclick="openTool('pdfsplit')" data-name="split pdf extract pages" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-orange-600 group-hover:text-white transition">✂️</div><h2 class="text-base font-bold text-slate-900 mb-1">Split PDF</h2><p class="text-xs text-slate-500 leading-relaxed">Extract selected pages from a PDF.</p></div>
         <div onclick="openTool('qrcode')" data-name="qr code generator url text wifi" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-violet-600 group-hover:text-white transition">▦</div><h2 class="text-base font-bold text-slate-900 mb-1">QR Code Generator</h2><p class="text-xs text-slate-500 leading-relaxed">Make a QR code from text or a link.</p></div>
         <div onclick="openTool('gst')" data-name="gst calculator add remove tax cgst sgst igst" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-emerald-600 group-hover:text-white transition">🧾</div><h2 class="text-base font-bold text-slate-900 mb-1">GST Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Calculate GST-inclusive and exclusive amounts.</p></div>
@@ -453,6 +454,15 @@
       <label class="block text-xs font-semibold text-slate-600">Image quality <select id="pc-quality" class="mt-1 block w-full border rounded-lg p-2"><option value="0.45">Smaller file (45%)</option><option value="0.60" selected>Balanced (60%)</option><option value="0.75">Better quality (75%)</option></select></label>
       <button onclick="basicCompressPDF()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Compress & Download</button><p id="pc-status" class="text-sm text-slate-600" aria-live="polite"></p>
     </section>
+     <section id="tool-pdftojpg" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+       <h2 class="text-xl font-extrabold">🖼️ PDF to JPG</h2>
+       <p class="text-sm text-slate-600">Convert one selected page of a PDF into a JPG image. Processing happens in your browser.</p>
+       <input id="pj-file" type="file" accept="application/pdf,.pdf" class="w-full text-sm border rounded-xl p-3"/>
+       <label class="block text-xs font-semibold text-slate-600">Page number (starts at 1)<input id="pj-page" type="number" min="1" value="1" class="mt-1 block w-full border rounded-lg p-2"/></label>
+       <label class="block text-xs font-semibold text-slate-600">Image quality<select id="pj-quality" class="mt-1 block w-full border rounded-lg p-2"><option value="0.65">Smaller file (65%)</option><option value="0.82" selected>Balanced (82%)</option><option value="0.95">High quality (95%)</option></select></label>
+       <button onclick="convertPDFPageToJPG()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Convert & Download JPG</button>
+       <p id="pj-status" class="text-sm text-slate-600" aria-live="polite"></p>
+     </section>
     <section id="tool-pdfsplit" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
       <h2 class="text-xl font-extrabold">✂️ Split PDF</h2><p class="text-sm text-slate-600">Extract a continuous page range. Page numbers start at 1.</p>
       <input id="ps-file" type="file" accept="application/pdf,.pdf" class="w-full text-sm border rounded-xl p-3"/><div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">From page<input id="ps-from" type="number" min="1" value="1" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">To page<input id="ps-to" type="number" min="1" value="1" class="block w-full border rounded-lg p-2 mt-1"/></label></div><button onclick="splitPDFTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Extract pages</button><p id="ps-status" class="text-sm text-slate-600" aria-live="polite"></p>
@@ -1175,6 +1185,37 @@
       img.onload=()=>{try{const scale=Math.min(1,maxW/img.naturalWidth,30000/img.naturalHeight,Math.sqrt(16000000/(img.naturalWidth*img.naturalHeight)));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));const x=c.getContext('2d');if(!x)throw new Error('Canvas unavailable');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(url);if(!b){status.textContent='Could not encode this image.';return;}downloadBlobTool(b,'examgati-compressed.jpg');status.textContent='Original: '+(file.size/1024).toFixed(1)+' KB · Output: '+(b.size/1024).toFixed(1)+' KB · '+c.width+'×'+c.height+' px';},'image/jpeg',quality);}catch(e){URL.revokeObjectURL(url);status.textContent='Image is too large or could not be processed.';}};
       img.onerror=()=>{URL.revokeObjectURL(url);status.textContent='This image could not be opened.';};img.src=url;
     }
+     async function convertPDFPageToJPG(){
+       const file=document.getElementById('pj-file').files[0],status=document.getElementById('pj-status');
+       const pageInput=document.getElementById('pj-page'),pageNumber=Number(pageInput.value);
+       if(!file){status.textContent='Please select a PDF first.';return;}
+       if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a valid PDF file.';return;}
+       if(file.size>50*1024*1024){status.textContent='This PDF is over 50 MB. Please use a smaller PDF.';return;}
+       if(!pageInput.value.trim()||!Number.isInteger(pageNumber)||pageNumber<1){status.textContent='Enter a valid page number.';return;}
+       if(!window.pdfjsLib){status.textContent='PDF library failed to load. Refresh and try again.';return;}
+       status.textContent='Reading PDF…';
+       let pdf;
+       try{
+         pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+         if(pageNumber>pdf.numPages){status.textContent='This PDF has '+pdf.numPages+' page(s). Enter a page number within that range.';return;}
+         const page=await pdf.getPage(pageNumber),base=page.getViewport({scale:1});
+         const scale=Math.min(2,Math.sqrt(16000000/(base.width*base.height)));
+         const viewport=page.getViewport({scale}),canvas=document.createElement('canvas');
+         canvas.width=Math.max(1,Math.floor(viewport.width));canvas.height=Math.max(1,Math.floor(viewport.height));
+         const ctx=canvas.getContext('2d');
+         if(!ctx)throw new Error('Canvas unavailable');
+         await page.render({canvasContext:ctx,viewport}).promise;
+         const quality=Number(document.getElementById('pj-quality').value)||0.82;
+         const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+         canvas.width=1;canvas.height=1;
+         if(!blob)throw new Error('JPG encoding failed');
+         const baseName=file.name.replace(/\.pdf$/i,'').replace(/[^a-z0-9_-]+/gi,'-').slice(0,60)||'document';
+         downloadBlobTool(blob,baseName+'-page-'+pageNumber+'.jpg');
+         status.textContent='Done. Page '+pageNumber+' converted to JPG ('+(blob.size/1024).toFixed(1)+' KB).';
+       }catch(e){status.textContent='Could not convert this PDF. It may be encrypted, damaged or too large.';}
+       finally{if(pdf&&pdf.destroy)try{await pdf.destroy();}catch(e){}}
+     }
+
     async function basicCompressPDF(){
       const file=document.getElementById('pc-file').files[0], status=document.getElementById('pc-status');
       if(!file){status.textContent='Please select a PDF.';return;}
