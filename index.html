@@ -646,7 +646,7 @@
     <section id="tool-pdfmerge" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
       <h2 class="text-xl font-extrabold text-slate-900">📑 PDF Merger</h2>
       <input type="file" id="pm-files" accept="application/pdf,image/jpeg,image/png" multiple onchange="addPDFMergeFiles(this)" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2.5" />
-      <p class="text-xs text-slate-500">Add PDFs or JPG/PNG photos. Drag any page card to arrange the order, or use the move buttons as an alternative. Every page has its own preview.</p>
+      <p class="text-xs text-slate-500">Add PDFs or JPG/PNG photos. Use the ⠿ handle to drag pages into order on desktop or mobile, or use the move buttons. Every page has its own preview.</p>
       <div id="pm-file-list" class="space-y-2"></div>
       <button onclick="mergePDFs()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Merge & Download PDF</button>
       <p id="pm-status" class="text-xs text-slate-600 text-center"></p>
@@ -1201,13 +1201,24 @@
       const container = document.getElementById('pm-file-list'); container.replaceChildren();
       pdfMergePageQueue.forEach((item, index) => {
         const row = document.createElement('div');
-        row.draggable = true;
-        row.className = 'flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm cursor-grab active:cursor-grabbing transition-colors';
-        row.setAttribute('aria-label', 'Page ' + (index + 1) + ', ' + item.file.name + '. Drag to change page order.');
-        row.addEventListener('dragstart', event => {
-          row.classList.add('opacity-50');
+        row.className = 'flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-colors';
+        row.dataset.pageIndex = String(index);
+        row.setAttribute('aria-label', 'Page ' + (index + 1) + ', ' + item.file.name);
+        const dragHandle = document.createElement('button');
+        dragHandle.type = 'button';
+        dragHandle.textContent = '⠿';
+        dragHandle.title = 'Drag to change page order';
+        dragHandle.setAttribute('aria-label', 'Drag page ' + (index + 1) + ' to reorder');
+        dragHandle.className = 'self-start shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xl text-slate-500 cursor-grab active:cursor-grabbing select-none';
+        dragHandle.draggable = true;
+        dragHandle.addEventListener('dragstart', event => {
           event.dataTransfer.effectAllowed = 'move';
           event.dataTransfer.setData('text/plain', String(index));
+          row.classList.add('opacity-50');
+        });
+        dragHandle.addEventListener('dragend', () => {
+          row.classList.remove('opacity-50');
+          container.querySelectorAll('[data-page-index]').forEach(card => card.classList.remove('border-indigo-400', 'bg-indigo-50'));
         });
         row.addEventListener('dragover', event => {
           event.preventDefault();
@@ -1220,12 +1231,38 @@
         row.addEventListener('drop', event => {
           event.preventDefault();
           row.classList.remove('border-indigo-400', 'bg-indigo-50');
-          const fromIndex = Number(event.dataTransfer.getData('text/plain'));
-          movePDFMergePageTo(fromIndex, index);
+          movePDFMergePageTo(Number(event.dataTransfer.getData('text/plain')), Number(row.dataset.pageIndex));
         });
-        row.addEventListener('dragend', () => {
-          row.classList.remove('opacity-50', 'border-indigo-400', 'bg-indigo-50');
+        // Pointer-based reordering also supports touch screens where HTML drag-and-drop is unreliable.
+        let pointerDrag = null;
+        dragHandle.addEventListener('pointerdown', event => {
+          if (event.pointerType === 'mouse' && event.button !== 0) return;
+          event.preventDefault();
+          pointerDrag = { pointerId: event.pointerId, from: index, to: index, startY: event.clientY, active: false };
+          dragHandle.setPointerCapture(event.pointerId);
         });
+        dragHandle.addEventListener('pointermove', event => {
+          if (!pointerDrag || pointerDrag.pointerId !== event.pointerId) return;
+          if (!pointerDrag.active && Math.abs(event.clientY - pointerDrag.startY) < 5) return;
+          pointerDrag.active = true;
+          row.classList.add('opacity-50');
+          const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-page-index]');
+          container.querySelectorAll('[data-page-index]').forEach(card => card.classList.remove('border-indigo-400', 'bg-indigo-50'));
+          if (target && container.contains(target)) {
+            pointerDrag.to = Number(target.dataset.pageIndex);
+            target.classList.add('border-indigo-400', 'bg-indigo-50');
+          }
+        });
+        const finishPointerDrag = event => {
+          if (!pointerDrag || pointerDrag.pointerId !== event.pointerId) return;
+          const drag = pointerDrag;
+          pointerDrag = null;
+          row.classList.remove('opacity-50');
+          container.querySelectorAll('[data-page-index]').forEach(card => card.classList.remove('border-indigo-400', 'bg-indigo-50'));
+          if (drag.active) movePDFMergePageTo(drag.from, drag.to);
+        };
+        dragHandle.addEventListener('pointerup', finishPointerDrag);
+        dragHandle.addEventListener('pointercancel', finishPointerDrag);
         const visual = document.createElement('div');
         visual.className = 'flex h-36 w-full sm:w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-500';
         visual.textContent = 'Loading preview…';
@@ -1237,7 +1274,7 @@
         const up = document.createElement('button'); up.type = 'button'; up.textContent = '↑ Move up'; up.disabled = index === 0; up.className = 'rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-30'; up.onclick = () => movePDFMergePage(index, -1);
         const down = document.createElement('button'); down.type = 'button'; down.textContent = '↓ Move down'; down.disabled = index === pdfMergePageQueue.length - 1; down.className = 'rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-30'; down.onclick = () => movePDFMergePage(index, 1);
         const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Remove page'; remove.className = 'rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600'; remove.onclick = () => removePDFMergePage(index);
-        controls.append(up, down, remove); details.append(heading, name, sub, controls); row.append(visual, details); container.append(row);
+        controls.append(up, down, remove); details.append(heading, name, sub, controls); row.append(dragHandle, visual, details); container.append(row);
         createPDFPageThumbnail(item).then(src => {
           if (!row.isConnected) return;
           if (!src) { visual.textContent = 'Preview unavailable'; return; }
