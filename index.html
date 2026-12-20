@@ -1085,6 +1085,8 @@
       });
       const fresh = accepted.filter(file => !pdfMergeQueue.some(x => x.name === file.name && x.size === file.size && x.lastModified === file.lastModified));
       if (pdfMergeQueue.length + fresh.length > 30) { status.textContent = 'Maximum 30 source files allowed.'; return; }
+      const combinedBytes = [...pdfMergeQueue, ...fresh].reduce((sum, file) => sum + file.size, 0);
+      if (combinedBytes > 100 * 1024 * 1024) { status.textContent = 'Total selected files must be 100 MB or smaller.'; return; }
       pdfMergeQueue.push(...fresh);
       if (!accepted.length) { status.textContent = 'Choose PDF, JPG or PNG files only.'; return; }
       status.textContent = 'Preparing individual page previews…';
@@ -1095,6 +1097,7 @@
           let doc = null;
           try {
             doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+            if (pdfMergePageQueue.length + doc.numPages > 200) throw new Error('Page limit exceeded');
             for (let p = 0; p < doc.numPages; p++) pdfMergePageQueue.push({ file, pageIndex: p, label: 'Page ' + (p + 1) });
           } catch (error) {
             pdfMergeQueue = pdfMergeQueue.filter(x => x !== file);
