@@ -1,0 +1,433 @@
+    function renderScoreResults(correct, wrong, skip, rows = []) {
+      const pos = Number(document.getElementById('sc-pos').value);
+      const neg = Number(document.getElementById('sc-neg').value);
+      if (!Number.isFinite(pos) || pos < 0 || !Number.isFinite(neg) || neg < 0) {
+        setScStatus('Enter valid positive and negative marking values.', 'error');
+        return false;
+      }
+      const total = correct + wrong + skip;
+      const finalScore = (correct * pos) - (wrong * neg);
+      document.getElementById('res-total').textContent = total;
+      document.getElementById('res-correct').textContent = correct;
+      document.getElementById('res-wrong').textContent = wrong;
+      document.getElementById('res-skip').textContent = skip;
+      document.getElementById('res-score').textContent = finalScore.toFixed(2);
+      document.getElementById('sc-result').classList.remove('hidden');
+
+      const wrap = document.getElementById('res-table-wrap');
+      const tbody = document.getElementById('res-tbody');
+      tbody.replaceChildren();
+      rows.slice(0, 500).forEach(r => {
+        const tr = document.createElement('tr');
+        [r.q, r.chosen, r.ans, r.status].forEach((value, index) => {
+          const td = document.createElement('td');
+          td.className = 'px-3 py-2 ' + (index === 0 ? 'font-medium ' : '') +
+            (index === 3 ? 'font-semibold ' + (r.status === 'Correct' ? 'text-emerald-600' : r.status === 'Wrong' ? 'text-rose-600' : 'text-amber-600') : '');
+          td.textContent = String(value ?? '--');
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      wrap.classList.toggle('hidden', rows.length === 0);
+      return true;
+    }
+
+    async function readFileAsText(file) {
+      const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
+      if (isPdf) {
+        if (!window.pdfjsLib) throw new Error('PDF reader library did not load.');
+        if (file.size > 50 * 1024 * 1024) throw new Error('PDF is larger than 50 MB.');
+        const buf = await file.arrayBuffer();
+        let pdf = null;
+        try {
+          pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          if (pdf.numPages > 200) throw new Error('PDF has more than 200 pages.');
+          let fullText = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const tc = await page.getTextContent();
+            fullText += tc.items.map(it => it.str).join(' ') + '\n';
+            if (page.cleanup) page.cleanup();
+          }
+          return fullText;
+        } finally {
+          if (pdf && pdf.destroy) { try { await pdf.destroy(); } catch (error) {} }
+        }
+      }
+      if (file.size > 20 * 1024 * 1024) throw new Error('File is larger than 20 MB.');
+      return await file.text();
+    }
+
+    function parseDigialmHtml(rawHtml) {
+      const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+      const panels = doc.querySelectorAll('.question-pnl');
+      if (!panels.length) return null;
+      let correct = 0, wrong = 0, skip = 0;
+      const rows = [];
+      panels.forEach((pnl, idx) => {
+        const text = pnl.innerText || pnl.textContent || '';
+        const chosenMatch = text.match(/Chosen Option\s*:\s*([A-D1-4]|--)/i);
+        const chosen = chosenMatch ? chosenMatch[1].toUpperCase() : '--';
+        let rightAns = '--';
+        pnl.querySelectorAll('td.rightAns').forEach(td => {
+          const m = (td.textContent || '').trim().match(/^([A-D1-4])[\.\)]/);
+          if (m) rightAns = m[1].toUpperCase();
+        });
+        if (rightAns === '--') {
+          const ansMatch = text.match(/(?:Correct|Right)\s*(?:Answer|Option)\s*[:\-]?\s*([A-D1-4])/i);
+          if (ansMatch) rightAns = ansMatch[1].toUpperCase();
+        }
+        let status = 'Skipped';
+        if (chosen === '--' || rightAns === '--') skip++;
+        else if (chosen === rightAns) { correct++; status = 'Correct'; }
+        else { wrong++; status = 'Wrong'; }
+        rows.push({ q: `Q${idx + 1}`, chosen, ans: rightAns, status });
+      });
+      return { correct, wrong, skip, rows };
+    }
+
+    function extractAnswerPairsFromText(text) {
+      const map = {};
+      const regex = /(?:Q(?:uestion)?\s*(?:No|ID)?\.?\s*[:\-]?\s*(\d{1,12}))\s*[^A-D1-4\n]{0,18}?([A-D1-4])\b/gi;
+      let m;
+      while ((m = regex.exec(text)) !== null) map[m[1]] = m[2].toUpperCase();
+      if (Object.keys(map).length === 0) {
+        const simple = /\b(\d{1,3})\s*[\.\-\)\:\s]\s*([A-D1-4])\b/gi;
+        while ((m = simple.exec(text)) !== null) map[m[1]] = m[2].toUpperCase();
+      }
+      return map;
+    }
+
+    async function parseSingleKeyFile() {
+      const file = document.getElementById('sc-single-file').files[0];
+      if (!file) return setScStatus('Select an HTML or PDF file first.', 'error');
+      setScStatus('Reading file...');
+      try {
+        const raw = await readFileAsText(file);
+        if (file.name.toLowerCase().endsWith('.html') || file.name.toLowerCase().endsWith('.htm')) {
+          const parsed = parseDigialmHtml(raw);
+          if (parsed && (parsed.correct + parsed.wrong + parsed.skip > 0)) {
+            renderScoreResults(parsed.correct, parsed.wrong, parsed.skip, parsed.rows);
+            return setScStatus(`Analyzed ${parsed.rows.length} questions.`, 'ok');
+          }
+        }
+        const count = Object.keys(extractAnswerPairsFromText(raw)).length;
+        if (count > 0) setScStatus(`Detected ${count} answer pairs. Upload both files in "Compare 2 Keys" to match against Official Key.`, 'info');
+        else setScStatus('Format not detected. Save original response page as HTML or use "Compare 2 Keys".', 'error');
+      } catch (e) {
+        setScStatus('Unable to read file.', 'error');
+      }
+    }
+
+    async function fetchKeyFromLink() {
+      const url = document.getElementById('sc-url').value.trim();
+      if (!url) return setScStatus('Paste an answer key URL first.', 'error');
+      let parsedUrl;
+      try { parsedUrl = new URL(url); } catch { return setScStatus('Enter a valid full URL starting with https://', 'error'); }
+      if (!['http:', 'https:'].includes(parsedUrl.protocol)) return setScStatus('Only HTTP or HTTPS links are supported.', 'error');
+      setScStatus('Fetching link...');
+      try {
+        const res = await fetch(parsedUrl.href);
+        if (!res.ok) throw new Error('Request failed');
+        const parsed = parseDigialmHtml(await res.text());
+        if (parsed && parsed.rows.length > 0) {
+          renderScoreResults(parsed.correct, parsed.wrong, parsed.skip, parsed.rows);
+          return setScStatus(`Analyzed ${parsed.rows.length} questions.`, 'ok');
+        }
+        setScStatus('Format not recognized. Save page as HTML and upload in first tab.', 'error');
+      } catch (e) {
+        setScStatus('Portal blocked direct fetch (CORS). Open link in browser → Save as HTML/PDF → upload in first tab.', 'error');
+      }
+    }
+
+    async function compareTwoKeys() {
+      const candFile = document.getElementById('sc-cand-file').files[0];
+      const offFile = document.getElementById('sc-off-file').files[0];
+      if (!candFile || !offFile) return setScStatus('Upload both Candidate Key and Official Key files.', 'error');
+      setScStatus('Comparing keys...');
+      try {
+        const candMap = extractAnswerPairsFromText(await readFileAsText(candFile));
+        const offMap = extractAnswerPairsFromText(await readFileAsText(offFile));
+        const qIds = Object.keys(offMap).sort((a, b) => Number(a) - Number(b));
+        if (!qIds.length) return setScStatus('Could not detect answers in Official Key file.', 'error');
+        let correct = 0, wrong = 0, skip = 0;
+        const rows = [];
+        qIds.forEach(q => {
+          const ans = offMap[q], chosen = candMap[q] || '--';
+          let status = 'Skipped';
+          if (chosen === '--' || ans === '--') skip++;
+          else if (chosen === ans) { correct++; status = 'Correct'; }
+          else { wrong++; status = 'Wrong'; }
+          rows.push({ q: `Q${q}`, chosen, ans, status });
+        });
+        renderScoreResults(correct, wrong, skip, rows);
+        setScStatus(`Compared ${qIds.length} official-key questions. Candidate answers not found are counted as skipped.`, 'ok');
+      } catch (e) {
+        setScStatus('Error comparing files.', 'error');
+      }
+    }
+
+    // Photo Resizer
+    function applyPreset(w, h, kb) {
+      document.getElementById('rz-w').value = w;
+      document.getElementById('rz-h').value = h;
+      document.getElementById('rz-kb').value = kb;
+    }
+    async function resizeImage() {
+      const file=document.getElementById('rz-file').files[0],w=Number(document.getElementById('rz-w').value),h=Number(document.getElementById('rz-h').value),maxKB=Number(document.getElementById('rz-kb').value),status=document.getElementById('rz-status');
+      if(!file){status.textContent='Please choose a photo or signature first.';return;}
+      const name=file.name.toLowerCase(),type=(file.type||'').toLowerCase();
+      const validType = ['image/jpeg','image/png','image/webp'].includes(type);
+      const validExtension = /\.(jpe?g|png|webp)$/i.test(name);
+      if((type && !validType) || !validExtension){status.textContent='Please choose a matching JPG, PNG or WebP image file.';return;}
+      if(file.size>40*1024*1024){status.textContent='Image is over 40 MB. Choose a smaller file.';return;}
+      if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>5000||h>5000){status.textContent='Enter valid width and height (1–5000 px).';return;}
+      if(!Number.isFinite(maxKB)||maxKB<1||maxKB>10240){status.textContent='Enter a maximum file size from 1 to 10,240 KB.';return;}
+      if(w*h>16000000){status.textContent='Output dimensions are too large. Keep the total below 16 megapixels.';return;}
+      status.textContent='Preparing your resized image…';
+      const img=new Image(),url=URL.createObjectURL(file);let canvas=null;
+      try{
+        await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Image could not be opened'));img.src=url;});
+        if(img.naturalWidth*img.naturalHeight>40000000)throw new Error('Image dimensions are too large');
+        canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+        const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas unavailable');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+        const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+        ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
+        let quality=.92,blob=null;
+        while(quality>=.12){
+          blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+          if(!blob||blob.size<=maxKB*1024)break;
+          quality=Math.max(.12,quality-.06);
+        }
+        if(!blob)throw new Error('Could not create resized image');
+        const resultUrl=URL.createObjectURL(blob),preview=document.getElementById('rz-preview'),download=document.getElementById('rz-download');
+        if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
+        preview.dataset.objectUrl=resultUrl;preview.src=resultUrl;download.href=resultUrl;
+        const actualKB=blob.size/1024;
+        document.getElementById('rz-info').textContent=w+'×'+h+' px • '+actualKB.toFixed(1)+' KB'+(actualKB>maxKB?' • Target not reached; try smaller dimensions.':' • Size target met.');
+        document.getElementById('rz-result').classList.remove('hidden');
+        status.textContent=actualKB>maxKB?'Image resized, but target KB could not be reached. Try smaller dimensions.':'Image resized successfully. Download is ready.';
+      }catch(error){status.textContent=error.message==='Image could not be opened'?'This image could not be opened. Please try another file.':'Image resize failed. The image may be too large or unsupported.';}
+      finally{URL.revokeObjectURL(url);if(canvas){canvas.width=1;canvas.height=1;}}
+    }
+
+    // Ordered file queues for PDF tools
+    let pdfMergeQueue = [];
+    let pdfMergePageQueue = [];
+    let imagePdfQueue = [];
+
+    async function addPDFMergeFiles(input) {
+      const incoming = [...input.files];
+      input.value = '';
+      const status = document.getElementById('pm-status');
+      const isSupported = file => {
+        const type = (file.type || '').toLowerCase(), name = file.name.toLowerCase();
+        if (type === 'application/pdf') return name.endsWith('.pdf');
+        if (type === 'image/jpeg' || type === 'image/jpg') return /\.(jpe?g)$/i.test(name);
+        if (type === 'image/png') return name.endsWith('.png');
+        if (type) return false;
+        return /\.(pdf|jpe?g|png)$/i.test(name);
+      };
+      const accepted = incoming.filter(isSupported);
+      const invalidCount = incoming.length - accepted.length;
+      const fresh = accepted.filter(file => !pdfMergeQueue.some(x => x.name === file.name && x.size === file.size && x.lastModified === file.lastModified));
+      if (!fresh.length) {
+        status.textContent = invalidCount ? 'Only matching PDF, JPG and PNG files are supported. Unsupported files were skipped.' : 'These files are already in the list.';
+        return;
+      }
+      if (pdfMergeQueue.length + fresh.length > 30) {
+        status.textContent = 'Maximum 30 source files allowed. Remove a file before adding more.';
+        return;
+      }
+      const combinedBytes = [...pdfMergeQueue, ...fresh].reduce((sum, file) => sum + file.size, 0);
+      if (combinedBytes > 100 * 1024 * 1024) {
+        status.textContent = 'Total selected files must be 100 MB or smaller.';
+        return;
+      }
+      status.textContent = 'Preparing individual page previews…';
+      let added = 0, failed = 0;
+      for (const file of fresh) {
+        const name = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
+        if (type === 'application/pdf' || (!type && name.endsWith('.pdf'))) {
+          if (!window.pdfjsLib) { failed++; continue; }
+          let doc = null;
+          try {
+            doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+            if (pdfMergePageQueue.length + doc.numPages > 200) {
+              failed++;
+              continue;
+            }
+            for (let p = 0; p < doc.numPages; p++) {
+              pdfMergePageQueue.push({ file, pageIndex: p, label: 'Page ' + (p + 1) });
+            }
+            pdfMergeQueue.push(file);
+            added++;
+          } catch (error) {
+            failed++;
+          } finally {
+            if (doc && doc.destroy) { try { await doc.destroy(); } catch (error) {} }
+          }
+        } else {
+          if (pdfMergePageQueue.length >= 200) { failed++; continue; }
+          pdfMergePageQueue.push({ file, pageIndex: 0, label: 'Image page' });
+          pdfMergeQueue.push(file);
+          added++;
+        }
+      }
+      renderPDFMergePages();
+      const notes = [];
+      if (invalidCount) notes.push(invalidCount + ' unsupported file(s) skipped');
+      if (failed) notes.push(failed + ' file(s) could not be added (page limit or unreadable PDF)');
+      status.textContent = pdfMergePageQueue.length + ' pages ready. ' + (notes.length ? notes.join('; ') + '. ' : '') + 'Arrange individual pages below.';
+    }
+    function movePDFMergePage(index, direction) {
+      movePDFMergePageTo(index, index + direction);
+    }
+    function movePDFMergePageTo(fromIndex, toIndex) {
+      if (!Number.isInteger(fromIndex) || !Number.isInteger(toIndex) ||
+          fromIndex < 0 || fromIndex >= pdfMergePageQueue.length ||
+          toIndex < 0 || toIndex >= pdfMergePageQueue.length || fromIndex === toIndex) return;
+      const [moved] = pdfMergePageQueue.splice(fromIndex, 1);
+      pdfMergePageQueue.splice(toIndex, 0, moved);
+      renderPDFMergePages();
+      document.getElementById('pm-status').textContent = pdfMergePageQueue.length + ' pages ready. Page moved to position ' + (toIndex + 1) + '.';
+    }
+    function removePDFMergePage(index) {
+      if (index < 0 || index >= pdfMergePageQueue.length) return;
+      const removed = pdfMergePageQueue.splice(index, 1)[0];
+      if (removed && !pdfMergePageQueue.some(item => item.file === removed.file)) {
+        pdfMergeQueue = pdfMergeQueue.filter(file => file !== removed.file);
+      }
+      renderPDFMergePages();
+      document.getElementById('pm-status').textContent = pdfMergePageQueue.length
+        ? pdfMergePageQueue.length + ' pages remaining.'
+        : 'All pages removed. Add PDF or JPG/PNG files to continue.';
+    }
+
+    async function createPDFPageThumbnail(item) {
+      const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+      let doc = null;
+      try {
+        if (!ctx) throw new Error('Canvas unavailable');
+        const n = item.file.name.toLowerCase(), t = (item.file.type || '').toLowerCase();
+        if (t === 'application/pdf' || n.endsWith('.pdf')) {
+          doc = await pdfjsLib.getDocument({ data: await item.file.arrayBuffer() }).promise;
+          const page = await doc.getPage(item.pageIndex + 1), base = page.getViewport({ scale: 1 });
+          const viewport = page.getViewport({ scale: Math.min(180 / base.width, 210 / base.height, .6) });
+          canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+          await page.render({ canvasContext: ctx, viewport }).promise;
+        } else {
+          const url = URL.createObjectURL(item.file);
+          try {
+            const img = new Image();
+            await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = url; });
+            const scale = Math.min(180 / img.naturalWidth, 210 / img.naturalHeight, 1);
+            canvas.width = Math.max(1, Math.round(img.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          } finally { URL.revokeObjectURL(url); }
+        }
+        return canvas.toDataURL('image/jpeg', .78);
+      } catch (error) { return ''; }
+      finally { if (doc && doc.destroy) { try { await doc.destroy(); } catch (error) {} } canvas.width = 1; canvas.height = 1; }
+    }
+
+    let pmSortableInstance = null;
+    function updatePDFMergeCount() {
+      const el = document.getElementById('pm-count');
+      if (el) el.textContent = pdfMergeQueue.length + ' files · ' + pdfMergePageQueue.length + ' pages';
+    }
+    function sortPDFMergePagesByName() {
+      pdfMergePageQueue.sort((a,b) => a.file.name.localeCompare(b.file.name, undefined, {numeric:true,sensitivity:'base'}));
+      renderPDFMergePages();
+      document.getElementById('pm-status').textContent = 'Pages sorted by filename. Check the order before merging.';
+    }
+    function renderPDFMergePages() {
+      const container = document.getElementById('pm-file-list');
+      if (pmSortableInstance) { pmSortableInstance.destroy(); pmSortableInstance = null; }
+      container.replaceChildren();
+      pdfMergePageQueue.forEach((item,index) => {
+        const row=document.createElement('div');
+        row.className='pm-page-row';
+        const handle=document.createElement('button');
+        handle.type='button';handle.className='pm-drag-handle';handle.textContent='⠿';
+        handle.title='Drag to reorder';handle.setAttribute('aria-label','Drag page '+(index+1)+' to reorder');
+        const preview=document.createElement('div');
+        preview.className='pm-page-preview';preview.textContent='Loading preview…';
+        const meta=document.createElement('div');
+        const number=document.createElement('div');number.className='mb-1 text-[10px] font-extrabold uppercase tracking-wider text-indigo-600';number.textContent='PAGE '+(index+1);
+        const name=document.createElement('div');name.className='pm-page-name';name.textContent=item.file.name;
+        const sub=document.createElement('div');sub.className='mt-1 text-[10px] text-slate-500';sub.textContent=item.label;
+        const actions=document.createElement('div');actions.className='mt-2 flex items-center justify-between gap-1';
+        const up=document.createElement('button');up.type='button';up.textContent='↑';up.title='Move up';up.disabled=index===0;up.className='rounded-md border px-3 py-1.5 text-xs font-bold disabled:opacity-30';up.onclick=()=>movePDFMergePage(index,-1);
+        const down=document.createElement('button');down.type='button';down.textContent='↓';down.title='Move down';down.disabled=index===pdfMergePageQueue.length-1;down.className='rounded-md border px-3 py-1.5 text-xs font-bold disabled:opacity-30';down.onclick=()=>movePDFMergePage(index,1);
+        const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.className='rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[10px] font-bold text-rose-600';remove.onclick=()=>removePDFMergePage(index);
+        actions.append(up,down,remove);meta.append(number,name,sub,actions);row.append(handle,preview,meta);container.append(row);
+        createPDFPageThumbnail(item).then(src=>{if(!row.isConnected)return;if(!src){preview.textContent='Preview unavailable';return;}const img=document.createElement('img');img.src=src;img.alt='Page preview '+(index+1);preview.replaceChildren(img);});
+      });
+      updatePDFMergeCount();
+      if(window.Sortable&&pdfMergePageQueue.length>1){
+        pmSortableInstance=new Sortable(container,{animation:180,handle:'.pm-drag-handle',draggable:'.pm-page-row',ghostClass:'pm-sortable-ghost',chosenClass:'pm-sortable-chosen',fallbackOnBody:true,forceFallback:true,fallbackTolerance:3,scroll:true,scrollSensitivity:70,scrollSpeed:12,onEnd:event=>{
+          if(event.oldIndex==null||event.newIndex==null||event.oldIndex===event.newIndex)return;
+          const moved=pdfMergePageQueue.splice(event.oldIndex,1)[0];pdfMergePageQueue.splice(event.newIndex,0,moved);
+          renderPDFMergePages();
+          document.getElementById('pm-status').textContent='Order updated. '+pdfMergePageQueue.length+' pages ready.';
+        }});
+      }
+    }
+
+    function addImagePDFFiles(input) {
+      const status = document.getElementById('i2p-status');
+      const incoming = [...input.files];
+      const allowed = file => {
+        const type = (file.type || '').toLowerCase();
+        const name = file.name.toLowerCase();
+        return type === 'image/jpeg' || type === 'image/png' ||
+          (!type && /\.(jpe?g|png)$/i.test(name));
+      };
+      const invalidCount = incoming.filter(file => !allowed(file)).length;
+      const oversizedCount = incoming.filter(file => allowed(file) && file.size > 20 * 1024 * 1024).length;
+      const unique = incoming.filter(file => allowed(file) && file.size <= 20 * 1024 * 1024 &&
+        !imagePdfQueue.some(item => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified));
+      const nextCount = imagePdfQueue.length + unique.length;
+      const nextBytes = imagePdfQueue.reduce((sum, file) => sum + file.size, 0) + unique.reduce((sum, file) => sum + file.size, 0);
+      input.value = '';
+      const notes = [];
+      if (invalidCount) notes.push(invalidCount + ' unsupported file(s) skipped');
+      if (oversizedCount) notes.push(oversizedCount + ' file(s) over 20 MB skipped');
+      if (!unique.length && !notes.length) notes.push('These images are already in the list.');
+      if (nextCount > 50) {
+        notes.push('You can add up to 50 images in total. Remove some images before adding more.');
+      } else if (nextBytes > 80 * 1024 * 1024) {
+        notes.push('The selected images would exceed the 80 MB total limit. Remove some images or choose smaller files.');
+      } else {
+        imagePdfQueue.push(...unique);
+      }
+      renderOrderedFileList('i2p-file-list', imagePdfQueue, 'image');
+      status.textContent = notes.join('. ');
+      if (!notes.length) status.textContent = imagePdfQueue.length + ' image(s) ready. Arrange them before creating your PDF.';
+      else if (unique.length && nextCount <= 50 && nextBytes <= 80 * 1024 * 1024) status.textContent += '. ' + imagePdfQueue.length + ' image(s) ready.';
+    }
+
+    function moveOrderedFile(kind, index, direction) {
+      const queue = imagePdfQueue, next = index + direction;
+      if (next < 0 || next >= queue.length) return;
+      [queue[index], queue[next]] = [queue[next], queue[index]];
+      renderOrderedFileList('i2p-file-list', queue, kind);
+      document.getElementById('i2p-status').textContent = queue.length + ' image(s) ready. Order updated.';
+    }
+    function removeOrderedFile(kind, index) {
+      if (index < 0 || index >= imagePdfQueue.length) return;
+      imagePdfQueue.splice(index, 1);
+      renderOrderedFileList('i2p-file-list', imagePdfQueue, kind);
+      document.getElementById('i2p-status').textContent = imagePdfQueue.length
+        ? imagePdfQueue.length + ' image(s) remaining.'
+        : 'All images removed. Select JPG or PNG images to continue.';
+    }
+    function renderOrderedFileList(containerId, queue, kind) {
+      const container = document.getElementById(containerId); container.replaceChildren();
+      queue.forEach((file, index) => {
+        const row = document.createElement('div'); row.className = 'flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3';
+        const name = document.createElement('div'); name.className = 'min-w-0 flex-1 break-all text-sm font-semibold text-slate-800'; name.textContent = file.name;
+        const controls = document.createElement('div'); controls.className = 'flex shrink-0 flex-wrap gap-2';
+        const up = document.createElement('button'); up.type = 'button'; up.textContent = '↑'; up.disabled = index === 0; up.onclick = () => moveOrderedFile(kind, index, -1);
