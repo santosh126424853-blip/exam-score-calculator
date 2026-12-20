@@ -492,7 +492,7 @@
     <!-- ==================== NEW EVERYDAY TOOLS ==================== -->
     <section id="tool-imgcompress" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
       <h2 class="text-xl font-extrabold">🗜️ Image Compressor</h2><p class="text-sm text-slate-600">Compress an image in your browser. Output is JPG; transparent areas become white.</p>
-      <input id="ic-file" type="file" accept="image/*" class="w-full text-sm border rounded-xl p-3"/>
+      <input id="ic-file" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-sm border rounded-xl p-3"/>
       <div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">Max width (px)<input id="ic-width" type="number" min="1" max="10000" value="1600" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">JPG quality (%)<input id="ic-quality" type="number" min="10" max="95" value="75" class="block w-full border rounded-lg p-2 mt-1"/></label></div>
       <button onclick="compressImageTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Compress image</button><p id="ic-status" class="text-sm text-slate-600" aria-live="polite"></p>
     </section>
@@ -1023,7 +1023,9 @@
       const file=document.getElementById('rz-file').files[0],w=Number(document.getElementById('rz-w').value),h=Number(document.getElementById('rz-h').value),maxKB=Number(document.getElementById('rz-kb').value),status=document.getElementById('rz-status');
       if(!file){status.textContent='Please choose a photo or signature first.';return;}
       const name=file.name.toLowerCase(),type=(file.type||'').toLowerCase();
-      if(!['image/jpeg','image/png','image/webp'].includes(type)&&!/\\.(png|jpe?g|webp)$/i.test(name)){status.textContent='Please choose a JPG, PNG or WebP image.';return;}
+      const validType = ['image/jpeg','image/png','image/webp'].includes(type);
+      const validExtension = /\.(jpe?g|png|webp)$/i.test(name);
+      if((type && !validType) || !validExtension){status.textContent='Please choose a matching JPG, PNG or WebP image file.';return;}
       if(file.size>40*1024*1024){status.textContent='Image is over 40 MB. Choose a smaller file.';return;}
       if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>5000||h>5000){status.textContent='Enter valid width and height (1–5000 px).';return;}
       if(!Number.isFinite(maxKB)||maxKB<1||maxKB>10240){status.textContent='Enter a maximum file size from 1 to 10,240 KB.';return;}
@@ -1428,7 +1430,9 @@
       const file=document.getElementById('ic-file').files[0],status=document.getElementById('ic-status');
       if(!file){status.textContent='Please select an image first.';return;}
       const name=file.name.toLowerCase(),type=(file.type||'').toLowerCase();
-      if(!['image/jpeg','image/png','image/webp'].includes(type)&&!/\.(jpe?g|png|webp)$/i.test(name)){status.textContent='Please select a JPG, PNG or WebP image.';return;}
+      const validType = ['image/jpeg','image/png','image/webp'].includes(type);
+      const validExtension = /\.(jpe?g|png|webp)$/i.test(name);
+      if((type && !validType) || !validExtension){status.textContent='Please select a matching JPG, PNG or WebP image file.';return;}
       if(file.size>40*1024*1024){status.textContent='Image is over 40 MB. Choose a smaller file.';return;}
       const widthRaw=document.getElementById('ic-width').value.trim(),qualityRaw=document.getElementById('ic-quality').value.trim();
       const maxW=Number(widthRaw),qualityPct=Number(qualityRaw);
