@@ -994,7 +994,7 @@
       try {
         const candMap = extractAnswerPairsFromText(await readFileAsText(candFile));
         const offMap = extractAnswerPairsFromText(await readFileAsText(offFile));
-        const qIds = Object.keys(offMap);
+        const qIds = Object.keys(offMap).sort((a, b) => Number(a) - Number(b));
         if (!qIds.length) return setScStatus('Could not detect answers in Official Key file.', 'error');
         let correct = 0, wrong = 0, skip = 0;
         const rows = [];
@@ -1477,10 +1477,29 @@
     }
 
     async function splitPDFTool(){
-      const file=document.getElementById('ps-file').files[0], status=document.getElementById('ps-status');
-      if(!file){status.textContent='Please select a PDF.';return;}if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a PDF file.';return;}if(file.size>80*1024*1024){status.textContent='This PDF is over 80 MB.';return;}if(!window.PDFLib){status.textContent='PDF library failed to load.';return;}
-      try{const src=await PDFLib.PDFDocument.load(await file.arrayBuffer());const from=Number(document.getElementById('ps-from').value),to=Number(document.getElementById('ps-to').value);if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>src.getPageCount()){status.textContent='Enter a valid page range (1–'+src.getPageCount()+').';return;}const out=await PDFLib.PDFDocument.create();const pages=await out.copyPages(src,Array.from({length:to-from+1},(_,i)=>from-1+i));pages.forEach(p=>out.addPage(p));downloadBlobTool(new Blob([await out.save()],{type:'application/pdf'}),'examgati-pages-'+from+'-'+to+'.pdf');status.textContent='Extracted '+pages.length+' page(s) successfully.';}catch(e){status.textContent='Unable to read this PDF. It may be encrypted or damaged.';}
+      const file=document.getElementById('ps-file').files[0],status=document.getElementById('ps-status');
+      if(!file){status.textContent='Please select a PDF.';return;}
+      if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a PDF file.';return;}
+      if(file.size>80*1024*1024){status.textContent='This PDF is over 80 MB.';return;}
+      if(!window.PDFLib){status.textContent='PDF library failed to load.';return;}
+      let src=null;
+      try{
+        status.textContent='Reading PDF…';
+        src=await PDFLib.PDFDocument.load(await file.arrayBuffer());
+        const from=Number(document.getElementById('ps-from').value),to=Number(document.getElementById('ps-to').value),count=src.getPageCount();
+        if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>count){status.textContent='Enter a valid page range (1–'+count+').';return;}
+        if(to-from+1>100){status.textContent='Please extract no more than 100 pages at a time.';return;}
+        status.textContent='Extracting pages…';
+        const out=await PDFLib.PDFDocument.create();
+        const pages=await out.copyPages(src,Array.from({length:to-from+1},(_,i)=>from-1+i));
+        pages.forEach(page=>out.addPage(page));
+        const bytes=await out.save();
+        downloadBlobTool(new Blob([bytes],{type:'application/pdf'}),'examgati-pages-'+from+'-'+to+'.pdf');
+        status.textContent='Extracted '+pages.length+' page(s) successfully.';
+      }catch(error){status.textContent='Unable to read this PDF. It may be encrypted, damaged or too large.';}
+      finally{if(src&&src.destroy){try{await src.destroy();}catch(error){}}}
     }
+
     function generateQRTool(){
       const value=document.getElementById('qr-text').value.trim(), box=document.getElementById('qr-output');box.innerHTML='';
       if(!value){box.textContent='Enter text or a URL first.';return;}if(value.length>2000){box.textContent='Please keep QR content under 2,000 characters.';return;}if(!window.QRCode){box.textContent='QR library did not load. Refresh and try again.';return;}
