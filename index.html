@@ -291,6 +291,17 @@
       .eg-hero { background:linear-gradient(145deg,#142f69 0%,#3158bd 55%,#087f91 120%) !important; }
     }
 
+    /* Final small-screen layout refinements */
+    @media (max-width: 640px) {
+      main { padding-left: 1rem !important; padding-right: 1rem !important; padding-top: 1.25rem !important; }
+      #tools-grid { grid-template-columns: minmax(0,1fr) !important; gap: .85rem !important; }
+      #tools-grid > .tool-card { min-height: 0 !important; padding: 1.1rem !important; }
+      #tools-grid > .tool-card p { max-width: none; font-size: .82rem !important; }
+      .eg-hero { padding: 1.65rem 1.2rem !important; border-radius: 1.25rem !important; }
+      .eg-trust-strip { grid-template-columns: 1fr !important; gap: .65rem !important; }
+      .eg-about-section { grid-template-columns: 1fr !important; gap: 1rem !important; padding: 1.2rem !important; }
+      footer { gap: .75rem !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
