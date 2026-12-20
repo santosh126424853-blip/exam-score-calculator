@@ -452,8 +452,10 @@
       <button onclick="compressImageTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Compress image</button><p id="ic-status" class="text-sm text-slate-600" aria-live="polite"></p>
     </section>
     <section id="tool-pdfcompress" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
-      <h2 class="text-xl font-extrabold">📉 PDF Compressor (basic)</h2><p class="text-sm text-slate-600">Re-saves a PDF locally. This does not recompress embedded images, so file size may reduce only slightly or may not reduce. Encrypted PDFs may not work.</p>
-      <input id="pc-file" type="file" accept="application/pdf,.pdf" class="w-full text-sm border rounded-xl p-3"/><button onclick="basicCompressPDF()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Re-save PDF</button><p id="pc-status" class="text-sm text-slate-600" aria-live="polite"></p>
+      <h2 class="text-xl font-extrabold">📉 PDF Compressor</h2><p class="text-sm text-slate-600">Creates a smaller, image-based PDF locally by rendering pages as JPEG. This can reduce image-heavy files, but selectable/searchable text, forms, links and vector quality may be lost. Keep your original file.</p>
+      <input id="pc-file" type="file" accept="application/pdf,.pdf" class="w-full text-sm border rounded-xl p-3"/>
+      <label class="block text-xs font-semibold text-slate-600">Image quality <select id="pc-quality" class="mt-1 block w-full border rounded-lg p-2"><option value="0.45">Smaller file (45%)</option><option value="0.60" selected>Balanced (60%)</option><option value="0.75">Better quality (75%)</option></select></label>
+      <button onclick="basicCompressPDF()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Compress & Download</button><p id="pc-status" class="text-sm text-slate-600" aria-live="polite"></p>
     </section>
     <section id="tool-pdfsplit" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
       <h2 class="text-xl font-extrabold">✂️ Split PDF</h2><p class="text-sm text-slate-600">Extract a continuous page range. Page numbers start at 1.</p>
@@ -574,6 +576,13 @@
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Height (px)</label><input type="number" id="rz-h" value="230" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" /></div>
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Max KB</label><input type="number" id="rz-kb" value="50" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" /></div>
       </div>
+      <label class="block text-xs font-semibold text-slate-600">Image fit
+        <select id="rz-fit" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          <option value="contain" selected>Fit inside (keep original ratio)</option>
+          <option value="cover">Fill frame (crop edges)</option>
+          <option value="stretch">Stretch to exact dimensions</option>
+        </select>
+      </label>
       <button onclick="resizeImage()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Resize Image</button>
       <div id="rz-result" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 text-center space-y-2.5">
         <img id="rz-preview" class="mx-auto max-h-48 rounded-lg border border-slate-300" alt="Preview" />
@@ -945,7 +954,16 @@
           const ctx = canvas.getContext('2d');
           if (!ctx) throw new Error('Canvas is unavailable');
           ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
+          const fit = document.getElementById('rz-fit')?.value || 'contain';
+          if (fit === 'stretch') {
+            ctx.drawImage(img, 0, 0, w, h);
+          } else {
+            const scale = fit === 'cover'
+              ? Math.max(w / img.naturalWidth, h / img.naturalHeight)
+              : Math.min(w / img.naturalWidth, h / img.naturalHeight);
+            const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+            ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+          }
 
           let quality = 0.92;
           let blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
@@ -1019,8 +1037,10 @@
         for (const file of files) {
           const bytes = await file.arrayBuffer();
           let img;
-          if (file.type === 'image/png') img = await pdfDoc.embedPng(bytes);
-          else if (file.type === 'image/jpeg' || file.type === 'image/jpg') img = await pdfDoc.embedJpg(bytes);
+          const imageType = (file.type || '').toLowerCase();
+          const imageName = file.name.toLowerCase();
+          if (imageType === 'image/png' || imageName.endsWith('.png')) img = await pdfDoc.embedPng(bytes);
+          else if (imageType === 'image/jpeg' || imageType === 'image/jpg' || imageName.endsWith('.jpg') || imageName.endsWith('.jpeg')) img = await pdfDoc.embedJpg(bytes);
           else throw new Error('Unsupported image type');
           const page = pdfDoc.addPage([img.width, img.height]);
           page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
@@ -1127,7 +1147,8 @@
     }
     function updateTypingStats() {
       const typed = document.getElementById('tp-input').value;
-      const correct = [...typed].filter((char, index) => char === samplePassage[index]).length;
+      const compared = [...typed].slice(0, samplePassage.length);
+      const correct = compared.filter((char, index) => char === samplePassage[index]).length;
       const elapsedSeconds = Math.max(1, (parseInt(document.getElementById('tp-duration').value) || 60) - tpTimeLeft);
       const elapsedMinutes = elapsedSeconds / 60;
       document.getElementById('tp-wpm').textContent = Math.round((typed.length / 5) / elapsedMinutes);
@@ -1137,7 +1158,7 @@
     function downloadBlobTool(blob, filename) {
       const url = URL.createObjectURL(blob); const a = document.createElement('a');
       a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
     function compressImageTool() {
       const file=document.getElementById('ic-file').files[0], status=document.getElementById('ic-status');
@@ -1150,8 +1171,40 @@
     }
     async function basicCompressPDF(){
       const file=document.getElementById('pc-file').files[0], status=document.getElementById('pc-status');
-      if(!file){status.textContent='Please select a PDF.';return;} if(!window.PDFLib){status.textContent='PDF library failed to load. Refresh and try again.';return;}
-      try{const bytes=await file.arrayBuffer();const doc=await PDFLib.PDFDocument.load(bytes);const out=await doc.save({useObjectStreams:true});const blob=new Blob([out],{type:'application/pdf'});downloadBlobTool(blob,'examgati-optimized.pdf');status.textContent='Original '+(file.size/1024).toFixed(1)+' KB · Output '+(blob.size/1024).toFixed(1)+' KB. This basic re-save may not reduce image-heavy PDFs.';}catch(e){status.textContent='Unable to process this PDF. It may be encrypted or damaged.';}
+      if(!file){status.textContent='Please select a PDF.';return;}
+      if(!window.PDFLib||!window.pdfjsLib){status.textContent='PDF libraries did not load. Refresh and try again.';return;}
+      const quality=Number(document.getElementById('pc-quality').value)||0.60;
+      status.textContent='Compressing pages… large PDFs may take a little time.';
+      try{
+        const data=new Uint8Array(await file.arrayBuffer());
+        const pdf=await pdfjsLib.getDocument({data}).promise;
+        if(pdf.numPages>100){status.textContent='This file has more than 100 pages. Split it into smaller files first.';return;}
+        const out=await PDFLib.PDFDocument.create();
+        for(let n=1;n<=pdf.numPages;n++){
+          status.textContent='Compressing page '+n+' of '+pdf.numPages+'…';
+          const page=await pdf.getPage(n), viewport=page.getViewport({scale:1});
+          const scale=Math.min(1.5,Math.sqrt(16000000/(viewport.width*viewport.height)));
+          const renderViewport=page.getViewport({scale});
+          const canvas=document.createElement('canvas');
+          canvas.width=Math.max(1,Math.floor(renderViewport.width));canvas.height=Math.max(1,Math.floor(renderViewport.height));
+          const ctx=canvas.getContext('2d');
+          if(!ctx)throw new Error('Canvas unavailable');
+          await page.render({canvasContext:ctx,viewport:renderViewport}).promise;
+          const jpg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+          if(!jpg)throw new Error('Could not encode page '+n);
+          const image=await out.embedJpg(await jpg.arrayBuffer());
+          const pdfWidth=viewport.width*0.75,pdfHeight=viewport.height*0.75;
+          const outPage=out.addPage([pdfWidth,pdfHeight]);
+          outPage.drawImage(image,{x:0,y:0,width:pdfWidth,height:pdfHeight});
+          canvas.width=1;canvas.height=1;
+        }
+        const bytes=await out.save({useObjectStreams:true});
+        const blob=new Blob([bytes],{type:'application/pdf'});
+        downloadBlobTool(blob,'examgati-compressed.pdf');
+        const delta=((1-blob.size/file.size)*100);
+        status.textContent='Done. Original '+(file.size/1024).toFixed(1)+' KB · Output '+(blob.size/1024).toFixed(1)+' KB · '+(delta>=0?delta.toFixed(1)+'% smaller':Math.abs(delta).toFixed(1)+'% larger')+'. Pages are rasterized; text is no longer selectable.';
+        if(pdf.destroy)await pdf.destroy();
+      }catch(e){status.textContent='Could not compress this PDF. It may be encrypted, damaged or too large. Try splitting it first.';}
     }
     async function splitPDFTool(){
       const file=document.getElementById('ps-file').files[0], status=document.getElementById('ps-status');
@@ -1164,7 +1217,7 @@
       const target=document.createElement('div');box.appendChild(target);try{new QRCode(target,{text:value,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});const b=document.createElement('button');b.className='bg-slate-900 text-white rounded-lg px-3 py-2 text-sm';b.textContent='Download QR';b.onclick=()=>{const node=target.querySelector('canvas')||target.querySelector('img');if(!node)return;const a=document.createElement('a');a.href=node.tagName==='CANVAS'?node.toDataURL('image/png'):node.src;a.download='examgati-qr.png';a.click();};box.appendChild(b);}catch(e){box.textContent='Could not generate this QR code.';}
     }
     function calculateGSTTool(){
-      const amount=Number(document.getElementById('gst-amount').value),rate=Number(document.getElementById('gst-rate').value),mode=document.querySelector('input[name="gst-mode"]:checked').value,box=document.getElementById('gst-result');
+      const amount=Number(document.getElementById('gst-amount').value),rate=Number(document.getElementById('gst-rate').value),selectedMode=document.querySelector('input[name="gst-mode"]:checked'),mode=selectedMode?selectedMode.value:'add',box=document.getElementById('gst-result');
       if(!Number.isFinite(amount)||amount<0){box.textContent='Enter a valid non-negative amount.';return;}const tax=mode==='add'?amount*rate/100:amount*rate/(100+rate),base=mode==='add'?amount:amount-tax,total=mode==='add'?amount+tax:amount;
       box.innerHTML=`<div>Taxable amount: <b>₹${base.toFixed(2)}</b></div><div>GST (${rate}%): <b>₹${tax.toFixed(2)}</b></div><div>CGST: ₹${(tax/2).toFixed(2)} · SGST: ₹${(tax/2).toFixed(2)}</div><div class="mt-2 text-lg font-extrabold">Total: ₹${total.toFixed(2)}</div><small class="text-slate-500">For intra-state split; IGST may apply to inter-state supplies. Verify applicable tax treatment.</small>`;
     }
@@ -1174,7 +1227,7 @@
     }
     function percentageTool(mode){
       const a=Number(document.getElementById('pct-a').value),b=Number(document.getElementById('pct-b').value),box=document.getElementById('pct-result');if(!Number.isFinite(a)||!Number.isFinite(b)){box.textContent='Enter valid numbers.';return;}
-      if(mode==='of')box.textContent=a+'% of '+b+' = '+(a*b/100).toFixed(4).replace(/\.?0+$/,'');
+      if(mode==='of')box.textContent=a+'% of '+b+' = '+Number((a*b/100).toFixed(4));
       else if(mode==='is')box.textContent=b===0?'Cannot divide by zero.':a+' is '+(a/b*100).toFixed(2)+'% of '+b+'.';
       else box.textContent=a===0?'Percentage change from zero is undefined.':'Change from '+a+' to '+b+' = '+((b-a)/Math.abs(a)*100).toFixed(2)+'%.';
     }
