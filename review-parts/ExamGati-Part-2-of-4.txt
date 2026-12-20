@@ -1,0 +1,432 @@
+          <h2 class="text-base font-bold text-slate-900 mb-1">Photo & Signature Resizer</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Resize image width, height & exact KB with SSC & RRB presets.</p>
+        </div>
+
+        <!-- 3. PDF Merger -->
+        <div onclick="openTool('pdfmerge')" data-name="pdf merger combine join files" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-emerald-600 group-hover:text-white transition">📑</div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">PDF Merger</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Combine multiple PDF documents into a single file offline.</p>
+        </div>
+
+        <!-- 4. Image to PDF -->
+        <div onclick="openTool('img2pdf')" data-name="image to pdf jpg png converter marksheet" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+          <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-sky-600 group-hover:text-white transition">📄</div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">Image to PDF</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Convert JPG & PNG certificates or marksheets into one PDF.</p>
+        </div>
+
+        <!-- 5. Age Calculator -->
+        <div onclick="openTool('age')" data-name="age calculator dob cutoff date ssc rrb upsc" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-amber-600 group-hover:text-white transition">🎂</div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">Age Calculator</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Find exact Years, Months & Days on any exam cut-off date.</p>
+        </div>
+
+        <!-- 6. Typing Test -->
+        <div onclick="openTool('typing')" data-name="typing speed test wpm accuracy ssc cpct" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+          <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">⌨️</div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">Typing Test</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Practice 1, 2 & 5-minute typing drills with live WPM & accuracy.</p>
+        </div>
+        <div onclick="openTool('imgcompress')" data-name="image compressor compress jpg png webp photo size" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-cyan-600 group-hover:text-white transition">🗜️</div><h2 class="text-base font-bold text-slate-900 mb-1">Image Compressor</h2><p class="text-xs text-slate-500 leading-relaxed">Reduce image file size in your browser.</p></div>
+        <div onclick="openTool('pdfcompress')" data-name="pdf compressor reduce pdf file size" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-blue-600 group-hover:text-white transition">📉</div><h2 class="text-base font-bold text-slate-900 mb-1">PDF Compressor</h2><p class="text-xs text-slate-500 leading-relaxed">Create a lower-size, image-based PDF.</p></div>
+         <div onclick="openTool('pdftojpg')" data-name="pdf to jpg convert pdf page to image jpeg" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">🖼️</div><h2 class="text-base font-bold text-slate-900 mb-1">PDF to JPG</h2><p class="text-xs text-slate-500 leading-relaxed">Convert any selected PDF page into a JPG image.</p></div>
+        <div onclick="openTool('pdfsplit')" data-name="split pdf extract pages" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-orange-600 group-hover:text-white transition">✂️</div><h2 class="text-base font-bold text-slate-900 mb-1">Split PDF</h2><p class="text-xs text-slate-500 leading-relaxed">Extract selected pages from a PDF.</p></div>
+        <div onclick="openTool('qrcode')" data-name="qr code generator url text wifi" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-violet-600 group-hover:text-white transition">▦</div><h2 class="text-base font-bold text-slate-900 mb-1">QR Code Generator</h2><p class="text-xs text-slate-500 leading-relaxed">Make a QR code from text or a link.</p></div>
+        <div onclick="openTool('gst')" data-name="gst calculator add remove tax cgst sgst igst" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-emerald-600 group-hover:text-white transition">🧾</div><h2 class="text-base font-bold text-slate-900 mb-1">GST Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Calculate GST-inclusive and exclusive amounts.</p></div>
+        <div onclick="openTool('emi')" data-name="emi calculator loan monthly installment" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-amber-600 group-hover:text-white transition">🏦</div><h2 class="text-base font-bold text-slate-900 mb-1">EMI Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Estimate monthly loan instalments.</p></div>
+        <div onclick="openTool('percentage')" data-name="percentage calculator marks percentage increase decrease" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-pink-50 text-pink-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-pink-600 group-hover:text-white transition">％</div><h2 class="text-base font-bold text-slate-900 mb-1">Percentage Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Calculate percentages and percentage change.</p></div>
+        <div onclick="openTool('wordcount')" data-name="word character counter count text lines" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">📝</div><h2 class="text-base font-bold text-slate-900 mb-1">Word & Character Counter</h2><p class="text-xs text-slate-500 leading-relaxed">Count words, characters and lines instantly.</p></div>
+      </div>
+
+      <section class="eg-trust-strip" aria-label="Why use ExamGati">
+        <div><span>⚡</span><strong>Quick results</strong><small>Simple steps, no confusion</small></div>
+        <div><span>🔒</span><strong>Privacy-minded</strong><small>Local browser processing</small></div>
+        <div><span>📱</span><strong>Works on mobile</strong><small>Designed for smaller screens</small></div>
+      </section>
+
+      <section class="eg-about-section">
+        <div class="eg-about-copy"><span class="eg-section-kicker">MADE FOR EVERYDAY EXAM TASKS</span><h2>Less time on paperwork.<br><span>More time for your goals.</span></h2><p>From checking your expected score to preparing documents for an application, ExamGati brings essential exam utilities together. Use the tools for free, whenever you need them.</p></div>
+        <div class="eg-about-list">
+          <div><span>01</span><p><strong>Pick a tool</strong><small>Choose the utility that matches your task.</small></p></div>
+          <div><span>02</span><p><strong>Add your details</strong><small>Upload a file or enter the required information.</small></p></div>
+          <div><span>03</span><p><strong>Get your result</strong><small>Download or use the result right away.</small></p></div>
+        </div>
+
+      </section>
+    </section>
+
+    <!-- ==================== NEW EVERYDAY TOOLS ==================== -->
+    <section id="tool-imgcompress" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">🗜️ Image Compressor</h2><p class="text-sm text-slate-600">Compress an image in your browser. Output is JPG; transparent areas become white.</p>
+      <input id="ic-file" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-sm border rounded-xl p-3"/>
+      <div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">Max width (px)<input id="ic-width" type="number" min="1" max="10000" value="1600" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">JPG quality (%)<input id="ic-quality" type="number" min="10" max="95" value="75" class="block w-full border rounded-lg p-2 mt-1"/></label></div>
+      <button onclick="compressImageTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Compress image</button><p id="ic-status" class="text-sm text-slate-600" aria-live="polite"></p>
+    </section>
+    <section id="tool-pdfcompress" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">📉 PDF Compressor</h2><p class="text-sm text-slate-600">Creates a smaller, image-based PDF locally by rendering pages as JPEG. This can reduce image-heavy files, but selectable/searchable text, forms, links and vector quality may be lost. Keep your original file.</p>
+      <input id="pc-file" type="file" accept="application/pdf,.pdf" class="w-full text-sm border rounded-xl p-3"/>
+      <label class="block text-xs font-semibold text-slate-600">Image quality <select id="pc-quality" class="mt-1 block w-full border rounded-lg p-2"><option value="0.45">Smaller file (45%)</option><option value="0.60" selected>Balanced (60%)</option><option value="0.75">Better quality (75%)</option></select></label>
+      <button onclick="basicCompressPDF()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Compress & Download</button><p id="pc-status" class="text-sm text-slate-600" aria-live="polite"></p>
+    </section>
+     <section id="tool-pdftojpg" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+       <h2 class="text-xl font-extrabold">🖼️ PDF to JPG</h2>
+       <p class="text-sm text-slate-600">Convert one selected page of a PDF into a JPG image. Processing happens in your browser.</p>
+       <input id="pj-file" type="file" accept="application/pdf,.pdf" class="w-full text-sm border rounded-xl p-3"/>
+       <label class="block text-xs font-semibold text-slate-600">Page number (starts at 1)<input id="pj-page" type="number" min="1" value="1" class="mt-1 block w-full border rounded-lg p-2"/></label>
+       <label class="block text-xs font-semibold text-slate-600">Image quality<select id="pj-quality" class="mt-1 block w-full border rounded-lg p-2"><option value="0.65">Smaller file (65%)</option><option value="0.82" selected>Balanced (82%)</option><option value="0.95">High quality (95%)</option></select></label>
+       <button onclick="convertPDFPageToJPG()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Convert & Download JPG</button>
+       <p id="pj-status" class="text-sm text-slate-600" aria-live="polite"></p>
+     </section>
+    <section id="tool-pdfsplit" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">✂️ Split PDF</h2><p class="text-sm text-slate-600">Extract a continuous page range. Page numbers start at 1.</p>
+      <input id="ps-file" type="file" accept="application/pdf,.pdf" onchange="inspectSplitPDFFile(this)" class="w-full text-sm border rounded-xl p-3"/><div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">From page<input id="ps-from" type="number" min="1" value="1" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">To page<input id="ps-to" type="number" min="1" value="1" class="block w-full border rounded-lg p-2 mt-1"/></label></div><button onclick="splitPDFTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Extract pages</button><p id="ps-status" class="text-sm text-slate-600" aria-live="polite"></p>
+    </section>
+    <section id="tool-qrcode" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">▦ QR Code Generator</h2><p class="text-sm text-slate-600">Generate a QR code for a URL or plain text. Avoid putting sensitive information in a QR code.</p>
+      <textarea id="qr-text" rows="3" placeholder="Enter a website URL or text" class="w-full border rounded-xl p-3 text-sm"></textarea><button onclick="generateQRTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Generate QR</button><div id="qr-output" class="flex flex-col items-center gap-3"></div>
+    </section>
+    <section id="tool-gst" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">🧾 GST Calculator</h2><p class="text-sm text-slate-600">Estimate GST. Select whether the entered amount is before or after tax.</p>
+      <div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">Amount (₹)<input id="gst-amount" type="number" min="0" step="0.01" value="1000" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">GST rate<select id="gst-rate" class="block w-full border rounded-lg p-2 mt-1"><option>5</option><option>12</option><option selected>18</option><option>28</option></select></label></div>
+      <div class="flex gap-4 text-sm"><label><input type="radio" name="gst-mode" value="add" checked/> Add GST</label><label><input type="radio" name="gst-mode" value="remove"/> Remove GST</label></div><button onclick="calculateGSTTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Calculate GST</button><div id="gst-result" class="text-sm bg-slate-50 rounded-xl p-4" aria-live="polite"></div>
+    </section>
+    <section id="tool-emi" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">🏦 EMI Calculator</h2><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><label class="text-xs font-semibold">Loan amount (₹)<input id="emi-principal" type="number" min="0" value="500000" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">Annual interest (%)<input id="emi-rate" type="number" min="0" step="0.01" value="9" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">Tenure (months)<input id="emi-months" type="number" min="1" value="60" class="block w-full border rounded-lg p-2 mt-1"/></label></div><button onclick="calculateEMITool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Calculate EMI</button><div id="emi-result" class="text-sm bg-slate-50 rounded-xl p-4" aria-live="polite"></div><p class="text-xs text-slate-500">Estimate only. Actual lender charges, fees and rounding may differ.</p>
+    </section>
+    <section id="tool-percentage" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">％ Percentage Calculator</h2><div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">Value A<input id="pct-a" type="number" value="25" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">Value B<input id="pct-b" type="number" value="200" class="block w-full border rounded-lg p-2 mt-1"/></label></div><div class="flex flex-wrap gap-2"><button onclick="percentageTool('of')" class="bg-indigo-600 text-white rounded-lg px-3 py-2 text-sm">A% of B</button><button onclick="percentageTool('is')" class="bg-indigo-600 text-white rounded-lg px-3 py-2 text-sm">A is what % of B?</button><button onclick="percentageTool('change')" class="bg-indigo-600 text-white rounded-lg px-3 py-2 text-sm">% change A → B</button></div><div id="pct-result" class="text-sm bg-slate-50 rounded-xl p-4" aria-live="polite"></div>
+    </section>
+    <section id="tool-wordcount" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">📝 Word & Character Counter</h2><textarea id="wc-text" rows="8" oninput="updateWordCountTool()" placeholder="Type or paste your text here..." class="w-full border rounded-xl p-3 text-sm"></textarea><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"><div class="bg-indigo-50 rounded-xl p-3"><b id="wc-words">0</b><small class="block text-slate-500">Words</small></div><div class="bg-indigo-50 rounded-xl p-3"><b id="wc-chars">0</b><small class="block text-slate-500">Characters</small></div><div class="bg-indigo-50 rounded-xl p-3"><b id="wc-no-space">0</b><small class="block text-slate-500">No spaces</small></div><div class="bg-indigo-50 rounded-xl p-3"><b id="wc-lines">0</b><small class="block text-slate-500">Lines</small></div></div>
+    </section>
+
+    <!-- ==================== TOOL 1: SCORE CALCULATOR ==================== -->
+    <section id="tool-score" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-3xl mx-auto space-y-5">
+      <div>
+        <h2 class="text-xl font-extrabold text-slate-900">📊 Score Calculator</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Upload a text-based PDF/HTML response sheet, paste a supported portal link, or compare Candidate vs Official Key. Scanned PDFs without selectable text are not supported (OCR is not included).</p>
+      </div>
+
+      <!-- Marking Scheme -->
+      <div class="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Right Answer (+)</label>
+          <input type="number" step="0.25" id="sc-pos" value="1" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Negative Marking (−)</label>
+          <select id="sc-neg" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-sm font-semibold">
+            <option value="0">0 (None)</option>
+            <option value="0.25">0.25 (1/4)</option>
+            <option value="0.3333" selected>0.33 (1/3)</option>
+            <option value="0.5">0.50 (1/2)</option>
+            <option value="1">1.00</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- URL first: primary score-checking method -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        <button onclick="switchScoreTab('link')" id="stab-link" class="score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Answer Key Link</button>
+        <button onclick="switchScoreTab('pdf')" id="stab-pdf" class="score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Upload PDF / HTML</button>
+        <button onclick="switchScoreTab('compare')" id="stab-compare" class="score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Compare 2 Keys</button>
+      </div>
+
+      <!-- Tab 1: Link -->
+      <div id="spane-link" class="score-pane space-y-3">
+        <input type="url" id="sc-url" placeholder="https://rrb.digialm.com/.../..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <button onclick="fetchKeyFromLink()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Fetch & Calculate</button>
+        <p class="text-[11px] text-slate-500">Note: If portal blocks direct link fetch, open link in browser → Save Page (HTML/PDF) → upload in the second tab.</p>
+      </div>
+
+      <!-- Tab 2: Upload PDF / HTML -->
+      <div id="spane-pdf" class="score-pane hidden space-y-3">
+        <input type="file" id="sc-single-file" accept=".html,.htm,.pdf,.txt" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-3 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:font-semibold" />
+        <button onclick="parseSingleKeyFile()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Calculate Score</button>
+      </div>
+
+      <!-- Tab 3: Compare 2 Keys -->
+      <div id="spane-compare" class="score-pane hidden space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <div class="text-xs font-bold text-slate-700">1. Candidate / Employee Key</div>
+            <input type="file" id="sc-cand-file" accept=".html,.htm,.pdf,.txt" class="block w-full text-xs text-slate-600" />
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <div class="text-xs font-bold text-slate-700">2. Official / Department Key</div>
+            <input type="file" id="sc-off-file" accept=".html,.htm,.pdf,.txt" class="block w-full text-xs text-slate-600" />
+          </div>
+        </div>
+        <button onclick="compareTwoKeys()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Compare & Calculate</button>
+      </div>
+
+      <p class="text-[11px] text-slate-500">PDF answer extraction works only when the PDF contains selectable text. The parser currently supports recognized answer-key layouts; unsupported layouts must be checked manually.</p>
+      <div id="sc-status" class="hidden text-xs font-medium rounded-xl px-4 py-2.5 text-center" aria-live="polite"></div>
+
+      <!-- Score Output -->
+      <div id="sc-result" class="hidden space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">Total</div><div id="res-total" class="text-lg font-extrabold">0</div></div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5"><div class="text-[11px] text-emerald-700">Right</div><div id="res-correct" class="text-lg font-extrabold text-emerald-700">0</div></div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5"><div class="text-[11px] text-rose-700">Wrong</div><div id="res-wrong" class="text-lg font-extrabold text-rose-700">0</div></div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5"><div class="text-[11px] text-amber-700">Skipped</div><div id="res-skip" class="text-lg font-extrabold text-amber-700">0</div></div>
+          <div class="bg-indigo-600 text-white rounded-xl p-2.5 col-span-2 sm:col-span-1"><div class="text-[11px] text-indigo-100">Score</div><div id="res-score" class="text-lg font-extrabold">0.00</div></div>
+        </div>
+        <div id="res-table-wrap" class="hidden max-h-64 overflow-y-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-100 sticky top-0 text-slate-600">
+              <tr><th class="px-3 py-2">Q.No</th><th class="px-3 py-2">Your Ans</th><th class="px-3 py-2">Key</th><th class="px-3 py-2">Result</th></tr>
+            </thead>
+            <tbody id="res-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TOOL 2: PHOTO RESIZER ==================== -->
+    <section id="tool-resizer" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold text-slate-900">📸 Photo & Signature Resizer</h2>
+      <div class="flex flex-wrap gap-2 text-xs font-semibold">
+        <button onclick="applyPreset(200,230,45)" class="bg-slate-100 hover:bg-indigo-50 text-slate-700 px-3 py-1.5 rounded-lg">SSC Photo (200×230, 45KB)</button>
+        <button onclick="applyPreset(140,60,18)" class="bg-slate-100 hover:bg-indigo-50 text-slate-700 px-3 py-1.5 rounded-lg">SSC Sig (140×60, 18KB)</button>
+        <button onclick="applyPreset(350,450,50)" class="bg-slate-100 hover:bg-indigo-50 text-slate-700 px-3 py-1.5 rounded-lg">RRB Photo (350×450, 50KB)</button>
+      </div>
+      <label for="rz-file" class="block text-xs font-semibold text-slate-600">Choose photo or signature</label>
+      <input type="file" id="rz-file" accept="image/jpeg,image/png,image/webp" onchange="document.getElementById('rz-result').classList.add('hidden');document.getElementById('rz-status').textContent=''" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2.5" />
+      <p class="text-xs text-slate-500">Supported formats: JPG, PNG and WebP. Output is downloaded as JPG.</p>
+      <p id="rz-status" class="text-xs text-rose-600" aria-live="polite"></p>
+      <div class="grid grid-cols-3 gap-3 text-sm">
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Width (px)</label><input type="number" id="rz-w" value="200" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" /></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Height (px)</label><input type="number" id="rz-h" value="230" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" /></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Max KB</label><input type="number" id="rz-kb" value="50" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" /></div>
+      </div>
+      <button onclick="resizeImage()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Resize Image</button>
+      <div id="rz-result" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 text-center space-y-2.5">
+        <img id="rz-preview" class="mx-auto max-h-48 rounded-lg border border-slate-300" alt="Preview" />
+        <p id="rz-info" class="text-xs font-semibold text-slate-700"></p>
+        <a id="rz-download" download="examgati-photo.jpg" class="inline-block bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-lg">Download JPG</a>
+      </div>
+    </section>
+
+    <!-- ==================== TOOL 3: PDF MERGER ==================== -->
+    <section id="tool-pdfmerge" class="tool-view bg-white border border-slate-200 rounded-2xl p-4 sm:p-7 shadow-sm max-w-6xl mx-auto space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl font-extrabold text-slate-900">📑 PDF Merger</h2><p class="mt-1 text-xs text-slate-500">Combine PDFs and photos in the exact order you choose.</p></div><span id="pm-count" class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700">0 files · 0 pages</span></div>
+      <label for="pm-files" class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/60 px-4 py-5 text-center transition hover:border-indigo-400 hover:bg-indigo-50"><span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-2xl font-bold text-indigo-600 shadow-sm">＋</span><span class="text-sm font-bold text-indigo-800">Add PDF or photos</span><span class="text-xs text-slate-500">Select multiple files at once · PDF, JPG, PNG</span></label>
+      <input type="file" id="pm-files" accept="application/pdf,image/jpeg,image/png" multiple onchange="addPDFMergeFiles(this)" class="sr-only" />
+      <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-xs font-semibold text-slate-600">Drag the ⠿ handle to arrange pages. The first card will be first in your merged PDF.</p><button type="button" onclick="sortPDFMergePagesByName()" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Sort by name A–Z</button></div>
+      <div id="pm-file-list" class="pm-page-grid"></div>
+      <div class="sticky bottom-2 z-20 rounded-2xl border border-indigo-100 bg-white/95 p-3 shadow-lg backdrop-blur"><button onclick="mergePDFs()" class="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700">Merge PDFs & Download</button><p id="pm-status" class="mt-2 text-center text-xs text-slate-600" aria-live="polite">Add at least two pages to get started.</p></div>
+    </section>
+
+    <!-- ==================== TOOL 4: IMAGE TO PDF ==================== -->
+    <section id="tool-img2pdf" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold text-slate-900">📄 Image to PDF</h2>
+      <input type="file" id="i2p-files" accept="image/jpeg,image/png" multiple onchange="addImagePDFFiles(this)" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2.5" />
+      <p class="text-xs text-slate-500">Add photos, then use ↑ / ↓ to arrange their order in the PDF.</p>
+      <div id="i2p-file-list" class="space-y-2"></div>
+      <button onclick="convertImagesToPDF()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Convert & Download PDF</button>
+      <p id="i2p-status" class="text-xs text-slate-600 text-center"></p>
+    </section>
+
+    <!-- ==================== TOOL 5: AGE CALCULATOR ==================== -->
+    <section id="tool-age" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold text-slate-900">🎂 Age Calculator</h2>
+      <p class="text-xs text-slate-500">Date format: DD/MM/YYYY (दिन/महीना/साल)</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Date of Birth</label><input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" id="age-dob" autocomplete="bday" aria-label="Date of birth in day month year format" oninput="formatAgeDateInput(this)" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Cut-Off Date</label><input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" id="age-cutoff" aria-label="Cut-off date in day month year format" oninput="formatAgeDateInput(this)" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
+      </div>
+      <button onclick="calculateAge()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Calculate Age</button>
+      <div id="age-result" class="hidden bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-xl p-4 text-center"></div>
+    </section>
+
+    <!-- ==================== TOOL 6: TYPING TEST ==================== -->
+    <section id="tool-typing" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-extrabold text-slate-900">⌨️ Typing Test</h2>
+        <select id="tp-duration" onchange="initTypingTest()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+          <option value="60">1 Min</option>
+          <option value="120">2 Min</option>
+          <option value="300">5 Min</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">Time</div><div id="tp-time" class="text-lg font-extrabold text-indigo-600">60s</div></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">WPM</div><div id="tp-wpm" class="text-lg font-extrabold text-emerald-600">0</div></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">Accuracy</div><div id="tp-acc" class="text-lg font-extrabold text-amber-600">100%</div></div>
+      </div>
+      <div id="tp-passage" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm leading-relaxed text-slate-700 select-none"></div>
+      <textarea id="tp-input" rows="3" oninput="handleTyping()" placeholder="Start typing here..." aria-label="Type the passage shown above" class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <p id="tp-status" class="text-xs text-slate-500" aria-live="polite">Start typing to begin the timer.</p>
+      <button onclick="initTypingTest()" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg">Reset</button>
+    </section>
+
+    <!-- ==================== LEGAL PAGES (ADSENSE COMPLIANCE) ==================== -->
+    <section id="legal-view" class="hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm max-w-3xl mx-auto">
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 mb-5">
+        <button onclick="openLegal('about')" id="tab-about" class="legal-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">About Us</button>
+        <button onclick="openLegal('privacy')" id="tab-privacy" class="legal-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Privacy Policy</button>
+        <button onclick="openLegal('disclaimer')" id="tab-disclaimer" class="legal-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Disclaimer</button>
+        <button onclick="openLegal('contact')" id="tab-contact" class="legal-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Contact Us</button>
+        <button onclick="openLegal('terms')" id="tab-terms" class="legal-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Terms</button>
+      </div>
+
+      <div id="legal-about" class="legal-content space-y-3 text-sm text-slate-700 leading-relaxed">
+        <h2 class="text-xl font-extrabold text-slate-900">About ExamGati</h2>
+        <p><strong>ExamGati (examgati.pages.dev)</strong> provides free, browser-based utilities for Indian competitive exam aspirants (SSC, RRB, UPSC, MPESB & State Exams). Every tool runs locally inside your browser without uploading files to external servers.</p>
+      </div>
+
+      <div id="legal-privacy" class="legal-content hidden space-y-3 text-sm text-slate-700 leading-relaxed">
+        <h2 class="text-xl font-extrabold text-slate-900">Privacy Policy</h2>
+        <p class="text-xs text-slate-500">Last Updated: December 2026</p>
+        <p><strong>1. Local Processing:</strong> All photos, signatures, PDFs, and answer keys are processed directly inside your device's web browser. We do not collect, store, or view your uploaded files.</p>
+        <p><strong>2. Cookies & Google AdSense:</strong> Third-party vendors, including Google, use cookies to serve ads based on prior visits to this website or other sites. You may opt out of personalized advertising via <a href="https://myadcenter.google.com/" target="_blank" rel="noopener" class="text-indigo-600 underline">Google Ad Settings</a>.</p>
+        <p><strong>3. Hosting Logs:</strong> Cloudflare Pages may collect standard, non-personal technical logs (browser type, uptime metrics) for security and speed.</p>
+      </div>
+
+      <div id="legal-disclaimer" class="legal-content hidden space-y-3 text-sm text-slate-700 leading-relaxed">
+        <h2 class="text-xl font-extrabold text-slate-900">Disclaimer</h2>
+        <p><strong>ExamGati</strong> is an independent utility website and is not affiliated with SSC, RRB, UPSC, NTA, or any government body. Always verify official notifications for final exam specifications and normalized results.</p>
+      </div>
+
+      <div id="legal-contact" class="legal-content hidden space-y-3 text-sm text-slate-700 leading-relaxed">
+        <h2 class="text-xl font-extrabold text-slate-900">Contact Us</h2>
+        <p>For feedback, questions, or new tool requests, contact the ExamGati team through our Telegram channel: <a href="https://t.me/examgati" target="_blank" rel="noopener" class="text-indigo-600 font-semibold underline">https://t.me/examgati</a>.</p>
+      </div>
+
+      <div id="legal-terms" class="legal-content hidden space-y-3 text-sm text-slate-700 leading-relaxed">
+        <h2 class="text-xl font-extrabold text-slate-900">Terms &amp; Conditions</h2>
+        <p class="text-xs text-slate-500">Last Updated: December 2026</p>
+        <p>By accessing or using ExamGati, you agree to these terms. If you do not agree, please do not use the website.</p>
+        <p><strong>1. Purpose:</strong> ExamGati provides free online utilities for general information and convenience. Tools and results are not a substitute for official examination instructions, professional advice, or decisions by an examination authority.</p>
+        <p><strong>2. Accuracy:</strong> We aim to keep tools useful and accurate, but we do not guarantee that every result will be error-free, complete, or suitable for every purpose. Check important calculations and always verify exam-related information with the relevant official source.</p>
+        <p><strong>3. Your responsibility:</strong> You are responsible for the files, links, and information you choose to use with the tools, and for keeping your own copies of important originals. Do not use the website for unlawful activity or to infringe another person's rights.</p>
+        <p><strong>4. Availability and changes:</strong> Tools may be updated, limited, suspended, or discontinued without notice. We may change these terms when needed; the updated version will be published on this page.</p>
+        <p><strong>5. Third-party services:</strong> The website may rely on third-party libraries, hosting, or external websites. Their services and policies are governed by their own terms and privacy notices.</p>
+        <p><strong>6. Limitation:</strong> To the extent permitted by applicable law, ExamGati is provided on an “as is” and “as available” basis. We are not responsible for indirect loss arising from reliance on tool outputs or temporary unavailability.</p>
+        <p><strong>7. Contact:</strong> For questions about these terms, contact us through <a href="https://t.me/examgati" target="_blank" rel="noopener" class="text-indigo-600 underline">ExamGati on Telegram</a>.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MINIMAL FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div>© 2026 <strong class="text-slate-700">ExamGati</strong> • examgati.pages.dev</div>
+      <div class="flex flex-wrap justify-center gap-4 font-medium">
+        <button onclick="openLegal('about')" class="hover:text-indigo-600">About</button>
+        <button onclick="openLegal('privacy')" class="hover:text-indigo-600">Privacy Policy</button>
+        <button onclick="openLegal('disclaimer')" class="hover:text-indigo-600">Disclaimer</button>
+        <button onclick="openLegal('contact')" class="hover:text-indigo-600">Contact</button>
+        <button onclick="openLegal('terms')" class="hover:text-indigo-600">Terms</button>
+        <a href="https://t.me/examgati" target="_blank" rel="noopener" class="hover:text-indigo-600">Telegram</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SCRIPTS ==================== -->
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    let typingInitialized = false, tpTimer = null, tpTimeLeft = 60, tpStarted = false;
+    const samplePassage = "Consistency and discipline are the true keys to cracking any competitive examination in India. Regular practice, revising previous year questions, and keeping your mind calm during the exam hall will always give you an edge over others.";
+
+    function toggleMobileMenu() {
+      const menu=document.getElementById('mobile-menu');
+      const button=document.getElementById('mobile-menu-button');
+      const isOpen=menu.classList.toggle('open');
+      button.setAttribute('aria-expanded',String(isOpen));
+      button.setAttribute('aria-label',isOpen?'Close navigation menu':'Open navigation menu');
+      button.querySelector('span').textContent=isOpen?'×':'☰';
+    }
+    function closeMobileMenu() {
+      const menu=document.getElementById('mobile-menu');
+      const button=document.getElementById('mobile-menu-button');
+      menu.classList.remove('open');
+      button.setAttribute('aria-expanded','false');
+      button.setAttribute('aria-label','Open navigation menu');
+      button.querySelector('span').textContent='☰';
+    }
+
+    function openTool(id) {
+      closeMobileMenu();
+      document.getElementById('home-view').style.display = 'none';
+      document.getElementById('legal-view').classList.add('hidden');
+      document.getElementById('tool-backbar').classList.remove('hidden');
+      document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('tool-' + id);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (id === 'typing' && !typingInitialized) initTypingTest();
+      else if (id !== 'typing' && typingInitialized) initTypingTest();
+    }
+
+    function openLegal(section) {
+      closeMobileMenu();
+      document.getElementById('home-view').style.display = 'none';
+      document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('tool-backbar').classList.remove('hidden');
+      document.getElementById('legal-view').classList.remove('hidden');
+      document.querySelectorAll('.legal-content').forEach(c => c.classList.add('hidden'));
+      document.getElementById('legal-' + section).classList.remove('hidden');
+      document.querySelectorAll('.legal-tab').forEach(t => {
+        t.className = 'legal-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700';
+      });
+      const activeTab = document.getElementById('tab-' + section);
+      if (activeTab) activeTab.className = 'legal-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      closeMobileMenu();
+      if (typingInitialized) initTypingTest();
+      document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('legal-view').classList.add('hidden');
+      document.getElementById('tool-backbar').classList.add('hidden');
+      document.getElementById('home-view').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function searchTools(q) {
+      const term = q.toLowerCase().trim();
+      const cards = [...document.querySelectorAll('.tool-card')];
+      let visible = 0;
+      cards.forEach(card => {
+        const hay = ((card.dataset.name || '') + ' ' + card.innerText).toLowerCase();
+        const match = !term || hay.includes(term);
+        card.style.display = match ? '' : 'none';
+        if (match) visible++;
+      });
+      let empty = document.getElementById('tools-empty');
+      if (!empty) {
+        empty = document.createElement('p');
+        empty.id = 'tools-empty';
+        empty.className = 'col-span-full rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500';
+        empty.textContent = 'No tools found. Try another search.';
+        document.getElementById('tools-grid').appendChild(empty);
+      }
+      empty.classList.toggle('hidden', visible > 0);
+    }
+
+    // Score Calculator
+    function switchScoreTab(tab) {
+      document.querySelectorAll('.score-tab').forEach(t => t.className = 'score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700');
+      document.getElementById('stab-' + tab).className = 'score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white';
+      document.querySelectorAll('.score-pane').forEach(p => p.classList.add('hidden'));
+      document.getElementById('spane-' + tab).classList.remove('hidden');
+      document.getElementById('sc-status').classList.add('hidden');
+    }
+
+    function setScStatus(msg, type = 'info') {
+      const el = document.getElementById('sc-status');
+      el.textContent = msg;
+      el.className = 'text-xs font-medium rounded-xl px-4 py-2.5 text-center ' +
+        (type === 'error' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
+         type === 'ok' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+         'bg-indigo-50 text-indigo-700 border border-indigo-200');
+    }
