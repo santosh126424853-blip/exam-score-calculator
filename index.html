@@ -948,6 +948,7 @@
       const objectUrl = URL.createObjectURL(file);
       img.onload = async () => {
         try {
+          if (img.naturalWidth * img.naturalHeight > 40000000) throw new Error('Image dimensions are too large');
           const canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
           const ctx = canvas.getContext('2d');
@@ -985,7 +986,7 @@
             (actualKB > maxKB ? ' • Target size not reached; try smaller dimensions.' : ' • Size target met.');
           document.getElementById('rz-result').classList.remove('hidden');
         } catch (error) {
-          alert('Image resize failed. Please try another image.');
+          alert('Image resize failed. The image may be too large or unsupported.');
         } finally {
           URL.revokeObjectURL(objectUrl);
         }
@@ -1175,7 +1176,7 @@
       const quality=Number(document.getElementById('pc-quality').value)||0.60;
       status.textContent='Compressing pages… large PDFs may take a little time.';
       try{
-        if(file.type&&file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a valid PDF file.';return;}
+        if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a valid PDF file.';return;}
       if(file.size>80*1024*1024){status.textContent='This PDF is over 80 MB. Use a smaller file or split it first.';return;}
       const data=new Uint8Array(await file.arrayBuffer());
         const pdf=await pdfjsLib.getDocument({data}).promise;
@@ -1210,7 +1211,7 @@
     }
     async function splitPDFTool(){
       const file=document.getElementById('ps-file').files[0], status=document.getElementById('ps-status');
-      if(!file){status.textContent='Please select a PDF.';return;}if(file.type&&file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a PDF file.';return;}if(file.size>80*1024*1024){status.textContent='This PDF is over 80 MB.';return;}if(!window.PDFLib){status.textContent='PDF library failed to load.';return;}
+      if(!file){status.textContent='Please select a PDF.';return;}if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a PDF file.';return;}if(file.size>80*1024*1024){status.textContent='This PDF is over 80 MB.';return;}if(!window.PDFLib){status.textContent='PDF library failed to load.';return;}
       try{const src=await PDFLib.PDFDocument.load(await file.arrayBuffer());const from=Number(document.getElementById('ps-from').value),to=Number(document.getElementById('ps-to').value);if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>src.getPageCount()){status.textContent='Enter a valid page range (1–'+src.getPageCount()+').';return;}const out=await PDFLib.PDFDocument.create();const pages=await out.copyPages(src,Array.from({length:to-from+1},(_,i)=>from-1+i));pages.forEach(p=>out.addPage(p));downloadBlobTool(new Blob([await out.save()],{type:'application/pdf'}),'examgati-pages-'+from+'-'+to+'.pdf');status.textContent='Extracted '+pages.length+' page(s) successfully.';}catch(e){status.textContent='Unable to read this PDF. It may be encrypted or damaged.';}
     }
     function generateQRTool(){
