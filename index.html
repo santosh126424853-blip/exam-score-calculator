@@ -1233,8 +1233,10 @@
           let img;
           const imageType = (file.type || '').toLowerCase();
           const imageName = file.name.toLowerCase();
-          if (imageType === 'image/png' || imageName.endsWith('.png')) img = await pdfDoc.embedPng(bytes);
-          else if (imageType === 'image/jpeg' || imageType === 'image/jpg' || imageName.endsWith('.jpg') || imageName.endsWith('.jpeg')) img = await pdfDoc.embedJpg(bytes);
+          const isPng = imageType === 'image/png' || (!imageType && imageName.endsWith('.png'));
+          const isJpeg = ['image/jpeg','image/jpg'].includes(imageType) || (!imageType && /\\.jpe?g$/i.test(imageName));
+          if (isPng) img = await pdfDoc.embedPng(bytes);
+          else if (isJpeg) img = await pdfDoc.embedJpg(bytes);
           else throw new Error('Unsupported image type');
           const page = pdfDoc.addPage([img.width, img.height]);
           page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
@@ -1280,7 +1282,10 @@
         if (!match) return null;
         const [, dayText, monthText, yearText] = match;
         const day = Number(dayText), month = Number(monthText), year = Number(yearText);
-        const date = new Date(year, month - 1, day);
+        if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+        const date = new Date(0);
+        date.setHours(0, 0, 0, 0);
+        date.setFullYear(year, month - 1, day);
         return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
       };
       const dob = parseDate(dobVal);
