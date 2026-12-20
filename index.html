@@ -1401,26 +1401,28 @@
        if(!pageInput.value.trim()||!Number.isInteger(pageNumber)||pageNumber<1){status.textContent='Enter a valid page number.';return;}
        if(!window.pdfjsLib){status.textContent='PDF library failed to load. Refresh and try again.';return;}
        status.textContent='Reading PDF…';
-       let pdf;
+       let pdf=null,canvas=null;
        try{
          pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
          if(pageNumber>pdf.numPages){status.textContent='This PDF has '+pdf.numPages+' page(s). Enter a page number within that range.';return;}
          const page=await pdf.getPage(pageNumber),base=page.getViewport({scale:1});
          const scale=Math.min(2,Math.sqrt(16000000/(base.width*base.height)));
-         const viewport=page.getViewport({scale}),canvas=document.createElement('canvas');
+         const viewport=page.getViewport({scale});canvas=document.createElement('canvas');
          canvas.width=Math.max(1,Math.floor(viewport.width));canvas.height=Math.max(1,Math.floor(viewport.height));
          const ctx=canvas.getContext('2d');
          if(!ctx)throw new Error('Canvas unavailable');
          await page.render({canvasContext:ctx,viewport}).promise;
          const quality=Number(document.getElementById('pj-quality').value)||0.82;
          const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
-         canvas.width=1;canvas.height=1;
          if(!blob)throw new Error('JPG encoding failed');
          const baseName=file.name.replace(/\.pdf$/i,'').replace(/[^a-z0-9_-]+/gi,'-').slice(0,60)||'document';
          downloadBlobTool(blob,baseName+'-page-'+pageNumber+'.jpg');
          status.textContent='Done. Page '+pageNumber+' converted to JPG ('+(blob.size/1024).toFixed(1)+' KB).';
        }catch(e){status.textContent='Could not convert this PDF. It may be encrypted, damaged or too large.';}
-       finally{if(pdf&&pdf.destroy)try{await pdf.destroy();}catch(e){}}
+       finally{
+         if(canvas){canvas.width=1;canvas.height=1;}
+         if(pdf&&pdf.destroy){try{await pdf.destroy();}catch(e){}}
+       }
      }
 
     async function basicCompressPDF(){
