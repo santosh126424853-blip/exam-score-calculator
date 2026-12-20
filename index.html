@@ -1292,7 +1292,7 @@
     }
     function formatAgeDateInput(input) {
       input.addEventListener('input', () => {
-        const digits = input.value.replace(/\\D/g, '').slice(0, 8);
+        const digits = input.value.replace(/\D/g, '').slice(0, 8);
         input.value = digits.length > 4
           ? digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4)
           : digits.length > 2 ? digits.slice(0, 2) + '/' + digits.slice(2) : digits;
@@ -1312,7 +1312,7 @@
         return;
       }
       const parseDate = value => {
-        const match = value.match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/);
+        const match = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
         if (!match) return null;
         const [, dayText, monthText, yearText] = match;
         const day = Number(dayText), month = Number(monthText), year = Number(yearText);
