@@ -302,6 +302,12 @@
       .eg-about-section { grid-template-columns: 1fr !important; gap: 1rem !important; padding: 1.2rem !important; }
       footer { gap: .75rem !important; }
     }
+    @media (max-width: 767px) {
+      header #mobile-menu { display:none; }
+      header #mobile-menu.open { display:grid; }
+      header #mobile-menu button { min-height:2.7rem; }
+      header #mobile-menu-button { margin-left:auto; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -322,12 +328,26 @@
         <button onclick="openTool('typing')" class="hover:text-indigo-600">Typing Test</button>
       </nav>
 
-      <nav class="mobile-quick-nav md:hidden" aria-label="Quick tool navigation">
-        <button type="button" onclick="goHome()">All Tools</button>
-        <button type="button" onclick="openTool('score')">Score</button>
-        <button type="button" onclick="openTool('resizer')">Photo</button>
-        <button type="button" onclick="openTool('pdfmerge')">PDF</button>
-        <button type="button" onclick="openTool('typing')">Typing</button>
+      <button type="button" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 bg-white text-slate-700" aria-label="Open navigation menu" aria-controls="mobile-menu" aria-expanded="false" onclick="toggleMobileMenu()" id="mobile-menu-button">
+        <span aria-hidden="true" class="text-xl">☰</span>
+      </button>
+      <nav id="mobile-menu" class="hidden md:hidden w-full grid-cols-2 gap-2 pt-2" aria-label="Mobile navigation">
+        <button type="button" onclick="goHome();closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm font-semibold">All Tools</button>
+        <button type="button" onclick="openTool('score');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Score Calculator</button>
+        <button type="button" onclick="openTool('resizer');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Photo Resizer</button>
+        <button type="button" onclick="openTool('pdfmerge');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">PDF Merger</button>
+        <button type="button" onclick="openTool('pdfcompress');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">PDF Compressor</button>
+        <button type="button" onclick="openTool('pdftojpg');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">PDF to JPG</button>
+        <button type="button" onclick="openTool('pdfsplit');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Split PDF</button>
+        <button type="button" onclick="openTool('img2pdf');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Image to PDF</button>
+        <button type="button" onclick="openTool('imgcompress');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Image Compressor</button>
+        <button type="button" onclick="openTool('age');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Age Calculator</button>
+        <button type="button" onclick="openTool('typing');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Typing Test</button>
+        <button type="button" onclick="openTool('qrcode');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">QR Code Generator</button>
+        <button type="button" onclick="openTool('gst');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">GST Calculator</button>
+        <button type="button" onclick="openTool('emi');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">EMI Calculator</button>
+        <button type="button" onclick="openTool('percentage');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Percentage Calculator</button>
+        <button type="button" onclick="openTool('wordcount');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Word Counter</button>
       </nav>
 
       <a href="https://t.me/examgati" target="_blank" rel="noopener" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
@@ -713,6 +733,23 @@
 
     let typingInitialized = false, tpTimer = null, tpTimeLeft = 60, tpStarted = false;
     const samplePassage = "Consistency and discipline are the true keys to cracking any competitive examination in India. Regular practice, revising previous year questions, and keeping your mind calm during the exam hall will always give you an edge over others.";
+
+    function toggleMobileMenu() {
+      const menu=document.getElementById('mobile-menu');
+      const button=document.getElementById('mobile-menu-button');
+      const isOpen=menu.classList.toggle('open');
+      button.setAttribute('aria-expanded',String(isOpen));
+      button.setAttribute('aria-label',isOpen?'Close navigation menu':'Open navigation menu');
+      button.querySelector('span').textContent=isOpen?'×':'☰';
+    }
+    function closeMobileMenu() {
+      const menu=document.getElementById('mobile-menu');
+      const button=document.getElementById('mobile-menu-button');
+      menu.classList.remove('open');
+      button.setAttribute('aria-expanded','false');
+      button.setAttribute('aria-label','Open navigation menu');
+      button.querySelector('span').textContent='☰';
+    }
 
     function openTool(id) {
       document.getElementById('home-view').style.display = 'none';
