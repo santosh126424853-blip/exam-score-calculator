@@ -1222,23 +1222,30 @@
         return type === 'image/jpeg' || type === 'image/png' ||
           (!type && /\.(jpe?g|png)$/i.test(name));
       };
-      const invalid = incoming.filter(file => !allowed(file));
-      const unique = incoming.filter(file => allowed(file) &&
+      const invalidCount = incoming.filter(file => !allowed(file)).length;
+      const oversizedCount = incoming.filter(file => allowed(file) && file.size > 20 * 1024 * 1024).length;
+      const unique = incoming.filter(file => allowed(file) && file.size <= 20 * 1024 * 1024 &&
         !imagePdfQueue.some(item => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified));
       const nextCount = imagePdfQueue.length + unique.length;
       const nextBytes = imagePdfQueue.reduce((sum, file) => sum + file.size, 0) + unique.reduce((sum, file) => sum + file.size, 0);
       input.value = '';
-      if (invalid.length) status.textContent = 'Only valid JPG and PNG images are supported. Unsupported files were skipped.';
-      else status.textContent = '';
+      const notes = [];
+      if (invalidCount) notes.push(invalidCount + ' unsupported file(s) skipped');
+      if (oversizedCount) notes.push(oversizedCount + ' file(s) over 20 MB skipped');
+      if (!unique.length && !notes.length) notes.push('These images are already in the list.');
       if (nextCount > 50) {
-        status.textContent = 'You can add up to 50 images in total. Remove some images before adding more.';
+        notes.push('You can add up to 50 images in total. Remove some images before adding more.');
       } else if (nextBytes > 80 * 1024 * 1024) {
-        status.textContent = 'The selected images would exceed the 80 MB total limit. Remove some images or choose smaller files.';
+        notes.push('The selected images would exceed the 80 MB total limit. Remove some images or choose smaller files.');
       } else {
         imagePdfQueue.push(...unique);
       }
       renderOrderedFileList('i2p-file-list', imagePdfQueue, 'image');
+      status.textContent = notes.join('. ');
+      if (!notes.length) status.textContent = imagePdfQueue.length + ' image(s) ready. Arrange them before creating your PDF.';
+      else if (unique.length && nextCount <= 50 && nextBytes <= 80 * 1024 * 1024) status.textContent += '. ' + imagePdfQueue.length + ' image(s) ready.';
     }
+
     function moveOrderedFile(kind, index, direction) {
       const queue = imagePdfQueue, next = index + direction;
       if (next < 0 || next >= queue.length) return;
