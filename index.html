@@ -628,8 +628,8 @@
     <!-- ==================== TOOL 3: PDF MERGER ==================== -->
     <section id="tool-pdfmerge" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
       <h2 class="text-xl font-extrabold text-slate-900">📑 PDF Merger</h2>
-      <input type="file" id="pm-files" accept="application/pdf" multiple onchange="addPDFMergeFiles(this)" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2.5" />
-      <p class="text-xs text-slate-500">Add PDFs, then use ↑ / ↓ to set the page order before merging.</p>
+      <input type="file" id="pm-files" accept="application/pdf,image/jpeg,image/png" multiple onchange="addPDFMergeFiles(this)" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2.5" />
+      <p class="text-xs text-slate-500">Add PDFs or JPG/PNG photos, then use ↑ / ↓ to arrange the final page order.</p>
       <div id="pm-file-list" class="space-y-2"></div>
       <button onclick="mergePDFs()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Merge & Download PDF</button>
       <p id="pm-status" class="text-xs text-slate-600 text-center"></p>
@@ -1133,25 +1133,39 @@
     async function mergePDFs() {
       const files = [...pdfMergeQueue];
       const status = document.getElementById('pm-status');
-      if (files.length < 2) { status.textContent = 'Select at least 2 PDF files.'; return; }
-      if (files.length > 30) { status.textContent = 'Please select no more than 30 PDFs at a time.'; return; }
+      if (files.length < 2) { status.textContent = 'Add at least 2 PDF files or photos.'; return; }
+      if (files.length > 30) { status.textContent = 'Please add no more than 30 files at a time.'; return; }
       const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
-      if (totalBytes > 100 * 1024 * 1024) { status.textContent = 'The selected PDFs total more than 100 MB. Please use smaller files.'; return; }
+      if (totalBytes > 100 * 1024 * 1024) { status.textContent = 'The selected files total more than 100 MB. Please use smaller files.'; return; }
       if (!window.PDFLib) { status.textContent = 'PDF service did not load. Check your internet connection and retry.'; return; }
-      status.textContent = 'Merging PDFs...';
+      status.textContent = 'Combining files in the arranged order...';
       try {
         const mergedPdf = await PDFLib.PDFDocument.create();
         for (const file of files) {
-          if ((file.type && file.type !== 'application/pdf') || !file.name.toLowerCase().endsWith('.pdf')) throw new Error('One selected file is not a PDF.');
-          const pdf = await PDFLib.PDFDocument.load(await file.arrayBuffer());
-          const pages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
-          pages.forEach(page => mergedPdf.addPage(page));
+          const name = file.name.toLowerCase();
+          const type = (file.type || '').toLowerCase();
+          const bytes = await file.arrayBuffer();
+          if (type === 'application/pdf' || name.endsWith('.pdf')) {
+            const pdf = await PDFLib.PDFDocument.load(bytes);
+            const pages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+            pages.forEach(page => mergedPdf.addPage(page));
+          } else if (type === 'image/jpeg' || type === 'image/jpg' || name.endsWith('.jpg') || name.endsWith('.jpeg')) {
+            const img = await mergedPdf.embedJpg(bytes);
+            const page = mergedPdf.addPage([img.width, img.height]);
+            page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+          } else if (type === 'image/png' || name.endsWith('.png')) {
+            const img = await mergedPdf.embedPng(bytes);
+            const page = mergedPdf.addPage([img.width, img.height]);
+            page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+          } else {
+            throw new Error('Unsupported file type');
+          }
         }
         const blob = new Blob([await mergedPdf.save()], { type: 'application/pdf' });
         downloadBlobTool(blob, 'examgati-merged.pdf');
-        status.textContent = `Success! ${files.length} PDFs merged and downloaded.`;
+        status.textContent = `Success! ${files.length} files combined in the order shown above.`;
       } catch (error) {
-        status.textContent = 'Could not merge the PDFs. Check that every file is a valid, unencrypted PDF. If the error continues, try a smaller file.';
+        status.textContent = 'Could not combine files. Use valid, unencrypted PDFs and JPG/PNG images.';
       }
     }
 
