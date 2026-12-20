@@ -294,6 +294,20 @@
       .eg-hero { background:linear-gradient(145deg,#142f69 0%,#3158bd 55%,#087f91 120%) !important; }
     }
 
+    /* Shared usability baseline across all tool panels */
+    .tool-view { min-width:0; overflow-wrap:anywhere; }
+    .tool-view input:not([type="radio"]):not([type="checkbox"]),
+    .tool-view select,
+    .tool-view textarea { min-height:44px; max-width:100%; }
+    .tool-view button { min-height:40px; }
+    .tool-view input[type="file"] { min-height:44px; width:100%; }
+    .tool-view img, .tool-view canvas { max-width:100%; }
+    @media (max-width: 640px) {
+      #tool-resizer .grid.grid-cols-3 { grid-template-columns:minmax(0,1fr) !important; }
+      #tool-gst .grid.grid-cols-2,
+      #tool-percentage .grid.grid-cols-2 { grid-template-columns:minmax(0,1fr) !important; }
+    }
+
     /* Final small-screen layout refinements */
     @media (max-width: 640px) {
       main { padding-left: 1rem !important; padding-right: 1rem !important; padding-top: 1.25rem !important; }
