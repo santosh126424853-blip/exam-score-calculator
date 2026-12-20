@@ -1166,7 +1166,7 @@
     function calculateGSTTool(){
       const amount=Number(document.getElementById('gst-amount').value),rate=Number(document.getElementById('gst-rate').value),mode=document.querySelector('input[name="gst-mode"]:checked').value,box=document.getElementById('gst-result');
       if(!Number.isFinite(amount)||amount<0){box.textContent='Enter a valid non-negative amount.';return;}const tax=mode==='add'?amount*rate/100:amount*rate/(100+rate),base=mode==='add'?amount:amount-tax,total=mode==='add'?amount+tax:amount;
-      box.innerHTML='<div>Taxable amount: <b>₹'+base.toFixed(2)+'</b></div><div>GST ('+rate+'%): <b>₹'+tax.toFixed(2)+'</b></div><div>CGST: ₹'+(tax/2).toFixed(2)+' · SGST: ₹'+(tax/2).toFixed(2)</div><div class="mt-2 text-lg font-extrabold">Total: ₹'+total.toFixed(2)+'</div><small class="text-slate-500">For intra-state split; IGST may apply to inter-state supplies. Verify applicable tax treatment.</small>';
+      box.innerHTML=`<div>Taxable amount: <b>₹${base.toFixed(2)}</b></div><div>GST (${rate}%): <b>₹${tax.toFixed(2)}</b></div><div>CGST: ₹${(tax/2).toFixed(2)} · SGST: ₹${(tax/2).toFixed(2)}</div><div class="mt-2 text-lg font-extrabold">Total: ₹${total.toFixed(2)}</div><small class="text-slate-500">For intra-state split; IGST may apply to inter-state supplies. Verify applicable tax treatment.</small>`;
     }
     function calculateEMITool(){
       const p=Number(document.getElementById('emi-principal').value),annual=Number(document.getElementById('emi-rate').value),n=Number(document.getElementById('emi-months').value),box=document.getElementById('emi-result');
