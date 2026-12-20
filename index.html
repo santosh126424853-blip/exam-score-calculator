@@ -1572,7 +1572,7 @@
 
     function generateQRTool(){
       const value=document.getElementById('qr-text').value.trim(), box=document.getElementById('qr-output');box.innerHTML='';
-      if(!value){box.textContent='Enter text or a URL first.';return;}if(value.length>2000){box.textContent='Please keep QR content under 2,000 characters.';return;}if(!window.QRCode){box.textContent='QR library did not load. Refresh and try again.';return;}
+      if(!value){box.textContent='Enter text or a URL first.';return;}if(value.length>2000){box.textContent='Please keep QR content under 2,000 characters.';return;}if(!window.QRCode||!QRCode.CorrectLevel){box.textContent='QR library did not load correctly. Refresh and try again.';return;}
       const target=document.createElement('div');box.appendChild(target);try{new QRCode(target,{text:value,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});const b=document.createElement('button');b.className='bg-slate-900 text-white rounded-lg px-3 py-2 text-sm';b.textContent='Download QR';b.onclick=()=>{const node=target.querySelector('canvas')||target.querySelector('img');if(!node)return;const a=document.createElement('a');a.href=node.tagName==='CANVAS'?node.toDataURL('image/png'):node.src;a.download='examgati-qr.png';a.click();};box.appendChild(b);}catch(e){box.textContent='Could not generate this QR code.';}
     }
     function calculateGSTTool(){
@@ -1585,10 +1585,12 @@
       if(document.getElementById('emi-principal').value.trim()===''||document.getElementById('emi-rate').value.trim()===''||document.getElementById('emi-months').value.trim()===''||!Number.isFinite(p)||p<=0||p>1e15||!Number.isFinite(annual)||annual<0||annual>1000||!Number.isInteger(n)||n<1||n>1200){box.textContent='Enter a loan amount up to ₹1 quadrillion, annual rate from 0% to 1,000%, and tenure from 1 to 1,200 months.';return;}const r=annual/1200,emi=r===0?p/n:p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1),total=emi*n;if(![emi,total].every(Number.isFinite)){box.textContent='These values are too large to calculate safely.';return;}box.innerHTML='<div>Monthly EMI: <b>₹'+emi.toLocaleString('en-IN',{maximumFractionDigits:2})+'</b></div><div>Total interest: ₹'+(total-p).toLocaleString('en-IN',{maximumFractionDigits:2})+'</div><div>Total repayment: ₹'+total.toLocaleString('en-IN',{maximumFractionDigits:2})+'</div>';
     }
     function percentageTool(mode){
-      const aRaw=document.getElementById('pct-a').value.trim(),bRaw=document.getElementById('pct-b').value.trim(),a=Number(aRaw),b=Number(bRaw),box=document.getElementById('pct-result');if(aRaw===''||bRaw===''||!Number.isFinite(a)||!Number.isFinite(b)){box.textContent='Enter valid numbers in both fields.';return;}
-      if(mode==='of')box.textContent=a+'% of '+b+' = '+Number((a*b/100).toFixed(4));
-      else if(mode==='is')box.textContent=b===0?'Cannot divide by zero.':a+' is '+(a/b*100).toFixed(2)+'% of '+b+'.';
-      else box.textContent=a===0?'Percentage change from zero is undefined.':'Change from '+a+' to '+b+' = '+((b-a)/Math.abs(a)*100).toFixed(2)+'%.';
+      const aRaw=document.getElementById('pct-a').value.trim(),bRaw=document.getElementById('pct-b').value.trim(),a=Number(aRaw),b=Number(bRaw),box=document.getElementById('pct-result');if(aRaw===''||bRaw===''||!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(a)>1e15||Math.abs(b)>1e15){box.textContent='Enter valid numbers (maximum absolute value: 1,000,000,000,000,000).';return;}
+      let result='';
+      if(mode==='of'){const value=a*b/100;result=Number.isFinite(value)?a+'% of '+b+' = '+Number(value.toFixed(4)):'The result is too large to calculate safely.';}
+      else if(mode==='is'){const value=b===0?NaN:a/b*100;result=b===0?'Cannot divide by zero.':Number.isFinite(value)?a+' is '+value.toFixed(2)+'% of '+b+'.':'The result is too large to calculate safely.';}
+      else {const value=a===0?NaN:(b-a)/Math.abs(a)*100;result=a===0?'Percentage change from zero is undefined.':Number.isFinite(value)?'Change from '+a+' to '+b+' = '+value.toFixed(2)+'%.':'The result is too large to calculate safely.';}
+      box.textContent=result;
     }
     function updateWordCountTool(){
       const v=document.getElementById('wc-text').value;document.getElementById('wc-words').textContent=(v.trim().match(/\S+/g)||[]).length;document.getElementById('wc-chars').textContent=[...v].length;document.getElementById('wc-no-space').textContent=[...v.replace(/\s/g,'')].length;document.getElementById('wc-lines').textContent=v.length?v.split(/\r\n|\r|\n/).length:0;
