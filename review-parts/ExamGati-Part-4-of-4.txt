@@ -1,0 +1,430 @@
+        const down = document.createElement('button'); down.type = 'button'; down.textContent = '↓'; down.disabled = index === queue.length - 1; down.onclick = () => moveOrderedFile(kind, index, 1);
+        const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Remove'; remove.onclick = () => removeOrderedFile(kind, index);
+        controls.append(up, down, remove); row.append(name, controls); container.append(row);
+      });
+    }
+
+    let pdfMergeInProgress = false;
+    async function mergePDFs() {
+      const pages = [...pdfMergePageQueue], status = document.getElementById('pm-status');
+      if (pdfMergeInProgress) return;
+      if (pages.length < 2) { status.textContent = 'Add at least 2 pages or images to merge.'; return; }
+      const totalBytes = pdfMergeQueue.reduce((sum, file) => sum + file.size, 0);
+      if (totalBytes > 100 * 1024 * 1024) { status.textContent = 'The selected files total more than 100 MB.'; return; }
+      if (!window.PDFLib) { status.textContent = 'PDF service did not load. Check your internet connection and retry.'; return; }
+      pdfMergeInProgress = true;
+      status.textContent = 'Merging ' + pages.length + ' pages in the arranged order…';
+      try {
+        const mergedPdf = await PDFLib.PDFDocument.create(), loaded = new Map();
+        for (const item of pages) {
+          const file = item.file, name = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
+          const bytes = await file.arrayBuffer();
+          if (type === 'application/pdf' || name.endsWith('.pdf')) {
+            let source = loaded.get(file);
+            if (!source) { source = await PDFLib.PDFDocument.load(bytes); loaded.set(file, source); }
+            const [page] = await mergedPdf.copyPages(source, [item.pageIndex]); mergedPdf.addPage(page);
+          } else if (type === 'image/jpeg' || type === 'image/jpg' || name.endsWith('.jpg') || name.endsWith('.jpeg')) {
+            const img = await mergedPdf.embedJpg(bytes), page = mergedPdf.addPage([img.width, img.height]);
+            page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+          } else if (type === 'image/png' || name.endsWith('.png')) {
+            const img = await mergedPdf.embedPng(bytes), page = mergedPdf.addPage([img.width, img.height]);
+            page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+          } else throw new Error('Unsupported file type');
+        }
+        const blob = new Blob([await mergedPdf.save()], { type: 'application/pdf' });
+        downloadBlobTool(blob, 'examgati-merged.pdf');
+        status.textContent = 'Success! ' + pages.length + ' pages merged in the arranged order.';
+      } catch (error) {
+        status.textContent = 'Could not merge files. Check that PDFs are valid and not password-protected.';
+      } finally {
+        pdfMergeInProgress = false;
+      }
+    }
+
+    // Image to PDF
+    async function convertImagesToPDF() {
+      const files = [...imagePdfQueue];
+      const status = document.getElementById('i2p-status');
+      if (!files.length) { status.textContent = 'Select at least 1 JPG or PNG image.'; return; }
+      if (files.length > 50) { status.textContent = 'Please select no more than 50 images at a time.'; return; }
+      const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
+      if (totalBytes > 80 * 1024 * 1024) { status.textContent = 'The selected images total more than 80 MB. Please use smaller files.'; return; }
+      if (files.some(file => file.size > 20 * 1024 * 1024)) { status.textContent = 'Each image must be 20 MB or smaller.'; return; }
+      if (!window.PDFLib) { status.textContent = 'PDF service did not load. Check your internet connection and retry.'; return; }
+      status.textContent = 'Creating PDF...';
+      try {
+        const pdfDoc = await PDFLib.PDFDocument.create();
+        for (const file of files) {
+          const bytes = await file.arrayBuffer();
+          let img;
+          const imageType = (file.type || '').toLowerCase();
+          const imageName = file.name.toLowerCase();
+          const isPng = imageType === 'image/png' || (!imageType && imageName.endsWith('.png'));
+          const isJpeg = ['image/jpeg','image/jpg'].includes(imageType) || (!imageType && /\\.jpe?g$/i.test(imageName));
+          if (isPng) img = await pdfDoc.embedPng(bytes);
+          else if (isJpeg) img = await pdfDoc.embedJpg(bytes);
+          else throw new Error('Unsupported image type');
+          const page = pdfDoc.addPage([img.width, img.height]);
+          page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+        }
+        const blob = new Blob([await pdfDoc.save()], { type: 'application/pdf' });
+        downloadBlobTool(blob, 'examgati-images.pdf');
+        status.textContent = `Success! ${files.length} images converted and downloaded.`;
+      } catch (error) {
+        status.textContent = 'Could not create the PDF. Please use valid JPG or PNG images.';
+      }
+    }
+
+    // Age Calculator — parse date-only values in local calendar fields (no UTC offset drift).
+    function localDateInputValue(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+    const today = new Date();
+    document.getElementById('age-cutoff').value = [String(today.getDate()).padStart(2,'0'), String(today.getMonth()+1).padStart(2,'0'), today.getFullYear()].join('/');
+    function formatAgeDateInput(input) {
+      const digits = input.value.replace(/\\D/g, '').slice(0, 8);
+      const day = digits.slice(0, 2), month = digits.slice(2, 4), year = digits.slice(4, 8);
+      input.value = day + (digits.length > 2 ? '/' + month : '') + (digits.length > 4 ? '/' + year : '');
+    }
+
+    function calculateAge() {
+      const dobVal = document.getElementById('age-dob').value.trim();
+      const cutVal = document.getElementById('age-cutoff').value.trim();
+      const box = document.getElementById('age-result');
+      if (!dobVal || !cutVal) {
+        box.textContent = 'Please enter both date of birth and cut-off date in DD/MM/YYYY format.';
+        box.classList.remove('hidden');
+        return;
+      }
+      const parseDate = value => {
+        const match = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (!match) return null;
+        const [, dayText, monthText, yearText] = match;
+        const day = Number(dayText), month = Number(monthText), year = Number(yearText);
+        if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+        const date = new Date(0);
+        date.setHours(0, 0, 0, 0);
+        date.setFullYear(year, month - 1, day);
+        return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+      };
+      const dob = parseDate(dobVal);
+      const cut = parseDate(cutVal);
+      if (!dob || !cut) {
+        box.textContent = 'Please enter valid calendar dates.';
+        box.classList.remove('hidden');
+        return;
+      }
+      if (dob > cut) {
+        box.textContent = 'Date of birth cannot be after the cut-off date.';
+        box.classList.remove('hidden');
+        return;
+      }
+      let years = cut.getFullYear() - dob.getFullYear();
+      let months = cut.getMonth() - dob.getMonth();
+      let days = cut.getDate() - dob.getDate();
+      if (days < 0) {
+        months--;
+        days += new Date(cut.getFullYear(), cut.getMonth(), 0).getDate();
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+      box.textContent = `${years} Years, ${months} Months, ${days} Days`;
+      box.classList.remove('hidden');
+    }
+
+    // Typing Test
+    function initTypingTest() {
+      typingInitialized = true;
+      clearInterval(tpTimer);
+      tpStarted = false;
+      tpTimeLeft = parseInt(document.getElementById('tp-duration').value) || 60;
+      document.getElementById('tp-time').textContent = tpTimeLeft + 's';
+      document.getElementById('tp-wpm').textContent = '0';
+      document.getElementById('tp-acc').textContent = '100%';
+      document.getElementById('tp-input').value = '';
+      document.getElementById('tp-input').disabled = false;
+      document.getElementById('tp-passage').textContent = samplePassage;
+      document.getElementById('tp-status').textContent = 'Start typing to begin the timer.';
+    }
+    function handleTyping() {
+      const input = document.getElementById('tp-input');
+      const typed = input.value.slice(0, samplePassage.length);
+      if (input.value.length > samplePassage.length) input.value = typed;
+      if (tpTimeLeft <= 0 || input.disabled) return;
+
+      if (!tpStarted && typed.length) {
+        tpStarted = true;
+        tpTimer = setInterval(() => {
+          tpTimeLeft = Math.max(0, tpTimeLeft - 1);
+          document.getElementById('tp-time').textContent = tpTimeLeft + 's';
+          updateTypingStats();
+          if (tpTimeLeft <= 0) {
+            clearInterval(tpTimer);
+            input.disabled = true;
+            document.getElementById('tp-status').textContent = 'Time is up. Reset to try again.';
+          }
+        }, 1000);
+      }
+      updateTypingStats();
+      if (typed.length >= samplePassage.length) {
+        clearInterval(tpTimer);
+        input.disabled = true;
+        document.getElementById('tp-time').textContent = 'Finished';
+        document.getElementById('tp-status').textContent = 'Passage completed. Reset to take another test.';
+      }
+    }
+    function updateTypingStats() {
+      const typed = document.getElementById('tp-input').value.slice(0, samplePassage.length);
+      const compared = [...typed];
+      const correct = compared.filter((char, index) => char === samplePassage[index]).length;
+      const duration = Math.max(1, Number(document.getElementById('tp-duration').value) || 60);
+      const elapsedSeconds = Math.max(1, duration - tpTimeLeft);
+      const elapsedMinutes = elapsedSeconds / 60;
+      document.getElementById('tp-wpm').textContent = Math.round((correct / 5) / elapsedMinutes);
+      document.getElementById('tp-acc').textContent = (typed.length ? Math.round((correct / typed.length) * 100) : 100) + '%';
+    }
+    
+    function downloadBlobTool(blob, filename) {
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+    async function compressImageTool() {
+      const file=document.getElementById('ic-file').files[0],status=document.getElementById('ic-status');
+      if(!file){status.textContent='Please select an image first.';return;}
+      const name=file.name.toLowerCase(),type=(file.type||'').toLowerCase();
+      const validType = ['image/jpeg','image/png','image/webp'].includes(type);
+      const validExtension = /\.(jpe?g|png|webp)$/i.test(name);
+      if((type && !validType) || !validExtension){status.textContent='Please select a matching JPG, PNG or WebP image file.';return;}
+      if(file.size>40*1024*1024){status.textContent='Image is over 40 MB. Choose a smaller file.';return;}
+      const widthRaw=document.getElementById('ic-width').value.trim(),qualityRaw=document.getElementById('ic-quality').value.trim();
+      const maxW=Number(widthRaw),qualityPct=Number(qualityRaw);
+      if(widthRaw===''||!Number.isInteger(maxW)||maxW<1||maxW>10000){status.textContent='Enter a maximum width from 1 to 10,000 pixels.';return;}
+      if(qualityRaw===''||!Number.isFinite(qualityPct)||qualityPct<10||qualityPct>95){status.textContent='Enter image quality from 10% to 95%.';return;}
+      status.textContent='Compressing image…';
+      const url=URL.createObjectURL(file),img=new Image();
+      let canvas=null;
+      try{
+        await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Image could not be opened'));img.src=url;});
+        const pixels=img.naturalWidth*img.naturalHeight;
+        if(!pixels||pixels>40000000)throw new Error('Image dimensions are too large');
+        const scale=Math.min(1,maxW/img.naturalWidth,Math.sqrt(16000000/pixels));
+        canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        const ctx=canvas.getContext('2d');
+        if(!ctx)throw new Error('Canvas unavailable');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',qualityPct/100));
+        if(!blob)throw new Error('Could not encode image');
+        downloadBlobTool(blob,'examgati-compressed.jpg');
+        const change=(1-blob.size/file.size)*100;
+        status.textContent='Original '+(file.size/1024).toFixed(1)+' KB · Output '+(blob.size/1024).toFixed(1)+' KB · '+(change>=0?change.toFixed(1)+'% smaller':Math.abs(change).toFixed(1)+'% larger')+' · '+canvas.width+'×'+canvas.height+' px. JPG output; transparency becomes white.';
+      }catch(error){status.textContent=error.message==='Image could not be opened'?'This image could not be opened. Please try another file.':'Image compression failed. Try a smaller image or lower width.';}
+      finally{URL.revokeObjectURL(url);if(canvas){canvas.width=1;canvas.height=1;}}
+    }
+
+     async function convertPDFPageToJPG(){
+       const file=document.getElementById('pj-file').files[0],status=document.getElementById('pj-status');
+       const pageInput=document.getElementById('pj-page'),pageNumber=Number(pageInput.value);
+       if(!file){status.textContent='Please select a PDF first.';return;}
+       if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a valid PDF file.';return;}
+       if(file.size>50*1024*1024){status.textContent='This PDF is over 50 MB. Please use a smaller PDF.';return;}
+       if(!pageInput.value.trim()||!Number.isInteger(pageNumber)||pageNumber<1){status.textContent='Enter a valid page number.';return;}
+       if(!window.pdfjsLib){status.textContent='PDF library failed to load. Refresh and try again.';return;}
+       status.textContent='Reading PDF…';
+       let pdf=null,canvas=null;
+       try{
+         pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+         if(pageNumber>pdf.numPages){status.textContent='This PDF has '+pdf.numPages+' page(s). Enter a page number within that range.';return;}
+         const page=await pdf.getPage(pageNumber),base=page.getViewport({scale:1});
+         const scale=Math.min(2,Math.sqrt(16000000/(base.width*base.height)));
+         const viewport=page.getViewport({scale});canvas=document.createElement('canvas');
+         canvas.width=Math.max(1,Math.floor(viewport.width));canvas.height=Math.max(1,Math.floor(viewport.height));
+         const ctx=canvas.getContext('2d');
+         if(!ctx)throw new Error('Canvas unavailable');
+         await page.render({canvasContext:ctx,viewport}).promise;
+         const quality=Number(document.getElementById('pj-quality').value)||0.82;
+         const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+         if(!blob)throw new Error('JPG encoding failed');
+         const baseName=file.name.replace(/\.pdf$/i,'').replace(/[^a-z0-9_-]+/gi,'-').slice(0,60)||'document';
+         downloadBlobTool(blob,baseName+'-page-'+pageNumber+'.jpg');
+         status.textContent='Done. Page '+pageNumber+' converted to JPG ('+(blob.size/1024).toFixed(1)+' KB).';
+       }catch(e){status.textContent='Could not convert this PDF. It may be encrypted, damaged or too large.';}
+       finally{
+         if(canvas){canvas.width=1;canvas.height=1;}
+         if(pdf&&pdf.destroy){try{await pdf.destroy();}catch(e){}}
+       }
+     }
+
+    async function basicCompressPDF(){
+      const file=document.getElementById('pc-file').files[0], status=document.getElementById('pc-status');
+      if(!file){status.textContent='Please select a PDF.';return;}
+      if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a valid PDF file.';return;}
+      if(file.size>80*1024*1024){status.textContent='This PDF is over 80 MB. Use a smaller file or split it first.';return;}
+      if(!window.PDFLib||!window.pdfjsLib){status.textContent='PDF libraries did not load. Refresh and try again.';return;}
+      const quality=Number(document.getElementById('pc-quality').value);
+      if(!Number.isFinite(quality)||quality<0.3||quality>0.9){status.textContent='Choose a valid image quality setting.';return;}
+      status.textContent='Compressing pages… large PDFs may take a little time.';
+      let pdf=null, canvas=null;
+      try{
+        const data=new Uint8Array(await file.arrayBuffer());
+        pdf=await pdfjsLib.getDocument({data}).promise;
+        if(!Number.isInteger(pdf.numPages)||pdf.numPages<1){status.textContent='This PDF has no readable pages.';return;}
+        if(pdf.numPages>100){status.textContent='This file has more than 100 pages. Split it into smaller files first.';return;}
+        const out=await PDFLib.PDFDocument.create();
+        for(let n=1;n<=pdf.numPages;n++){
+          status.textContent='Compressing page '+n+' of '+pdf.numPages+'…';
+          const page=await pdf.getPage(n), viewport=page.getViewport({scale:1});
+          const scale=Math.min(1.5,Math.sqrt(16000000/(viewport.width*viewport.height)));
+          const renderViewport=page.getViewport({scale});
+          canvas=document.createElement('canvas');
+          canvas.width=Math.max(1,Math.floor(renderViewport.width));canvas.height=Math.max(1,Math.floor(renderViewport.height));
+          const ctx=canvas.getContext('2d');
+          if(!ctx)throw new Error('Canvas unavailable');
+          await page.render({canvasContext:ctx,viewport:renderViewport}).promise;
+          const jpg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+          if(!jpg)throw new Error('Could not encode page '+n);
+          const image=await out.embedJpg(await jpg.arrayBuffer());
+          const pdfWidth=viewport.width*0.75,pdfHeight=viewport.height*0.75;
+          const outPage=out.addPage([pdfWidth,pdfHeight]);
+          outPage.drawImage(image,{x:0,y:0,width:pdfWidth,height:pdfHeight});
+          canvas.width=1;canvas.height=1;canvas=null;
+          if(page.cleanup)page.cleanup();
+        }
+        const bytes=await out.save({useObjectStreams:true});
+        const blob=new Blob([bytes],{type:'application/pdf'});
+        const delta=(1-blob.size/file.size)*100;
+        if(blob.size>=file.size){
+          status.textContent='No smaller file was produced. The generated PDF would be '+(blob.size/1024).toFixed(1)+' KB versus the original '+(file.size/1024).toFixed(1)+' KB. Your original was kept; try the Smaller file quality setting.';
+          return;
+        }
+        downloadBlobTool(blob,'examgati-compressed.pdf');
+        status.textContent='Done. Original '+(file.size/1024).toFixed(1)+' KB · Output '+(blob.size/1024).toFixed(1)+' KB · '+delta.toFixed(1)+'% smaller. Pages are rasterized; text is no longer selectable.';
+      }catch(e){status.textContent='Could not compress this PDF. It may be encrypted, damaged or too large. Try splitting it first.';}
+      finally{
+        if(canvas){canvas.width=1;canvas.height=1;}
+        if(pdf&&pdf.destroy){try{await pdf.destroy();}catch(e){}}
+      }
+    }
+
+    async function inspectSplitPDFFile(input) {
+      const file = input.files && input.files[0];
+      const status = document.getElementById('ps-status');
+      const fromInput = document.getElementById('ps-from');
+      const toInput = document.getElementById('ps-to');
+      fromInput.value = '1';
+      toInput.value = '1';
+      fromInput.removeAttribute('max');
+      toInput.removeAttribute('max');
+      if (!file) { status.textContent = ''; return; }
+      if ((file.type && file.type !== 'application/pdf') || !file.name.toLowerCase().endsWith('.pdf')) {
+        status.textContent = 'Please select a valid PDF file.';
+        input.value = '';
+        return;
+      }
+      if (file.size > 80 * 1024 * 1024) {
+        status.textContent = 'This PDF is over 80 MB.';
+        input.value = '';
+        return;
+      }
+      if (!window.PDFLib) { status.textContent = 'PDF service did not load. Refresh and try again.'; return; }
+      status.textContent = 'Checking PDF page count…';
+      let doc = null;
+      try {
+        doc = await PDFLib.PDFDocument.load(await file.arrayBuffer());
+        const count = doc.getPageCount();
+        if (!count) throw new Error('empty PDF');
+        fromInput.max = String(count);
+        toInput.max = String(count);
+        toInput.value = String(count);
+        status.textContent = count + ' page(s) detected. Choose the page range to extract.';
+      } catch (error) {
+        status.textContent = 'Could not read this PDF. It may be encrypted or damaged.';
+        input.value = '';
+      } finally {
+        if (doc && doc.destroy) { try { await doc.destroy(); } catch (error) {} }
+      }
+    }
+
+    async function splitPDFTool(){
+      const file=document.getElementById('ps-file').files[0],status=document.getElementById('ps-status');
+      if(!file){status.textContent='Please select a PDF.';return;}
+      if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a PDF file.';return;}
+      if(file.size>80*1024*1024){status.textContent='This PDF is over 80 MB.';return;}
+      if(!window.PDFLib){status.textContent='PDF library failed to load.';return;}
+      let src=null;
+      try{
+        status.textContent='Reading PDF…';
+        src=await PDFLib.PDFDocument.load(await file.arrayBuffer());
+        const from=Number(document.getElementById('ps-from').value),to=Number(document.getElementById('ps-to').value),count=src.getPageCount();
+        if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>count){status.textContent='Enter a valid page range (1–'+count+').';return;}
+        if(to-from+1>100){status.textContent='Please extract no more than 100 pages at a time.';return;}
+        status.textContent='Extracting pages…';
+        const out=await PDFLib.PDFDocument.create();
+        const pages=await out.copyPages(src,Array.from({length:to-from+1},(_,i)=>from-1+i));
+        pages.forEach(page=>out.addPage(page));
+        const bytes=await out.save();
+        downloadBlobTool(new Blob([bytes],{type:'application/pdf'}),'examgati-pages-'+from+'-'+to+'.pdf');
+        status.textContent='Extracted '+pages.length+' page(s) successfully.';
+      }catch(error){status.textContent='Unable to read this PDF. It may be encrypted, damaged or too large.';}
+      finally{if(src&&src.destroy){try{await src.destroy();}catch(error){}}}
+    }
+
+    function generateQRTool(){
+      const value=document.getElementById('qr-text').value.trim(), box=document.getElementById('qr-output');box.innerHTML='';
+      if(!value){box.textContent='Enter text or a URL first.';return;}if(value.length>2000){box.textContent='Please keep QR content under 2,000 characters.';return;}if(!window.QRCode||!QRCode.CorrectLevel){box.textContent='QR library did not load correctly. Refresh and try again.';return;}
+      const target=document.createElement('div');box.appendChild(target);try{new QRCode(target,{text:value,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});const b=document.createElement('button');b.className='bg-slate-900 text-white rounded-lg px-3 py-2 text-sm';b.textContent='Download QR';b.onclick=()=>{const node=target.querySelector('canvas')||target.querySelector('img');if(!node)return;const a=document.createElement('a');a.href=node.tagName==='CANVAS'?node.toDataURL('image/png'):node.src;a.download='examgati-qr.png';a.click();};box.appendChild(b);}catch(e){box.textContent='Could not generate this QR code.';}
+    }
+    function calculateGSTTool(){
+      const amount=Number(document.getElementById('gst-amount').value),rate=Number(document.getElementById('gst-rate').value),selectedMode=document.querySelector('input[name="gst-mode"]:checked'),mode=selectedMode?selectedMode.value:'add',box=document.getElementById('gst-result');
+      if(document.getElementById('gst-amount').value.trim()===''||!Number.isFinite(amount)||amount<0||amount>1e12){box.textContent='Enter a valid amount from 0 to ₹1,000,000,000,000.';return;}if(![5,12,18,28].includes(rate)){box.textContent='Choose a valid GST rate.';return;}const tax=mode==='add'?amount*rate/100:amount*rate/(100+rate),base=mode==='add'?amount:amount-tax,total=mode==='add'?amount+tax:amount;if(![tax,base,total].every(Number.isFinite)){box.textContent='Amount is too large to calculate safely.';return;}
+      box.innerHTML=`<div>Taxable amount: <b>₹${base.toFixed(2)}</b></div><div>GST (${rate}%): <b>₹${tax.toFixed(2)}</b></div><div>CGST: ₹${(tax/2).toFixed(2)} · SGST: ₹${(tax/2).toFixed(2)}</div><div class="mt-2 text-lg font-extrabold">Total: ₹${total.toFixed(2)}</div><small class="text-slate-500">For intra-state split; IGST may apply to inter-state supplies. Verify applicable tax treatment.</small>`;
+    }
+    function calculateEMITool(){
+      const p=Number(document.getElementById('emi-principal').value),annual=Number(document.getElementById('emi-rate').value),n=Number(document.getElementById('emi-months').value),box=document.getElementById('emi-result');
+      if(document.getElementById('emi-principal').value.trim()===''||document.getElementById('emi-rate').value.trim()===''||document.getElementById('emi-months').value.trim()===''||!Number.isFinite(p)||p<=0||p>1e15||!Number.isFinite(annual)||annual<0||annual>1000||!Number.isInteger(n)||n<1||n>1200){box.textContent='Enter a loan amount up to ₹1 quadrillion, annual rate from 0% to 1,000%, and tenure from 1 to 1,200 months.';return;}const r=annual/1200,emi=r===0?p/n:p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1),total=emi*n;if(![emi,total].every(Number.isFinite)){box.textContent='These values are too large to calculate safely.';return;}box.innerHTML='<div>Monthly EMI: <b>₹'+emi.toLocaleString('en-IN',{maximumFractionDigits:2})+'</b></div><div>Total interest: ₹'+(total-p).toLocaleString('en-IN',{maximumFractionDigits:2})+'</div><div>Total repayment: ₹'+total.toLocaleString('en-IN',{maximumFractionDigits:2})+'</div>';
+    }
+    function percentageTool(mode){
+      const aRaw=document.getElementById('pct-a').value.trim(),bRaw=document.getElementById('pct-b').value.trim(),a=Number(aRaw),b=Number(bRaw),box=document.getElementById('pct-result');if(aRaw===''||bRaw===''||!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(a)>1e15||Math.abs(b)>1e15){box.textContent='Enter valid numbers (maximum absolute value: 1,000,000,000,000,000).';return;}
+      let result='';
+      if(mode==='of'){const value=a*b/100;result=Number.isFinite(value)?a+'% of '+b+' = '+Number(value.toFixed(4)):'The result is too large to calculate safely.';}
+      else if(mode==='is'){const value=b===0?NaN:a/b*100;result=b===0?'Cannot divide by zero.':Number.isFinite(value)?a+' is '+value.toFixed(2)+'% of '+b+'.':'The result is too large to calculate safely.';}
+      else {const value=a===0?NaN:(b-a)/Math.abs(a)*100;result=a===0?'Percentage change from zero is undefined.':Number.isFinite(value)?'Change from '+a+' to '+b+' = '+value.toFixed(2)+'%.':'The result is too large to calculate safely.';}
+      box.textContent=result;
+    }
+    function updateWordCountTool(){
+      const v=document.getElementById('wc-text').value;document.getElementById('wc-words').textContent=(v.trim().match(/\S+/g)||[]).length;document.getElementById('wc-chars').textContent=[...v].length;document.getElementById('wc-no-space').textContent=[...v.replace(/\s/g,'')].length;document.getElementById('wc-lines').textContent=v.length?v.split(/\r\n|\r|\n/).length:0;
+    }
+
+    // Clear stale feedback when users choose a new file, so old results are not mistaken for the new selection.
+    document.addEventListener('change', event => {
+      const field = event.target;
+      if (!(field instanceof HTMLInputElement) || field.type !== 'file') return;
+      const statusByInput = {
+        'ic-file': 'ic-status',
+        'pc-file': 'pc-status',
+        'pj-file': 'pj-status',
+        'sc-single-file': 'sc-status',
+        'sc-cand-file': 'sc-status',
+        'sc-off-file': 'sc-status'
+      };
+      const statusId = statusByInput[field.id];
+      if (statusId) {
+        const status = document.getElementById(statusId);
+        if (status) status.textContent = '';
+      }
+      if (field.id === 'rz-file') {
+        const result = document.getElementById('rz-result');
+        if (result) result.classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
