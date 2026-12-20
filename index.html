@@ -611,7 +611,10 @@
         <button onclick="applyPreset(140,60,18)" class="bg-slate-100 hover:bg-indigo-50 text-slate-700 px-3 py-1.5 rounded-lg">SSC Sig (140×60, 18KB)</button>
         <button onclick="applyPreset(350,450,50)" class="bg-slate-100 hover:bg-indigo-50 text-slate-700 px-3 py-1.5 rounded-lg">RRB Photo (350×450, 50KB)</button>
       </div>
-      <input type="file" id="rz-file" accept="image/*" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2.5" />
+      <label for="rz-file" class="block text-xs font-semibold text-slate-600">Choose photo or signature</label>
+      <input type="file" id="rz-file" accept="image/jpeg,image/png,image/webp" onchange="document.getElementById('rz-result').classList.add('hidden');document.getElementById('rz-status').textContent=''" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2.5" />
+      <p class="text-xs text-slate-500">Supported formats: JPG, PNG and WebP. Output is downloaded as JPG.</p>
+      <p id="rz-status" class="text-xs text-rose-600" aria-live="polite"></p>
       <div class="grid grid-cols-3 gap-3 text-sm">
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Width (px)</label><input type="number" id="rz-w" value="200" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" /></div>
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Height (px)</label><input type="number" id="rz-h" value="230" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" /></div>
@@ -998,11 +1001,13 @@
       const w = Number(document.getElementById('rz-w').value);
       const h = Number(document.getElementById('rz-h').value);
       const maxKB = Number(document.getElementById('rz-kb').value);
-      if (!file) return alert('Select an image first.');
-      if ((file.type && !file.type.startsWith('image/')) || !/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name)) return alert('Please select a supported image file.');
-      if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > 5000 || h > 5000) return alert('Enter valid width and height (1–5000 px).');
-      if (!Number.isFinite(maxKB) || maxKB < 1 || maxKB > 10240) return alert('Enter a valid maximum size (1–10240 KB).');
-      if (w * h > 16000000) return alert('Output dimensions are too large. Keep the total below 16 megapixels.');
+      const status = document.getElementById('rz-status');
+      if (!file) { status.textContent = 'Please choose a photo or signature first.'; return; }
+      if ((file.type && !['image/jpeg','image/png','image/webp'].includes(file.type)) || !/\.(png|jpe?g|webp)$/i.test(file.name)) { status.textContent = 'Please choose a JPG, PNG or WebP image.'; return; }
+      if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > 5000 || h > 5000) { status.textContent = 'Enter valid width and height (1–5000 px).'; return; }
+      if (!Number.isFinite(maxKB) || maxKB < 1 || maxKB > 10240) { status.textContent = 'Enter a maximum file size from 1 to 10,240 KB.'; return; }
+      if (w * h > 16000000) { status.textContent = 'Output dimensions are too large. Keep the total below 16 megapixels.'; return; }
+      status.textContent = 'Preparing your resized image…';
 
       const img = new Image();
       const objectUrl = URL.createObjectURL(file);
@@ -1014,16 +1019,9 @@
           const ctx = canvas.getContext('2d');
           if (!ctx) throw new Error('Canvas is unavailable');
           ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-          const fit = document.getElementById('rz-fit')?.value || 'contain';
-          if (fit === 'stretch') {
-            ctx.drawImage(img, 0, 0, w, h);
-          } else {
-            const scale = fit === 'cover'
-              ? Math.max(w / img.naturalWidth, h / img.naturalHeight)
-              : Math.min(w / img.naturalWidth, h / img.naturalHeight);
-            const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
-            ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-          }
+          const scale = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+          const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+          ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
 
           let quality = 0.92;
           let blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
@@ -1045,15 +1043,16 @@
             `${w}×${h} px • ${actualKB.toFixed(1)} KB` +
             (actualKB > maxKB ? ' • Target size not reached; try smaller dimensions.' : ' • Size target met.');
           document.getElementById('rz-result').classList.remove('hidden');
+          status.textContent = actualKB > maxKB ? 'Image resized, but the target KB could not be reached. Try smaller dimensions.' : 'Image resized successfully. Your download is ready.';
         } catch (error) {
-          alert('Image resize failed. The image may be too large or unsupported.');
+          status.textContent = 'Image resize failed. The image may be too large or unsupported.';
         } finally {
           URL.revokeObjectURL(objectUrl);
         }
       };
       img.onerror = () => {
         URL.revokeObjectURL(objectUrl);
-        alert('This image could not be opened. Please try another file.');
+        status.textContent = 'This image could not be opened. Please try another file.';
       };
       img.src = objectUrl;
     }
