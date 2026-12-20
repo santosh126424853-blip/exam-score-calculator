@@ -705,6 +705,7 @@
       if (target) target.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (id === 'typing' && !typingInitialized) initTypingTest();
+      else if (id !== 'typing' && typingInitialized) initTypingTest();
     }
 
     function openLegal(section) {
@@ -723,6 +724,7 @@
     }
 
     function goHome() {
+      if (typingInitialized) initTypingTest();
       document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
       document.getElementById('legal-view').classList.add('hidden');
       document.getElementById('tool-backbar').classList.add('hidden');
@@ -1008,7 +1010,7 @@
       try {
         const mergedPdf = await PDFLib.PDFDocument.create();
         for (const file of files) {
-          if (file.type && file.type !== 'application/pdf') throw new Error('One selected file is not a PDF.');
+          if (file.type && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) throw new Error('One selected file is not a PDF.');
           const pdf = await PDFLib.PDFDocument.load(await file.arrayBuffer());
           const pages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
           pages.forEach(page => mergedPdf.addPage(page));
@@ -1021,7 +1023,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         status.textContent = `Success! ${files.length} PDFs merged and downloaded.`;
       } catch (error) {
-        status.textContent = 'Could not merge the PDFs. Check that every file is a valid, unencrypted PDF.';
+        status.textContent = 'Could not merge the PDFs. Check that every file is a valid, unencrypted PDF. If the error continues, try a smaller file.';
       }
     }
 
@@ -1143,6 +1145,7 @@
       if (typed.length >= samplePassage.length) {
         clearInterval(tpTimer);
         input.disabled = true;
+        document.getElementById('tp-time').textContent = 'Finished';
       }
     }
     function updateTypingStats() {
@@ -1166,7 +1169,7 @@
       const maxW=Math.min(10000,Math.max(1,Number(document.getElementById('ic-width').value)||1600));
       const quality=Math.min(0.95,Math.max(0.1,(Number(document.getElementById('ic-quality').value)||75)/100));
       const img=new Image(), url=URL.createObjectURL(file);
-      img.onload=()=>{const scale=Math.min(1,maxW/img.naturalWidth);const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(url);if(!b){status.textContent='Could not encode this image.';return;}downloadBlobTool(b,'examgati-compressed.jpg');status.textContent='Original: '+(file.size/1024).toFixed(1)+' KB · Output: '+(b.size/1024).toFixed(1)+' KB';},'image/jpeg',quality);};
+      img.onload=()=>{try{const scale=Math.min(1,maxW/img.naturalWidth,30000/img.naturalHeight,Math.sqrt(16000000/(img.naturalWidth*img.naturalHeight)));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));const x=c.getContext('2d');if(!x)throw new Error('Canvas unavailable');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(url);if(!b){status.textContent='Could not encode this image.';return;}downloadBlobTool(b,'examgati-compressed.jpg');status.textContent='Original: '+(file.size/1024).toFixed(1)+' KB · Output: '+(b.size/1024).toFixed(1)+' KB · '+c.width+'×'+c.height+' px';},'image/jpeg',quality);}catch(e){URL.revokeObjectURL(url);status.textContent='Image is too large or could not be processed.';}};
       img.onerror=()=>{URL.revokeObjectURL(url);status.textContent='This image could not be opened.';};img.src=url;
     }
     async function basicCompressPDF(){
