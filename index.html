@@ -690,7 +690,8 @@
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">Accuracy</div><div id="tp-acc" class="text-lg font-extrabold text-amber-600">100%</div></div>
       </div>
       <div id="tp-passage" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm leading-relaxed text-slate-700 select-none"></div>
-      <textarea id="tp-input" rows="3" oninput="handleTyping()" placeholder="Start typing here..." class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <textarea id="tp-input" rows="3" oninput="handleTyping()" placeholder="Start typing here..." aria-label="Type the passage shown above" class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <p id="tp-status" class="text-xs text-slate-500" aria-live="polite">Start typing to begin the timer.</p>
       <button onclick="initTypingTest()" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg">Reset</button>
     </section>
 
@@ -1384,6 +1385,7 @@
       document.getElementById('tp-input').value = '';
       document.getElementById('tp-input').disabled = false;
       document.getElementById('tp-passage').textContent = samplePassage;
+      document.getElementById('tp-status').textContent = 'Start typing to begin the timer.';
     }
     function handleTyping() {
       const input = document.getElementById('tp-input');
@@ -1400,6 +1402,7 @@
           if (tpTimeLeft <= 0) {
             clearInterval(tpTimer);
             input.disabled = true;
+            document.getElementById('tp-status').textContent = 'Time is up. Reset to try again.';
           }
         }, 1000);
       }
@@ -1408,6 +1411,7 @@
         clearInterval(tpTimer);
         input.disabled = true;
         document.getElementById('tp-time').textContent = 'Finished';
+        document.getElementById('tp-status').textContent = 'Passage completed. Reset to take another test.';
       }
     }
     function updateTypingStats() {
@@ -1417,7 +1421,7 @@
       const duration = Math.max(1, Number(document.getElementById('tp-duration').value) || 60);
       const elapsedSeconds = Math.max(1, duration - tpTimeLeft);
       const elapsedMinutes = elapsedSeconds / 60;
-      document.getElementById('tp-wpm').textContent = Math.round((typed.length / 5) / elapsedMinutes);
+      document.getElementById('tp-wpm').textContent = Math.round((correct / 5) / elapsedMinutes);
       document.getElementById('tp-acc').textContent = (typed.length ? Math.round((correct / typed.length) * 100) : 100) + '%';
     }
     
