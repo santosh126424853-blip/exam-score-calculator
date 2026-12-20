@@ -1148,17 +1148,21 @@
     }
     function movePDFMergePage(index, direction) {
       const next = index + direction;
-      if (next < 0 || next >= pdfMergePageQueue.length) return;
+      if (index < 0 || index >= pdfMergePageQueue.length || next < 0 || next >= pdfMergePageQueue.length) return;
       [pdfMergePageQueue[index], pdfMergePageQueue[next]] = [pdfMergePageQueue[next], pdfMergePageQueue[index]];
       renderPDFMergePages();
+      document.getElementById('pm-status').textContent = pdfMergePageQueue.length + ' pages ready. Page order updated.';
     }
     function removePDFMergePage(index) {
+      if (index < 0 || index >= pdfMergePageQueue.length) return;
       const removed = pdfMergePageQueue.splice(index, 1)[0];
       if (removed && !pdfMergePageQueue.some(item => item.file === removed.file)) {
         pdfMergeQueue = pdfMergeQueue.filter(file => file !== removed.file);
       }
       renderPDFMergePages();
-      document.getElementById('pm-status').textContent = pdfMergePageQueue.length + ' pages remaining.';
+      document.getElementById('pm-status').textContent = pdfMergePageQueue.length
+        ? pdfMergePageQueue.length + ' pages remaining.'
+        : 'All pages removed. Add PDF or JPG/PNG files to continue.';
     }
 
     async function createPDFPageThumbnail(item) {
@@ -1274,12 +1278,15 @@
       });
     }
 
+    let pdfMergeInProgress = false;
     async function mergePDFs() {
       const pages = [...pdfMergePageQueue], status = document.getElementById('pm-status');
+      if (pdfMergeInProgress) return;
       if (pages.length < 2) { status.textContent = 'Add at least 2 pages or images to merge.'; return; }
       const totalBytes = pdfMergeQueue.reduce((sum, file) => sum + file.size, 0);
       if (totalBytes > 100 * 1024 * 1024) { status.textContent = 'The selected files total more than 100 MB.'; return; }
       if (!window.PDFLib) { status.textContent = 'PDF service did not load. Check your internet connection and retry.'; return; }
+      pdfMergeInProgress = true;
       status.textContent = 'Merging ' + pages.length + ' pages in the arranged order…';
       try {
         const mergedPdf = await PDFLib.PDFDocument.create(), loaded = new Map();
@@ -1301,7 +1308,11 @@
         const blob = new Blob([await mergedPdf.save()], { type: 'application/pdf' });
         downloadBlobTool(blob, 'examgati-merged.pdf');
         status.textContent = 'Success! ' + pages.length + ' pages merged in the arranged order.';
-      } catch (error) { status.textContent = 'Could not merge files. Check that PDFs are valid and not password-protected.'; }
+      } catch (error) {
+        status.textContent = 'Could not merge files. Check that PDFs are valid and not password-protected.';
+      } finally {
+        pdfMergeInProgress = false;
+      }
     }
 
     // Image to PDF
