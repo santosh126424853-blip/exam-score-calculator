@@ -513,7 +513,7 @@
      </section>
     <section id="tool-pdfsplit" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
       <h2 class="text-xl font-extrabold">✂️ Split PDF</h2><p class="text-sm text-slate-600">Extract a continuous page range. Page numbers start at 1.</p>
-      <input id="ps-file" type="file" accept="application/pdf,.pdf" onchange="document.getElementById('ps-status').textContent='';document.getElementById('ps-from').value=1;document.getElementById('ps-to').value=1" class="w-full text-sm border rounded-xl p-3"/><div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">From page<input id="ps-from" type="number" min="1" value="1" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">To page<input id="ps-to" type="number" min="1" value="1" class="block w-full border rounded-lg p-2 mt-1"/></label></div><button onclick="splitPDFTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Extract pages</button><p id="ps-status" class="text-sm text-slate-600" aria-live="polite"></p>
+      <input id="ps-file" type="file" accept="application/pdf,.pdf" onchange="inspectSplitPDFFile(this)" class="w-full text-sm border rounded-xl p-3"/><div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">From page<input id="ps-from" type="number" min="1" value="1" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">To page<input id="ps-to" type="number" min="1" value="1" class="block w-full border rounded-lg p-2 mt-1"/></label></div><button onclick="splitPDFTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Extract pages</button><p id="ps-status" class="text-sm text-slate-600" aria-live="polite"></p>
     </section>
     <section id="tool-qrcode" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
       <h2 class="text-xl font-extrabold">▦ QR Code Generator</h2><p class="text-sm text-slate-600">Generate a QR code for a URL or plain text. Avoid putting sensitive information in a QR code.</p>
@@ -1543,6 +1543,45 @@
       finally{
         if(canvas){canvas.width=1;canvas.height=1;}
         if(pdf&&pdf.destroy){try{await pdf.destroy();}catch(e){}}
+      }
+    }
+
+    async function inspectSplitPDFFile(input) {
+      const file = input.files && input.files[0];
+      const status = document.getElementById('ps-status');
+      const fromInput = document.getElementById('ps-from');
+      const toInput = document.getElementById('ps-to');
+      fromInput.value = '1';
+      toInput.value = '1';
+      fromInput.removeAttribute('max');
+      toInput.removeAttribute('max');
+      if (!file) { status.textContent = ''; return; }
+      if ((file.type && file.type !== 'application/pdf') || !file.name.toLowerCase().endsWith('.pdf')) {
+        status.textContent = 'Please select a valid PDF file.';
+        input.value = '';
+        return;
+      }
+      if (file.size > 80 * 1024 * 1024) {
+        status.textContent = 'This PDF is over 80 MB.';
+        input.value = '';
+        return;
+      }
+      if (!window.PDFLib) { status.textContent = 'PDF service did not load. Refresh and try again.'; return; }
+      status.textContent = 'Checking PDF page count…';
+      let doc = null;
+      try {
+        doc = await PDFLib.PDFDocument.load(await file.arrayBuffer());
+        const count = doc.getPageCount();
+        if (!count) throw new Error('empty PDF');
+        fromInput.max = String(count);
+        toInput.max = String(count);
+        toInput.value = String(count);
+        status.textContent = count + ' page(s) detected. Choose the page range to extract.';
+      } catch (error) {
+        status.textContent = 'Could not read this PDF. It may be encrypted or damaged.';
+        input.value = '';
+      } finally {
+        if (doc && doc.destroy) { try { await doc.destroy(); } catch (error) {} }
       }
     }
 
