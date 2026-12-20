@@ -646,7 +646,7 @@
     <section id="tool-pdfmerge" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
       <h2 class="text-xl font-extrabold text-slate-900">📑 PDF Merger</h2>
       <input type="file" id="pm-files" accept="application/pdf,image/jpeg,image/png" multiple onchange="addPDFMergeFiles(this)" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2.5" />
-      <p class="text-xs text-slate-500">Add PDFs or JPG/PNG photos, then use ↑ / ↓ to arrange the final page order.</p>
+      <p class="text-xs text-slate-500">Add PDFs or JPG/PNG photos. Every page gets its own preview; move or remove pages individually before merging.</p>
       <div id="pm-file-list" class="space-y-2"></div>
       <button onclick="mergePDFs()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Merge & Download PDF</button>
       <p id="pm-status" class="text-xs text-slate-600 text-center"></p>
