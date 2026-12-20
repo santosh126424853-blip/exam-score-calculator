@@ -1251,9 +1251,15 @@
       if (next < 0 || next >= queue.length) return;
       [queue[index], queue[next]] = [queue[next], queue[index]];
       renderOrderedFileList('i2p-file-list', queue, kind);
+      document.getElementById('i2p-status').textContent = queue.length + ' image(s) ready. Order updated.';
     }
     function removeOrderedFile(kind, index) {
-      imagePdfQueue.splice(index, 1); renderOrderedFileList('i2p-file-list', imagePdfQueue, kind);
+      if (index < 0 || index >= imagePdfQueue.length) return;
+      imagePdfQueue.splice(index, 1);
+      renderOrderedFileList('i2p-file-list', imagePdfQueue, kind);
+      document.getElementById('i2p-status').textContent = imagePdfQueue.length
+        ? imagePdfQueue.length + ' image(s) remaining.'
+        : 'All images removed. Select JPG or PNG images to continue.';
     }
     function renderOrderedFileList(containerId, queue, kind) {
       const container = document.getElementById(containerId); container.replaceChildren();
