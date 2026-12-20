@@ -501,24 +501,24 @@
         </div>
       </div>
 
-      <!-- 3 Clean Tabs -->
+      <!-- URL first: primary score-checking method -->
       <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-        <button onclick="switchScoreTab('pdf')" id="stab-pdf" class="score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Upload PDF / HTML</button>
-        <button onclick="switchScoreTab('link')" id="stab-link" class="score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Answer Key Link</button>
+        <button onclick="switchScoreTab('link')" id="stab-link" class="score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Answer Key Link</button>
+        <button onclick="switchScoreTab('pdf')" id="stab-pdf" class="score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Upload PDF / HTML</button>
         <button onclick="switchScoreTab('compare')" id="stab-compare" class="score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Compare 2 Keys</button>
       </div>
 
-      <!-- Tab 1: Upload PDF / HTML -->
-      <div id="spane-pdf" class="score-pane space-y-3">
-        <input type="file" id="sc-single-file" accept=".html,.htm,.pdf,.txt" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-3 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:font-semibold" />
-        <button onclick="parseSingleKeyFile()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Calculate Score</button>
-      </div>
-
-      <!-- Tab 2: Link -->
-      <div id="spane-link" class="score-pane hidden space-y-3">
+      <!-- Tab 1: Link -->
+      <div id="spane-link" class="score-pane space-y-3">
         <input type="url" id="sc-url" placeholder="https://rrb.digialm.com/.../..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
         <button onclick="fetchKeyFromLink()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Fetch & Calculate</button>
-        <p class="text-[11px] text-slate-500">Note: If portal blocks direct link fetch, open link in browser → Save Page (HTML/PDF) → upload in first tab.</p>
+        <p class="text-[11px] text-slate-500">Note: If portal blocks direct link fetch, open link in browser → Save Page (HTML/PDF) → upload in the second tab.</p>
+      </div>
+
+      <!-- Tab 2: Upload PDF / HTML -->
+      <div id="spane-pdf" class="score-pane hidden space-y-3">
+        <input type="file" id="sc-single-file" accept=".html,.htm,.pdf,.txt" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-3 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:font-semibold" />
+        <button onclick="parseSingleKeyFile()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Calculate Score</button>
       </div>
 
       <!-- Tab 3: Compare 2 Keys -->
