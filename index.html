@@ -1497,12 +1497,14 @@
       if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a valid PDF file.';return;}
       if(file.size>80*1024*1024){status.textContent='This PDF is over 80 MB. Use a smaller file or split it first.';return;}
       if(!window.PDFLib||!window.pdfjsLib){status.textContent='PDF libraries did not load. Refresh and try again.';return;}
-      const quality=Number(document.getElementById('pc-quality').value)||0.60;
+      const quality=Number(document.getElementById('pc-quality').value);
+      if(!Number.isFinite(quality)||quality<0.3||quality>0.9){status.textContent='Choose a valid image quality setting.';return;}
       status.textContent='Compressing pages… large PDFs may take a little time.';
       let pdf=null, canvas=null;
       try{
         const data=new Uint8Array(await file.arrayBuffer());
         pdf=await pdfjsLib.getDocument({data}).promise;
+        if(!Number.isInteger(pdf.numPages)||pdf.numPages<1){status.textContent='This PDF has no readable pages.';return;}
         if(pdf.numPages>100){status.textContent='This file has more than 100 pages. Split it into smaller files first.';return;}
         const out=await PDFLib.PDFDocument.create();
         for(let n=1;n<=pdf.numPages;n++){
@@ -1526,9 +1528,13 @@
         }
         const bytes=await out.save({useObjectStreams:true});
         const blob=new Blob([bytes],{type:'application/pdf'});
-        downloadBlobTool(blob,'examgati-compressed.pdf');
         const delta=(1-blob.size/file.size)*100;
-        status.textContent='Done. Original '+(file.size/1024).toFixed(1)+' KB · Output '+(blob.size/1024).toFixed(1)+' KB · '+(delta>=0?delta.toFixed(1)+'% smaller':Math.abs(delta).toFixed(1)+'% larger')+'. Pages are rasterized; text is no longer selectable.';
+        if(blob.size>=file.size){
+          status.textContent='No smaller file was produced. The generated PDF would be '+(blob.size/1024).toFixed(1)+' KB versus the original '+(file.size/1024).toFixed(1)+' KB. Your original was kept; try the Smaller file quality setting.';
+          return;
+        }
+        downloadBlobTool(blob,'examgati-compressed.pdf');
+        status.textContent='Done. Original '+(file.size/1024).toFixed(1)+' KB · Output '+(blob.size/1024).toFixed(1)+' KB · '+delta.toFixed(1)+'% smaller. Pages are rasterized; text is no longer selectable.';
       }catch(e){status.textContent='Could not compress this PDF. It may be encrypted, damaged or too large. Try splitting it first.';}
       finally{
         if(canvas){canvas.width=1;canvas.height=1;}
