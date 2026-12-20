@@ -786,6 +786,7 @@
     }
 
     function openTool(id) {
+      closeMobileMenu();
       document.getElementById('home-view').style.display = 'none';
       document.getElementById('legal-view').classList.add('hidden');
       document.getElementById('tool-backbar').classList.remove('hidden');
@@ -798,6 +799,7 @@
     }
 
     function openLegal(section) {
+      closeMobileMenu();
       document.getElementById('home-view').style.display = 'none';
       document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
       document.getElementById('tool-backbar').classList.remove('hidden');
@@ -813,6 +815,7 @@
     }
 
     function goHome() {
+      closeMobileMenu();
       if (typingInitialized) initTypingTest();
       document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
       document.getElementById('legal-view').classList.add('hidden');
