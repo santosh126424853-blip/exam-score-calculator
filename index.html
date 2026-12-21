@@ -10,6 +10,10 @@
   <meta name="description" content="Free online tools: exam score calculator, photo resizer, PDF merge, split and compression, image to PDF, QR code, GST, EMI, percentage, age and typing test." />
   <link rel="canonical" href="https://examgati.pages.dev/" />
   <meta property="og:url" content="https://examgati.pages.dev/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ExamGati — Free Online Exam Tools" />
+  <meta name="twitter:description" content="Free exam score, photo, PDF, QR, GST, EMI, age and typing tools." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='38' font-weight='800' fill='%23ffffff'%3EE%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -118,10 +122,10 @@
     button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid rgba(39,103,216,.28);outline-offset:2px; }
     @media(max-width:767px) {
       header > div { min-height:3.8rem;flex-wrap:wrap;gap:.5rem !important;padding-top:.65rem;padding-bottom:.55rem; }
-      header > div > a { order:2; }
+      header > div > button:first-child { order:1; }
       header #mobile-menu-button { order:2; }
       header > div > a { order:3; }
-      header #mobile-menu { order:4; flex:0 0 100%; width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); padding-top:.55rem; padding-bottom:.35rem; }
+      header #mobile-menu { order:4; flex:0 0 100%; width:100%; min-width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); padding-top:.55rem; padding-bottom:.35rem; }
       .eg-hero { grid-template-columns:1fr;gap:.5rem;min-height:0;padding:1.55rem 1.2rem;border-radius:1.35rem; }
       .eg-hero h1 { max-width:560px;font-size:clamp(2rem,9vw,2.8rem) !important; }
       .eg-hero-art { min-height:205px;margin-top:.15rem; }
@@ -238,6 +242,7 @@
     @keyframes eg-hero-shine { 0%,18% { left:-40%;opacity:0; } 28% { opacity:.8; } 55%,100% { left:125%;opacity:0; } }
     @keyframes eg-logo-shine { 0%,25% { left:-45%;opacity:0; } 38% { opacity:.8; } 65%,100% { left:130%;opacity:0; } }
     @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation:none !important;transition:none !important;scroll-behavior:auto !important; }
       .eg-hero:before,header button:first-child > div:after { animation:none !important; }
     }
 
@@ -327,7 +332,20 @@
       header #mobile-menu-button { margin-left:auto; }
     }
   </style>
-  <style id="pm-layout-style">\n    .pm-page-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}\n    .pm-page-row{position:relative;display:flex;min-width:0;flex-direction:column;gap:9px;border:1px solid #e3e9f2;border-radius:15px;background:#fff;padding:10px;box-shadow:0 3px 12px rgba(22,43,77,.045);transition:border-color .16s,box-shadow .16s,transform .16s}\n    .pm-page-row:hover{border-color:#b9c9ed;box-shadow:0 8px 20px rgba(22,43,77,.09)}\n    .pm-page-row .pm-page-preview{height:150px;width:100%;background:#f6f8fc;border:1px solid #edf0f5;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}\n    .pm-page-row .pm-page-preview img{height:100%;width:100%;object-fit:contain}\n    .pm-page-row .pm-drag-handle{position:absolute;top:16px;left:16px;z-index:2;width:34px;height:34px;border:1px solid #dbe3ef;border-radius:9px;background:rgba(255,255,255,.96);font-size:21px;line-height:1;touch-action:none;box-shadow:0 2px 7px rgba(0,0,0,.08)}\n    .pm-page-row .pm-page-name{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:34px;overflow-wrap:anywhere;font-size:12px;font-weight:700;color:#26364d}\n    .pm-sortable-ghost{opacity:.28;background:#eaf0ff}.pm-sortable-chosen{border-color:#6488e6;box-shadow:0 0 0 2px #dbe7ff}.pm-sortable-drag{opacity:1!important}\n    @media(min-width:700px){.pm-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pm-page-row{padding:13px}.pm-page-row .pm-page-preview{height:190px}}\n    @media(min-width:1100px){.pm-page-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}\n  </style>\n</head>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "ExamGati",
+    "url": "https://examgati.pages.dev/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web",
+    "description": "Free browser-based exam preparation tools including score calculation, photo resizing, PDF tools, QR generation and calculators.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+  }
+  </script>
+  <style id="pm-layout-style">
+    .pm-page-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}\n    .pm-page-row{position:relative;display:flex;min-width:0;flex-direction:column;gap:9px;border:1px solid #e3e9f2;border-radius:15px;background:#fff;padding:10px;box-shadow:0 3px 12px rgba(22,43,77,.045);transition:border-color .16s,box-shadow .16s,transform .16s}\n    .pm-page-row:hover{border-color:#b9c9ed;box-shadow:0 8px 20px rgba(22,43,77,.09)}\n    .pm-page-row .pm-page-preview{height:150px;width:100%;background:#f6f8fc;border:1px solid #edf0f5;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}\n    .pm-page-row .pm-page-preview img{height:100%;width:100%;object-fit:contain}\n    .pm-page-row .pm-drag-handle{position:absolute;top:16px;left:16px;z-index:2;width:34px;height:34px;border:1px solid #dbe3ef;border-radius:9px;background:rgba(255,255,255,.96);font-size:21px;line-height:1;touch-action:none;box-shadow:0 2px 7px rgba(0,0,0,.08)}\n    .pm-page-row .pm-page-name{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:34px;overflow-wrap:anywhere;font-size:12px;font-weight:700;color:#26364d}\n    .pm-sortable-ghost{opacity:.28;background:#eaf0ff}.pm-sortable-chosen{border-color:#6488e6;box-shadow:0 0 0 2px #dbe7ff}.pm-sortable-drag{opacity:1!important}\n    @media(min-width:700px){.pm-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pm-page-row{padding:13px}.pm-page-row .pm-page-preview{height:190px}}\n    @media(min-width:1100px){.pm-page-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}\n  </style>\n</head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <!-- ==================== CLEAN NAVBAR ==================== -->
@@ -349,7 +367,7 @@
       <button type="button" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 bg-white text-slate-700" aria-label="Open navigation menu" aria-controls="mobile-menu" aria-expanded="false" onclick="toggleMobileMenu()" id="mobile-menu-button">
         <span aria-hidden="true" class="text-xl">☰</span>
       </button>
-      <nav id="mobile-menu" class="hidden md:hidden w-full grid-cols-2 gap-2 pt-2" aria-label="Mobile navigation">
+      <nav id="mobile-menu" class="hidden md:hidden w-full grid-cols-2 gap-2 pt-2" style="flex-basis:100%" aria-label="Mobile navigation">
         <button type="button" onclick="goHome();closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm font-semibold">All Tools</button>
         <button type="button" onclick="openTool('score');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Score Calculator</button>
         <button type="button" onclick="openTool('resizer');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Photo Resizer</button>
@@ -422,55 +440,55 @@
       <!-- Clean 6-Card Grid -->
       <div id="tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- 1. Score Calculator -->
-        <div onclick="openTool('score')" data-name="score calculator answer key pdf link compare marks" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('score');}" onclick="openTool('score')" data-name="score calculator answer key pdf link compare marks" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
           <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-indigo-600 group-hover:text-white transition">📊</div>
           <h2 class="text-base font-bold text-slate-900 mb-1">Score Calculator</h2>
           <p class="text-xs text-slate-500 leading-relaxed">Check marks via Answer Key Link, PDF/HTML file, or 2-Key comparison.</p>
         </div>
 
         <!-- 2. Photo & Signature Resizer -->
-        <div onclick="openTool('resizer')" data-name="photo signature resizer kb px ssc rrb mpesb" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('resizer');}" onclick="openTool('resizer')" data-name="photo signature resizer kb px ssc rrb mpesb" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
           <div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-violet-600 group-hover:text-white transition">📸</div>
           <h2 class="text-base font-bold text-slate-900 mb-1">Photo & Signature Resizer</h2>
           <p class="text-xs text-slate-500 leading-relaxed">Resize image width, height & exact KB with SSC & RRB presets.</p>
         </div>
 
         <!-- 3. PDF Merger -->
-        <div onclick="openTool('pdfmerge')" data-name="pdf merger combine join files" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdfmerge');}" onclick="openTool('pdfmerge')" data-name="pdf merger combine join files" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
           <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-emerald-600 group-hover:text-white transition">📑</div>
           <h2 class="text-base font-bold text-slate-900 mb-1">PDF Merger</h2>
           <p class="text-xs text-slate-500 leading-relaxed">Combine multiple PDF documents into a single file offline.</p>
         </div>
 
         <!-- 4. Image to PDF -->
-        <div onclick="openTool('img2pdf')" data-name="image to pdf jpg png converter marksheet" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('img2pdf');}" onclick="openTool('img2pdf')" data-name="image to pdf jpg png converter marksheet" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
           <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-sky-600 group-hover:text-white transition">📄</div>
           <h2 class="text-base font-bold text-slate-900 mb-1">Image to PDF</h2>
           <p class="text-xs text-slate-500 leading-relaxed">Convert JPG & PNG certificates or marksheets into one PDF.</p>
         </div>
 
         <!-- 5. Age Calculator -->
-        <div onclick="openTool('age')" data-name="age calculator dob cutoff date ssc rrb upsc" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('age');}" onclick="openTool('age')" data-name="age calculator dob cutoff date ssc rrb upsc" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
           <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-amber-600 group-hover:text-white transition">🎂</div>
           <h2 class="text-base font-bold text-slate-900 mb-1">Age Calculator</h2>
           <p class="text-xs text-slate-500 leading-relaxed">Find exact Years, Months & Days on any exam cut-off date.</p>
         </div>
 
         <!-- 6. Typing Test -->
-        <div onclick="openTool('typing')" data-name="typing speed test wpm accuracy ssc cpct" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('typing');}" onclick="openTool('typing')" data-name="typing speed test wpm accuracy ssc cpct" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
           <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">⌨️</div>
           <h2 class="text-base font-bold text-slate-900 mb-1">Typing Test</h2>
           <p class="text-xs text-slate-500 leading-relaxed">Practice 1, 2 & 5-minute typing drills with live WPM & accuracy.</p>
         </div>
-        <div onclick="openTool('imgcompress')" data-name="image compressor compress jpg png webp photo size" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-cyan-600 group-hover:text-white transition">🗜️</div><h2 class="text-base font-bold text-slate-900 mb-1">Image Compressor</h2><p class="text-xs text-slate-500 leading-relaxed">Reduce image file size in your browser.</p></div>
-        <div onclick="openTool('pdfcompress')" data-name="pdf compressor reduce pdf file size" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-blue-600 group-hover:text-white transition">📉</div><h2 class="text-base font-bold text-slate-900 mb-1">PDF Compressor</h2><p class="text-xs text-slate-500 leading-relaxed">Create a lower-size, image-based PDF.</p></div>
-         <div onclick="openTool('pdftojpg')" data-name="pdf to jpg convert pdf page to image jpeg" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">🖼️</div><h2 class="text-base font-bold text-slate-900 mb-1">PDF to JPG</h2><p class="text-xs text-slate-500 leading-relaxed">Convert any selected PDF page into a JPG image.</p></div>
-        <div onclick="openTool('pdfsplit')" data-name="split pdf extract pages" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-orange-600 group-hover:text-white transition">✂️</div><h2 class="text-base font-bold text-slate-900 mb-1">Split PDF</h2><p class="text-xs text-slate-500 leading-relaxed">Extract selected pages from a PDF.</p></div>
-        <div onclick="openTool('qrcode')" data-name="qr code generator url text wifi" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-violet-600 group-hover:text-white transition">▦</div><h2 class="text-base font-bold text-slate-900 mb-1">QR Code Generator</h2><p class="text-xs text-slate-500 leading-relaxed">Make a QR code from text or a link.</p></div>
-        <div onclick="openTool('gst')" data-name="gst calculator add remove tax cgst sgst igst" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-emerald-600 group-hover:text-white transition">🧾</div><h2 class="text-base font-bold text-slate-900 mb-1">GST Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Calculate GST-inclusive and exclusive amounts.</p></div>
-        <div onclick="openTool('emi')" data-name="emi calculator loan monthly installment" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-amber-600 group-hover:text-white transition">🏦</div><h2 class="text-base font-bold text-slate-900 mb-1">EMI Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Estimate monthly loan instalments.</p></div>
-        <div onclick="openTool('percentage')" data-name="percentage calculator marks percentage increase decrease" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-pink-50 text-pink-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-pink-600 group-hover:text-white transition">％</div><h2 class="text-base font-bold text-slate-900 mb-1">Percentage Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Calculate percentages and percentage change.</p></div>
-        <div onclick="openTool('wordcount')" data-name="word character counter count text lines" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">📝</div><h2 class="text-base font-bold text-slate-900 mb-1">Word & Character Counter</h2><p class="text-xs text-slate-500 leading-relaxed">Count words, characters and lines instantly.</p></div>
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('imgcompress');}" onclick="openTool('imgcompress')" data-name="image compressor compress jpg png webp photo size" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-cyan-600 group-hover:text-white transition">🗜️</div><h2 class="text-base font-bold text-slate-900 mb-1">Image Compressor</h2><p class="text-xs text-slate-500 leading-relaxed">Reduce image file size in your browser.</p></div>
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdfcompress');}" onclick="openTool('pdfcompress')" data-name="pdf compressor reduce pdf file size" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-blue-600 group-hover:text-white transition">📉</div><h2 class="text-base font-bold text-slate-900 mb-1">PDF Compressor</h2><p class="text-xs text-slate-500 leading-relaxed">Create a lower-size, image-based PDF.</p></div>
+         <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdftojpg');}" onclick="openTool('pdftojpg')" data-name="pdf to jpg convert pdf page to image jpeg" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">🖼️</div><h2 class="text-base font-bold text-slate-900 mb-1">PDF to JPG</h2><p class="text-xs text-slate-500 leading-relaxed">Convert any selected PDF page into a JPG image.</p></div>
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdfsplit');}" onclick="openTool('pdfsplit')" data-name="split pdf extract pages" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-orange-600 group-hover:text-white transition">✂️</div><h2 class="text-base font-bold text-slate-900 mb-1">Split PDF</h2><p class="text-xs text-slate-500 leading-relaxed">Extract selected pages from a PDF.</p></div>
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('qrcode');}" onclick="openTool('qrcode')" data-name="qr code generator url text wifi" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-violet-600 group-hover:text-white transition">▦</div><h2 class="text-base font-bold text-slate-900 mb-1">QR Code Generator</h2><p class="text-xs text-slate-500 leading-relaxed">Make a QR code from text or a link.</p></div>
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('gst');}" onclick="openTool('gst')" data-name="gst calculator add remove tax cgst sgst igst" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-emerald-600 group-hover:text-white transition">🧾</div><h2 class="text-base font-bold text-slate-900 mb-1">GST Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Calculate GST-inclusive and exclusive amounts.</p></div>
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('emi');}" onclick="openTool('emi')" data-name="emi calculator loan monthly installment" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-amber-600 group-hover:text-white transition">🏦</div><h2 class="text-base font-bold text-slate-900 mb-1">EMI Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Estimate monthly loan instalments.</p></div>
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('percentage');}" onclick="openTool('percentage')" data-name="percentage calculator marks percentage increase decrease" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-pink-50 text-pink-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-pink-600 group-hover:text-white transition">％</div><h2 class="text-base font-bold text-slate-900 mb-1">Percentage Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Calculate percentages and percentage change.</p></div>
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('wordcount');}" onclick="openTool('wordcount')" data-name="word character counter count text lines" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">📝</div><h2 class="text-base font-bold text-slate-900 mb-1">Word & Character Counter</h2><p class="text-xs text-slate-500 leading-relaxed">Count words, characters and lines instantly.</p></div>
       </div>
 
       <section class="eg-trust-strip" aria-label="Why use ExamGati">
@@ -958,7 +976,7 @@
       let m;
       while ((m = regex.exec(text)) !== null) map[m[1]] = m[2].toUpperCase();
       if (Object.keys(map).length === 0) {
-        const simple = /\b(\d{1,3})\s*[\.\-\)\:\s]\s*([A-D1-4])\b/gi;
+        const simple = /\b(\d{1,3})\s*[.\-):]\s*([A-D1-4])\b/gi;
         while ((m = simple.exec(text)) !== null) map[m[1]] = m[2].toUpperCase();
       }
       return map;
@@ -967,6 +985,13 @@
     async function parseSingleKeyFile() {
       const file = document.getElementById('sc-single-file').files[0];
       if (!file) return setScStatus('Select an HTML or PDF file first.', 'error');
+      const isHtml = /\.html?$/i.test(file.name);
+      if (isHtml && file.type && !['text/html','application/xhtml+xml','application/octet-stream'].includes(file.type.toLowerCase())) {
+        return setScStatus('This file does not appear to be an HTML document.', 'error');
+      }
+      if (!isHtml && file.type && file.type !== 'application/pdf' && file.type !== 'text/plain') {
+        return setScStatus('Choose an HTML, PDF or plain-text answer key file.', 'error');
+      }
       setScStatus('Reading file...');
       try {
         const raw = await readFileAsText(file);
@@ -1117,9 +1142,8 @@
         const name = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
         if (type === 'application/pdf' || (!type && name.endsWith('.pdf'))) {
           if (!window.pdfjsLib) { failed++; continue; }
-          let doc = null;
           try {
-            doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+            const doc = await getPDFMergePreviewDocument(file);
             if (pdfMergePageQueue.length + doc.numPages > 200) {
               failed++;
               continue;
@@ -1131,8 +1155,6 @@
             added++;
           } catch (error) {
             failed++;
-          } finally {
-            if (doc && doc.destroy) { try { await doc.destroy(); } catch (error) {} }
           }
         } else {
           if (pdfMergePageQueue.length >= 200) { failed++; continue; }
@@ -1171,18 +1193,27 @@
         : 'All pages removed. Add PDF or JPG/PNG files to continue.';
     }
 
+    const pmPreviewDocuments = new WeakMap();
+    async function getPDFMergePreviewDocument(file) {
+      let cached = pmPreviewDocuments.get(file);
+      if (!cached) {
+        cached = pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        pmPreviewDocuments.set(file, cached);
+      }
+      return cached;
+    }
     async function createPDFPageThumbnail(item) {
       const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
-      let doc = null;
       try {
         if (!ctx) throw new Error('Canvas unavailable');
         const n = item.file.name.toLowerCase(), t = (item.file.type || '').toLowerCase();
         if (t === 'application/pdf' || n.endsWith('.pdf')) {
-          doc = await pdfjsLib.getDocument({ data: await item.file.arrayBuffer() }).promise;
+          const doc = await getPDFMergePreviewDocument(item.file);
           const page = await doc.getPage(item.pageIndex + 1), base = page.getViewport({ scale: 1 });
           const viewport = page.getViewport({ scale: Math.min(180 / base.width, 210 / base.height, .6) });
           canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
           await page.render({ canvasContext: ctx, viewport }).promise;
+          if (page.cleanup) page.cleanup();
         } else {
           const url = URL.createObjectURL(item.file);
           try {
@@ -1195,7 +1226,7 @@
         }
         return canvas.toDataURL('image/jpeg', .78);
       } catch (error) { return ''; }
-      finally { if (doc && doc.destroy) { try { await doc.destroy(); } catch (error) {} } canvas.width = 1; canvas.height = 1; }
+      finally { canvas.width = 1; canvas.height = 1; }
     }
 
     let pmSortableInstance = null;
@@ -1317,15 +1348,16 @@
         const mergedPdf = await PDFLib.PDFDocument.create(), loaded = new Map();
         for (const item of pages) {
           const file = item.file, name = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
-          const bytes = await file.arrayBuffer();
           if (type === 'application/pdf' || name.endsWith('.pdf')) {
             let source = loaded.get(file);
-            if (!source) { source = await PDFLib.PDFDocument.load(bytes); loaded.set(file, source); }
+            if (!source) { source = await PDFLib.PDFDocument.load(await file.arrayBuffer()); loaded.set(file, source); }
             const [page] = await mergedPdf.copyPages(source, [item.pageIndex]); mergedPdf.addPage(page);
           } else if (type === 'image/jpeg' || type === 'image/jpg' || name.endsWith('.jpg') || name.endsWith('.jpeg')) {
+            const bytes = await file.arrayBuffer();
             const img = await mergedPdf.embedJpg(bytes), page = mergedPdf.addPage([img.width, img.height]);
             page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
           } else if (type === 'image/png' || name.endsWith('.png')) {
+            const bytes = await file.arrayBuffer();
             const img = await mergedPdf.embedPng(bytes), page = mergedPdf.addPage([img.width, img.height]);
             page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
           } else throw new Error('Unsupported file type');
@@ -1484,7 +1516,7 @@
       const duration = Math.max(1, Number(document.getElementById('tp-duration').value) || 60);
       const elapsedSeconds = Math.max(1, duration - tpTimeLeft);
       const elapsedMinutes = elapsedSeconds / 60;
-      document.getElementById('tp-wpm').textContent = Math.round((correct / 5) / elapsedMinutes);
+      document.getElementById('tp-wpm').textContent = elapsedSeconds < 2 ? '—' : Math.round((correct / 5) / elapsedMinutes);
       document.getElementById('tp-acc').textContent = (typed.length ? Math.round((correct / typed.length) * 100) : 100) + '%';
     }
     
