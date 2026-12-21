@@ -782,9 +782,11 @@
 
   <!-- ==================== SCRIPTS ==================== -->
   <script>
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+    }, { once: true });
 
     let typingInitialized = false, tpTimer = null, tpTimeLeft = 60, tpStarted = false;
     const samplePassage = "Consistency and discipline are the true keys to cracking any competitive examination in India. Regular practice, revising previous year questions, and keeping your mind calm during the exam hall will always give you an edge over others.";
