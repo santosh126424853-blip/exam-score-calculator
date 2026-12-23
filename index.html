@@ -24,6 +24,8 @@
   <style>
 
     body { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    /* Keep visibility-critical states working even if the Tailwind CDN is delayed or unavailable. */
+    .hidden { display: none !important; }
     .tool-view { display: none; }
     .tool-view.active { display: block; }
   
