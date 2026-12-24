@@ -1636,7 +1636,9 @@
       finally{URL.revokeObjectURL(url);if(canvas){canvas.width=1;canvas.height=1;}}
     }
 
+     let pdfToJpgBusy = false;
      async function convertPDFPageToJPG(){
+       if (pdfToJpgBusy) return;
        const file=document.getElementById('pj-file').files[0],status=document.getElementById('pj-status');
        const pageInput=document.getElementById('pj-page'),pageNumber=Number(pageInput.value);
        if(!file){status.textContent='Please select a PDF first.';return;}
@@ -1644,6 +1646,9 @@
        if(file.size>50*1024*1024){status.textContent='This PDF is over 50 MB. Please use a smaller PDF.';return;}
        if(!pageInput.value.trim()||!Number.isInteger(pageNumber)||pageNumber<1){status.textContent='Enter a valid page number.';return;}
        if(!window.pdfjsLib){status.textContent='PDF library failed to load. Refresh and try again.';return;}
+       pdfToJpgBusy = true;
+       const actionButton = document.querySelector('#tool-pdftojpg button[onclick="convertPDFPageToJPG()"]');
+       if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Converting…'; }
        status.textContent='Reading PDF…';
        let pdf=null,canvas=null;
        try{
@@ -1666,10 +1671,14 @@
        finally{
          if(canvas){canvas.width=1;canvas.height=1;}
          if(pdf&&pdf.destroy){try{await pdf.destroy();}catch(e){}}
+         pdfToJpgBusy = false;
+         if (actionButton) { actionButton.disabled = false; actionButton.textContent = 'Convert Page to JPG'; }
        }
      }
 
+    let pdfCompressBusy = false;
     async function basicCompressPDF(){
+      if (pdfCompressBusy) return;
       const file=document.getElementById('pc-file').files[0], status=document.getElementById('pc-status');
       if(!file){status.textContent='Please select a PDF.';return;}
       if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a valid PDF file.';return;}
@@ -1677,6 +1686,9 @@
       if(!window.PDFLib||!window.pdfjsLib){status.textContent='PDF libraries did not load. Refresh and try again.';return;}
       const quality=Number(document.getElementById('pc-quality').value);
       if(!Number.isFinite(quality)||quality<0.3||quality>0.9){status.textContent='Choose a valid image quality setting.';return;}
+      pdfCompressBusy = true;
+      const actionButton = document.querySelector('#tool-pdfcompress button[onclick="basicCompressPDF()"]');
+      if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Compressing…'; }
       status.textContent='Compressing pages… large PDFs may take a little time.';
       let pdf=null, canvas=null;
       try{
@@ -1717,6 +1729,8 @@
       finally{
         if(canvas){canvas.width=1;canvas.height=1;}
         if(pdf&&pdf.destroy){try{await pdf.destroy();}catch(e){}}
+        pdfCompressBusy = false;
+        if (actionButton) { actionButton.disabled = false; actionButton.textContent = 'Compress PDF'; }
       }
     }
 
@@ -1759,12 +1773,17 @@
       }
     }
 
+    let splitPdfBusy = false;
     async function splitPDFTool(){
+      if (splitPdfBusy) return;
       const file=document.getElementById('ps-file').files[0],status=document.getElementById('ps-status');
       if(!file){status.textContent='Please select a PDF.';return;}
       if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a PDF file.';return;}
       if(file.size>80*1024*1024){status.textContent='This PDF is over 80 MB.';return;}
       if(!window.PDFLib){status.textContent='PDF library failed to load.';return;}
+      splitPdfBusy = true;
+      const actionButton = document.querySelector('#tool-pdfsplit button[onclick="splitPDFTool()"]');
+      if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Splitting…'; }
       let src=null;
       try{
         status.textContent='Reading PDF…';
@@ -1780,7 +1799,11 @@
         downloadBlobTool(new Blob([bytes],{type:'application/pdf'}),'examgati-pages-'+from+'-'+to+'.pdf');
         status.textContent='Extracted '+pages.length+' page(s) successfully.';
       }catch(error){status.textContent='Unable to read this PDF. It may be encrypted, damaged or too large.';}
-      finally{if(src&&src.destroy){try{await src.destroy();}catch(error){}}}
+      finally{
+        if(src&&src.destroy){try{await src.destroy();}catch(error){}}
+        splitPdfBusy = false;
+        if (actionButton) { actionButton.disabled = false; actionButton.textContent = 'Split & Download PDF'; }
+      }
     }
 
     function generateQRTool(){
