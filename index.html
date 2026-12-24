@@ -376,6 +376,12 @@
     @media(min-width:700px){.pm-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pm-page-row{padding:13px}.pm-page-row .pm-page-preview{height:190px}}
     @media(min-width:1100px){.pm-page-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
     
+    /* Center the main hero banner content on all screen sizes. */
+    .eg-hero-content { margin-inline:auto !important;text-align:center !important; }
+    .eg-hero-content .eg-eyebrow { justify-content:center; }
+    .eg-hero-content h1,.eg-hero-content .eg-hero-copy { margin-left:auto !important;margin-right:auto !important;text-align:center !important; }
+    .eg-hero-content .eg-search-wrap { margin-left:auto !important;margin-right:auto !important; }
+    .eg-hero-content .eg-hero-points { justify-content:center !important; }
     /* ExamGati refresh: compact hero, category mega-menu and colourful responsive tool cards. */
     .eg-hero { display:block !important; min-height:0 !important; max-width:920px; margin-inline:auto; padding:clamp(1.35rem,3vw,2.25rem) !important; border-radius:1.55rem !important; }
     .eg-hero-content { max-width:780px !important; }
@@ -778,7 +784,7 @@
 
   </main>
 
-  <!-- Responsive footer --><footer class="eg-site-footer"><div class="eg-footer-inner"><div class="eg-footer-brand"><strong>Exam<span>Gati</span></strong><p>Simple tools. Smarter exam preparation.</p></div><nav class="eg-footer-links" aria-label="Footer navigation"><button onclick="openLegal('about')">About</button><button onclick="openLegal('privacy')">Privacy Policy</button><button onclick="openLegal('disclaimer')">Disclaimer</button><button onclick="openLegal('contact')">Contact</button><button onclick="openLegal('terms')">Terms</button><a href="https://t.me/examgati" target="_blank" rel="noopener">Telegram</a></nav><div class="eg-footer-bottom">© 2026 ExamGati <span>•</span> All rights reserved</div></div></footer>
+  <!-- Responsive footer --><footer class="eg-site-footer"><div class="eg-footer-inner"><div class="eg-footer-brand"><strong>Exam<span>Gati</span></strong></div><nav class="eg-footer-links" aria-label="Footer navigation"><button onclick="openLegal('about')">About</button><button onclick="openLegal('privacy')">Privacy Policy</button><button onclick="openLegal('disclaimer')">Disclaimer</button><button onclick="openLegal('contact')">Contact</button><button onclick="openLegal('terms')">Terms</button><a href="https://t.me/examgati" target="_blank" rel="noopener">Telegram</a></nav><div class="eg-footer-bottom">© 2026 ExamGati <span>•</span> All rights reserved</div></div></footer>
   <!-- ==================== SCRIPTS ==================== -->
   <script>
     window.addEventListener('DOMContentLoaded', () => {
