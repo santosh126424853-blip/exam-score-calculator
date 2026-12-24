@@ -1966,5 +1966,16 @@
 @media(max-width:390px){.eg-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tool-card{min-height:126px!important;padding:9px!important}.tool-card h2{font-size:.73rem!important}.tool-card p{font-size:.6rem!important}}
 @media(prefers-reduced-motion:reduce){.tool-card{transition:none!important}}
 </style>
+
+<style id="eg-category-grid-fix">
+/* Correct the parent/child grid hierarchy: categories stack; cards form the responsive grid. */
+#tools-grid.eg-category-list{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;grid-auto-flow:row!important;align-items:stretch!important;gap:24px!important;width:100%!important}
+#tools-grid.eg-category-list>.eg-tool-category{display:block!important;flex:0 0 auto!important;width:100%!important;min-width:0!important}
+#tools-grid .eg-category-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:13px!important;width:100%!important;align-items:stretch!important}
+#tools-grid .tool-card{width:auto!important;min-width:0!important;max-width:none!important;min-height:148px!important}
+@media(max-width:1100px){#tools-grid .eg-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:767px){#tools-grid.eg-category-list{gap:20px!important}#tools-grid .eg-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}#tools-grid .tool-card{min-height:132px!important;padding:11px!important}}
+@media(max-width:359px){#tools-grid .eg-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}#tools-grid .tool-card{min-height:124px!important;padding:9px!important}}
+</style>
 </body>
 </html>
