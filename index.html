@@ -445,7 +445,12 @@
 </style></head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Responsive header --><header class="eg-site-header"><div class="eg-header-inner"><button onclick="goHome()" class="eg-brand" aria-label="ExamGati home"><span class="eg-brand-mark">E</span><span>Exam<span>Gati</span></span></button><nav class="eg-primary-nav" aria-label="Main navigation"><button type="button" onclick="goHome();document.getElementById('tools-grid').scrollIntoView({behavior:'smooth',block:'start'});">All Tools</button><a href="https://t.me/examgati" target="_blank" rel="noopener">Telegram</a></nav></div></header>
+  <!-- Responsive header --><header class="eg-site-header"><div class="eg-header-inner"><button onclick="goHome()" class="eg-brand" aria-label="ExamGati home"><span class="eg-brand-mark">E</span><span>Exam<span>Gati</span></span></button><nav class="eg-primary-nav" aria-label="Main navigation"><button id="tools-menu-button" type="button" aria-expanded="false" aria-controls="tools-menu-panel" onclick="toggleToolsMenu()">All Tools <span aria-hidden="true">⌄</span></button><a href="https://t.me/examgati" target="_blank" rel="noopener">Telegram</a></nav></div><div id="tools-menu-panel" class="eg-tools-menu-panel hidden" role="region" aria-label="Tool categories">
+      <section class="eg-menu-category eg-menu-exam"><h3><span>🎯</span> Exam Tools</h3><button type="button" onclick="openTool('score')">Score Calculator</button><button type="button" onclick="openTool('age')">Age Calculator</button><button type="button" onclick="openTool('typing')">Typing Test</button></section>
+      <section class="eg-menu-category eg-menu-image"><h3><span>🖼️</span> Photo Tools</h3><button type="button" onclick="openTool('resizer')">Photo &amp; Signature Resizer</button><button type="button" onclick="openTool('imgcompress')">Image Compressor</button></section>
+      <section class="eg-menu-category eg-menu-pdf"><h3><span>📄</span> PDF Tools</h3><button type="button" onclick="openTool('pdfmerge')">PDF Merger</button><button type="button" onclick="openTool('img2pdf')">Image to PDF</button><button type="button" onclick="openTool('pdfcompress')">PDF Compressor</button><button type="button" onclick="openTool('pdftojpg')">PDF to JPG</button><button type="button" onclick="openTool('pdfsplit')">Split PDF</button></section>
+      <section class="eg-menu-category eg-menu-utility"><h3><span>🧮</span> Everyday Tools</h3><button type="button" onclick="openTool('qrcode')">QR Code Generator</button><button type="button" onclick="openTool('wordcount')">Word &amp; Character Counter</button><button type="button" onclick="openTool('percentage')">Percentage Calculator</button><button type="button" onclick="openTool('gst')">GST Calculator</button><button type="button" onclick="openTool('emi')">EMI Calculator</button></section>
+    </div></header>
 
   <!-- ==================== MAIN ==================== -->
   <main class="max-w-5xl w-full mx-auto px-4 py-8 flex-1">
@@ -459,13 +464,10 @@
 
     <!-- ==================== HOME VIEW (COMPACT & ZERO CLUTTER) ==================== -->
     <section id="home-view" class="space-y-8">
-      <!-- Minimal intro: keep the first screen focused on the tools. -->
+      <!-- Centered compact intro; tool cards begin immediately below. -->
       <div class="eg-compact-intro eg-intro-plain"><div><h1>Free Tools for Photos, PDFs &amp; More</h1><p>Resize photos, manage PDFs, calculate scores and more — all free.</p></div></div>
-      <div class="eg-section-heading">
-        <div><h2>All Tools</h2></div>
-      </div>
 
-      <!-- Unified tool grid: categories are available in the header menu; all tools stay together here. -->
+      <!-- All tools remain together in one grid. -->
       <div id="tools-grid" class="eg-tools-unified-grid">
 <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('score');}" onclick="openTool('score')" data-name="score calculator answer key pdf link compare marks" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-exam" data-category="exam">
           <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-indigo-600 group-hover:text-white transition">📊</div>
@@ -2027,5 +2029,19 @@
       .eg-how-row i { font-size:.65rem; }
     }
     </style>
+
+<style id="eg-category-menu-and-centered-intro">
+.eg-compact-intro.eg-intro-plain{text-align:center!important;justify-content:center!important}
+.eg-compact-intro.eg-intro-plain>div{width:100%;max-width:820px;margin-inline:auto;text-align:center}
+.eg-compact-intro.eg-intro-plain h1,.eg-compact-intro.eg-intro-plain p{text-align:center!important;margin-inline:auto}
+.eg-tools-menu-panel{grid-template-columns:repeat(4,minmax(0,1fr))}
+.eg-primary-nav #tools-menu-button{display:inline-flex;align-items:center;gap:8px}
+@media(max-width:767px){
+ .eg-tools-menu-panel{position:fixed;top:66px!important;left:10px!important;transform:none!important;width:calc(100vw - 20px)!important;max-height:calc(100dvh - 80px)!important;overflow-y:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px;border-radius:14px}
+ .eg-menu-category{padding:9px;border-radius:11px}
+ .eg-menu-category h3{font-size:.72rem}
+ .eg-menu-category button{padding:7px 5px;font-size:.68rem}
+}
+</style>
 </body>
 </html>
