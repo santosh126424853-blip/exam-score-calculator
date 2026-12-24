@@ -997,7 +997,9 @@
       return map;
     }
 
+    let scoreFileBusy = false;
     async function parseSingleKeyFile() {
+      if (scoreFileBusy) return;
       const file = document.getElementById('sc-single-file').files[0];
       if (!file) return setScStatus('Select an HTML or PDF file first.', 'error');
       const isHtml = /\.html?$/i.test(file.name);
@@ -1007,6 +1009,9 @@
       if (!isHtml && file.type && file.type !== 'application/pdf' && file.type !== 'text/plain') {
         return setScStatus('Choose an HTML, PDF or plain-text answer key file.', 'error');
       }
+      scoreFileBusy = true;
+      const actionButton = document.querySelector('#spane-pdf button[onclick="parseSingleKeyFile()"]');
+      if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Reading…'; }
       setScStatus('Reading file...');
       try {
         const raw = await readFileAsText(file);
@@ -1021,16 +1026,24 @@
         if (count > 0) setScStatus(`Detected ${count} answer pairs. Upload both files in "Compare 2 Keys" to match against Official Key.`, 'info');
         else setScStatus('Format not detected. Save original response page as HTML or use "Compare 2 Keys".', 'error');
       } catch (e) {
-        setScStatus('Unable to read file.', 'error');
+        setScStatus(e && e.message ? e.message : 'Unable to read file.', 'error');
+      } finally {
+        scoreFileBusy = false;
+        if (actionButton) { actionButton.disabled = false; actionButton.textContent = 'Calculate Score'; }
       }
     }
 
+    let scoreLinkBusy = false;
     async function fetchKeyFromLink() {
+      if (scoreLinkBusy) return;
       const url = document.getElementById('sc-url').value.trim();
       if (!url) return setScStatus('Paste an answer key URL first.', 'error');
       let parsedUrl;
       try { parsedUrl = new URL(url); } catch { return setScStatus('Enter a valid full URL starting with https://', 'error'); }
       if (!['http:', 'https:'].includes(parsedUrl.protocol)) return setScStatus('Only HTTP or HTTPS links are supported.', 'error');
+      scoreLinkBusy = true;
+      const actionButton = document.querySelector('#spane-link button[onclick="fetchKeyFromLink()"]');
+      if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Fetching…'; }
       setScStatus('Fetching link...');
       try {
         const res = await fetch(parsedUrl.href);
@@ -1042,14 +1055,22 @@
         }
         setScStatus('Format not recognized. Save page as HTML and upload in first tab.', 'error');
       } catch (e) {
-        setScStatus('Portal blocked direct fetch (CORS). Open link in browser → Save as HTML/PDF → upload in first tab.', 'error');
+        setScStatus(e && e.name === 'AbortError' ? 'The request timed out. Save the page as HTML/PDF and upload it instead.' : 'Direct fetch failed (often due to portal CORS/login restrictions). Open the link in your browser, save the page as HTML/PDF, then upload it.', 'error');
+      } finally {
+        scoreLinkBusy = false;
+        if (actionButton) { actionButton.disabled = false; actionButton.textContent = 'Fetch & Calculate'; }
       }
     }
 
+    let scoreCompareBusy = false;
     async function compareTwoKeys() {
+      if (scoreCompareBusy) return;
       const candFile = document.getElementById('sc-cand-file').files[0];
       const offFile = document.getElementById('sc-off-file').files[0];
       if (!candFile || !offFile) return setScStatus('Upload both Candidate Key and Official Key files.', 'error');
+      scoreCompareBusy = true;
+      const actionButton = document.querySelector('#spane-compare button[onclick="compareTwoKeys()"]');
+      if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Comparing…'; }
       setScStatus('Comparing keys...');
       try {
         const candMap = extractAnswerPairsFromText(await readFileAsText(candFile));
@@ -1069,7 +1090,10 @@
         renderScoreResults(correct, wrong, skip, rows);
         setScStatus(`Compared ${qIds.length} official-key questions. Candidate answers not found are counted as skipped.`, 'ok');
       } catch (e) {
-        setScStatus('Error comparing files.', 'error');
+        setScStatus(e && e.message ? e.message : 'Error comparing files.', 'error');
+      } finally {
+        scoreCompareBusy = false;
+        if (actionButton) { actionButton.disabled = false; actionButton.textContent = 'Compare & Calculate'; }
       }
     }
 
