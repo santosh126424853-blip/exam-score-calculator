@@ -1122,6 +1122,7 @@
     let pdfMergeQueue = [];
     let pdfMergePageQueue = [];
     let imagePdfQueue = [];
+    let imagePdfInProgress = false;
 
     async function addPDFMergeFiles(input) {
       const incoming = [...input.files];
@@ -1408,15 +1409,20 @@
     async function convertImagesToPDF() {
       const files = [...imagePdfQueue];
       const status = document.getElementById('i2p-status');
+      if (imagePdfInProgress) return;
       if (!files.length) { status.textContent = 'Select at least 1 JPG or PNG image.'; return; }
       if (files.length > 50) { status.textContent = 'Please select no more than 50 images at a time.'; return; }
       const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
       if (totalBytes > 80 * 1024 * 1024) { status.textContent = 'The selected images total more than 80 MB. Please use smaller files.'; return; }
       if (files.some(file => file.size > 20 * 1024 * 1024)) { status.textContent = 'Each image must be 20 MB or smaller.'; return; }
       if (!window.PDFLib) { status.textContent = 'PDF service did not load. Check your internet connection and retry.'; return; }
+      imagePdfInProgress = true;
+      const convertButton = document.querySelector('#tool-img2pdf button[onclick="convertImagesToPDF()"]');
+      if (convertButton) { convertButton.disabled = true; convertButton.textContent = 'Creating PDF…'; }
       status.textContent = 'Creating PDF...';
       try {
         const pdfDoc = await PDFLib.PDFDocument.create();
+        let totalPixels = 0;
         for (const file of files) {
           const imageType = (file.type || '').toLowerCase();
           const imageName = file.name.toLowerCase();
@@ -1428,6 +1434,8 @@
           const pixelCount = bitmap.width * bitmap.height;
           bitmap.close();
           if (!Number.isSafeInteger(pixelCount) || pixelCount > 16000000) throw new Error('An image is larger than the 16-megapixel safety limit.');
+          totalPixels += pixelCount;
+          if (totalPixels > 80000000) throw new Error('The selected images exceed the 80-megapixel total safety limit. Please use fewer or smaller images.');
           const bytes = await file.arrayBuffer();
           const img = isPng ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
           const page = pdfDoc.addPage([img.width, img.height]);
@@ -1437,7 +1445,10 @@
         downloadBlobTool(blob, 'examgati-images.pdf');
         status.textContent = `Success! ${files.length} images converted and downloaded.`;
       } catch (error) {
-        status.textContent = error && error.message && /16-megapixel|validation is not supported/i.test(error.message) ? error.message : 'Could not create the PDF. Please use valid JPG or PNG images.';
+        status.textContent = error && error.message && /16-megapixel|80-megapixel|validation is not supported/i.test(error.message) ? error.message : 'Could not create the PDF. Please use valid JPG or PNG images.';
+      } finally {
+        imagePdfInProgress = false;
+        if (convertButton) { convertButton.disabled = false; convertButton.textContent = 'Convert & Download PDF'; }
       }
     }
 
