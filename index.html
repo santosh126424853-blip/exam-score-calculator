@@ -429,83 +429,17 @@
     @media(prefers-reduced-motion:reduce) { .tool-card,.tool-card:after { transition:none !important; } }
 
   </style>
-</head>
+<style id="eg-responsive-redesign">
+.eg-site-header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.97);border-bottom:1px solid #e2e9f2;box-shadow:0 4px 18px rgba(22,45,78,.055);backdrop-filter:blur(12px)}.eg-header-inner{width:100%;max-width:78rem;min-height:64px;margin:auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}.eg-brand{display:inline-flex;align-items:center;gap:10px;border:0;background:transparent;color:#142b4b;font-size:1.22rem;font-weight:850;letter-spacing:-.045em;cursor:pointer}.eg-brand>span:last-child>span,.eg-footer-brand strong span{color:#2864d8}.eg-brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#2457d6,#0b9f9a);color:#fff;font-size:1.15rem;box-shadow:0 5px 14px rgba(36,87,214,.2)}.eg-primary-nav{display:flex;align-items:center;gap:10px}.eg-primary-nav button,.eg-primary-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid #dfe7f2;border-radius:10px;background:#fff;color:#28415f;font-size:.84rem;font-weight:750;text-decoration:none;cursor:pointer}.eg-primary-nav a{border-color:#2457d6;background:#2457d6;color:#fff}
+#home-view{display:flex;flex-direction:column;gap:22px}.eg-compact-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 20px;border:1px solid #dfe8f4;border-radius:15px;background:linear-gradient(110deg,#f2f6ff,#f4fbfa)}.eg-intro-kicker{color:#3263b9;font-size:.62rem;font-weight:850;letter-spacing:.11em}.eg-compact-intro h1{margin:4px 0 3px;color:#172f4f;font-size:clamp(1.25rem,2.5vw,1.8rem);font-weight:850;line-height:1.2;letter-spacing:-.04em}.eg-compact-intro p{margin:0;color:#64758d;font-size:.78rem;line-height:1.5}.eg-intro-trust{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.eg-intro-trust span{padding:6px 9px;border:1px solid #dce8e9;border-radius:999px;background:#fff;color:#38736d;font-size:.65rem;font-weight:700;white-space:nowrap}
+.eg-section-heading{margin:0 .1rem !important;align-items:flex-end}.eg-category-list{display:grid;gap:26px;width:100%;scroll-margin-top:82px}.eg-tool-category{min-width:0}.eg-category-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 11px}.eg-category-heading h2{margin:0;color:#1b3556;font-size:1.02rem;font-weight:850}.eg-category-heading p{margin:3px 0 0;color:#77869a;font-size:.72rem}.eg-category-heading>span{padding:5px 9px;border-radius:999px;background:#edf2fa;color:#60738e;font-size:.63rem;font-weight:750}.eg-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;align-items:stretch}.tool-card{position:relative;min-width:0;min-height:158px !important;padding:15px !important;border-radius:14px !important;box-shadow:0 3px 12px rgba(28,52,88,.045) !important;transition:transform .18s,box-shadow .18s}.tool-card:after{display:none !important;content:none !important}.tool-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(31,55,91,.1) !important}.tool-card>div:first-child{width:42px !important;height:42px !important;margin-bottom:10px !important;border-radius:12px !important}.tool-card h2{min-height:0 !important;margin:0 0 5px !important;padding:0 !important;font-size:.88rem !important;line-height:1.3 !important}.tool-card p{margin:0 !important;font-size:.69rem !important;line-height:1.45 !important}
+.eg-category-exam .tool-card{--card-accent:#3769d6;--card-icon-bg:#eaf0ff;background:linear-gradient(150deg,#fff,#f7f9ff) !important}.eg-category-image .tool-card{--card-accent:#8651c8;--card-icon-bg:#f2eaff;background:linear-gradient(150deg,#fff,#fcf8ff) !important}.eg-category-pdf .tool-card{--card-accent:#159477;--card-icon-bg:#e5f6f0;background:linear-gradient(150deg,#fff,#f6fcf9) !important}.eg-category-utility .tool-card{--card-accent:#cf7b32;--card-icon-bg:#fff0df;background:linear-gradient(150deg,#fff,#fffbf6) !important}.tool-card:before{height:3px !important}
+.eg-site-footer{margin-top:42px;background:#fff;border-top:1px solid #e2e9f2}.eg-footer-inner{max-width:78rem;margin:auto;padding:24px 20px 16px;display:grid;grid-template-columns:minmax(190px,1fr) 2fr;gap:18px 28px;align-items:center}.eg-footer-brand strong{color:#173353;font-size:1.05rem;font-weight:850}.eg-footer-brand p{margin:4px 0 0;color:#8491a3;font-size:.7rem}.eg-footer-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 17px}.eg-footer-links button,.eg-footer-links a{padding:4px 0;border:0;background:transparent;color:#64758d;font-size:.72rem;font-weight:650;text-decoration:none;cursor:pointer}.eg-footer-bottom{grid-column:1/-1;padding-top:13px;border-top:1px solid #edf0f5;color:#8793a4;font-size:.67rem}
+@media(max-width:1050px){.eg-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:767px){.eg-header-inner{min-height:56px;padding:8px 14px;gap:8px}.eg-brand{font-size:1.08rem;gap:8px}.eg-brand-mark{width:34px;height:34px}.eg-primary-nav{gap:7px}.eg-primary-nav button,.eg-primary-nav a{min-height:36px;padding:0 11px;font-size:.74rem}.eg-compact-intro{display:block;padding:13px 14px}.eg-intro-kicker{font-size:.56rem}.eg-compact-intro h1{font-size:1.25rem}.eg-compact-intro p{font-size:.7rem}.eg-intro-trust{justify-content:flex-start;margin-top:9px;gap:5px}.eg-intro-trust span{padding:5px 7px;font-size:.59rem}.eg-category-list{gap:21px}.eg-category-heading{margin-bottom:9px}.eg-category-heading h2{font-size:.94rem}.eg-category-heading p{font-size:.65rem}.eg-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tool-card{min-height:132px !important;padding:11px !important;border-radius:12px !important}.tool-card>div:first-child{width:36px !important;height:36px !important;margin-bottom:8px !important;font-size:1.1rem !important}.tool-card h2{font-size:.76rem !important;line-height:1.28 !important}.tool-card p{font-size:.62rem !important;line-height:1.38 !important}.eg-footer-inner{grid-template-columns:1fr;gap:12px;padding:19px 15px 13px}.eg-footer-links{justify-content:flex-start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.eg-footer-links button,.eg-footer-links a{text-align:left;font-size:.7rem}.eg-footer-bottom{grid-column:auto;padding-top:10px}}@media(max-width:359px){.eg-primary-nav button,.eg-primary-nav a{padding:0 8px;font-size:.68rem}.eg-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tool-card{padding:9px !important}.tool-card h2{font-size:.71rem !important}.tool-card p{font-size:.59rem !important}}@media(min-width:768px) and (max-width:1050px){.eg-footer-inner{grid-template-columns:1fr}.eg-footer-links{justify-content:flex-start}}@media(prefers-reduced-motion:reduce){.tool-card{transition:none !important}}
+</style></head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- ==================== CLEAN NAVBAR ==================== -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-      <button onclick="goHome()" class="flex items-center gap-2.5" aria-label="ExamGati home">
-        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-extrabold text-base flex items-center justify-center">E</div>
-        <span class="font-extrabold text-lg tracking-tight text-slate-900">Exam<span class="text-indigo-600">Gati</span></span>
-      </button>
-
-      <nav class="hidden md:flex items-center gap-5 text-sm font-semibold text-slate-600" aria-label="Main navigation">
-        <button onclick="goHome()" class="hover:text-indigo-600">Home</button>
-        <div class="relative">
-          <button type="button" id="tools-menu-button" class="eg-tools-menu-trigger inline-flex items-center gap-2" aria-controls="tools-menu-panel" aria-expanded="false" onclick="toggleToolsMenu()">
-            Tools <span aria-hidden="true">▾</span>
-          </button>
-          <div id="tools-menu-panel" class="hidden eg-tools-menu-panel" aria-label="Tools by category">
-            <section class="eg-menu-category eg-menu-exam">
-              <h3><span>🎓</span> Exam &amp; Practice</h3>
-              <button onclick="openTool('score')">Score Calculator</button>
-              <button onclick="openTool('typing')">Typing Test</button>
-              <button onclick="openTool('age')">Age Calculator</button>
-            </section>
-            <section class="eg-menu-category eg-menu-image">
-              <h3><span>🖼️</span> Photo &amp; Image</h3>
-              <button onclick="openTool('resizer')">Photo &amp; Signature Resizer</button>
-              <button onclick="openTool('imgcompress')">Image Compressor</button>
-            </section>
-            <section class="eg-menu-category eg-menu-pdf">
-              <h3><span>📄</span> PDF Tools</h3>
-              <button onclick="openTool('pdfmerge')">PDF Merger</button>
-              <button onclick="openTool('pdfcompress')">PDF Compressor</button>
-              <button onclick="openTool('pdftojpg')">PDF to JPG</button>
-              <button onclick="openTool('pdfsplit')">Split PDF</button>
-              <button onclick="openTool('img2pdf')">Image to PDF</button>
-            </section>
-            <section class="eg-menu-category eg-menu-utility">
-              <h3><span>🧮</span> Calculators &amp; Utilities</h3>
-              <button onclick="openTool('qrcode')">QR Code Generator</button>
-              <button onclick="openTool('gst')">GST Calculator</button>
-              <button onclick="openTool('emi')">EMI Calculator</button>
-              <button onclick="openTool('percentage')">Percentage Calculator</button>
-              <button onclick="openTool('wordcount')">Word Counter</button>
-            </section>
-          </div>
-        </div>
-      </nav>
-
-      <button type="button" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 bg-white text-slate-700" aria-label="Open navigation menu" aria-controls="mobile-menu" aria-expanded="false" onclick="toggleMobileMenu()" id="mobile-menu-button">
-        <span aria-hidden="true" class="text-xl">☰</span>
-      </button>
-      <nav id="mobile-menu" class="hidden md:hidden w-full gap-3 pt-2" style="flex-basis:100%" aria-label="Mobile navigation">
-        <button type="button" onclick="goHome();closeMobileMenu()" class="eg-mobile-home">← All Tools</button>
-        <section class="eg-mobile-category eg-menu-exam">
-          <h3>🎓 Exam &amp; Practice</h3>
-          <button onclick="openTool('score')">Score Calculator</button><button onclick="openTool('typing')">Typing Test</button><button onclick="openTool('age')">Age Calculator</button>
-        </section>
-        <section class="eg-mobile-category eg-menu-image">
-          <h3>🖼️ Photo &amp; Image</h3>
-          <button onclick="openTool('resizer')">Photo &amp; Signature Resizer</button><button onclick="openTool('imgcompress')">Image Compressor</button>
-        </section>
-        <section class="eg-mobile-category eg-menu-pdf">
-          <h3>📄 PDF Tools</h3>
-          <button onclick="openTool('pdfmerge')">PDF Merger</button><button onclick="openTool('pdfcompress')">PDF Compressor</button><button onclick="openTool('pdftojpg')">PDF to JPG</button><button onclick="openTool('pdfsplit')">Split PDF</button><button onclick="openTool('img2pdf')">Image to PDF</button>
-        </section>
-        <section class="eg-mobile-category eg-menu-utility">
-          <h3>🧮 Calculators &amp; Utilities</h3>
-          <button onclick="openTool('qrcode')">QR Code Generator</button><button onclick="openTool('gst')">GST Calculator</button><button onclick="openTool('emi')">EMI Calculator</button><button onclick="openTool('percentage')">Percentage Calculator</button><button onclick="openTool('wordcount')">Word Counter</button>
-        </section>
-      </nav>
-
-      <a href="https://t.me/examgati" target="_blank" rel="noopener" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
-        Telegram
-      </a>
-    </div>
-  </header>
+  <!-- Responsive header --><header class="eg-site-header"><div class="eg-header-inner"><button onclick="goHome()" class="eg-brand" aria-label="ExamGati home"><span class="eg-brand-mark">E</span><span>Exam<span>Gati</span></span></button><nav class="eg-primary-nav" aria-label="Main navigation"><button type="button" onclick="goHome();document.getElementById('tools-grid').scrollIntoView({behavior:'smooth',block:'start'});">All Tools</button><a href="https://t.me/examgati" target="_blank" rel="noopener">Telegram</a></nav></div></header>
 
   <!-- ==================== MAIN ==================== -->
   <main class="max-w-5xl w-full mx-auto px-4 py-8 flex-1">
@@ -519,80 +453,62 @@
 
     <!-- ==================== HOME VIEW (COMPACT & ZERO CLUTTER) ==================== -->
     <section id="home-view" class="space-y-8">
-      <!-- Premium Hero -->
-      <div class="eg-hero">
-        <div class="eg-hero-glow eg-glow-one"></div>
-        <div class="eg-hero-glow eg-glow-two"></div>
-        <div class="eg-hero-content">
-          <div class="eg-eyebrow"><span class="eg-live-dot"></span> SIMPLE TOOLS. SMARTER EXAM PREPARATION.</div>
-          <h1>Everything you need for your <span>exam journey.</span></h1>
-          <p class="eg-hero-copy">Free, easy-to-use tools for exam forms, answer keys, photos, PDFs and everyday calculations — all in one place.</p>
-          <div class="eg-hero-points">
-            <span><b>✓</b> 100% free to use</span>
-            <span><b>✓</b> No sign-up required</span>
-            <span><b>✓</b> Files are processed in your browser</span>
-          </div>
-        </div>
-      </div>
-
+      <!-- Compact introduction --><div class="eg-compact-intro"><div><span class="eg-intro-kicker">SIMPLE TOOLS. SMARTER EXAM PREPARATION.</span><h1>All Student Tools in One Place</h1><p>Free, easy-to-use tools for exam forms, photos, PDFs and everyday calculations.</p></div><div class="eg-intro-trust"><span>✓ Free to use</span><span>✓ No sign-up</span><span>✓ Browser-based processing</span></div></div>
       <div class="eg-section-heading">
-        <div><span class="eg-section-kicker">YOUR DIGITAL EXAM TOOLKIT</span><h2>Free tools, made useful.</h2><p>Choose a tool and get started in seconds.</p></div>
+        <div><span class="eg-section-kicker">YOUR DIGITAL EXAM TOOLKIT</span><h2>Explore all tools</h2><p>Choose a category and open any tool.</p></div>
         <span class="eg-tool-count"><b>15</b> FREE TOOLS</span>
       </div>
 
       <!-- Clean 6-Card Grid -->
-      <div id="tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- 1. Score Calculator -->
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('score');}" onclick="openTool('score')" data-name="score calculator answer key pdf link compare marks" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+      <div id="tools-grid" class="eg-category-list">
+<section class="eg-tool-category eg-category-exam"><div class="eg-category-heading"><div><h2>Exam & Practice</h2><p>Exam preparation and practice tools</p></div><span>3 tools</span></div><div class="eg-category-grid">
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('score');}" onclick="openTool('score')" data-name="score calculator answer key pdf link compare marks" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
           <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-indigo-600 group-hover:text-white transition">📊</div>
           <h2 class="text-base font-bold text-slate-900 mb-1">Score Calculator</h2>
           <p class="text-xs text-slate-500 leading-relaxed">Check marks via Answer Key Link, PDF/HTML file, or 2-Key comparison.</p>
         </div>
-
-        <!-- 2. Photo & Signature Resizer -->
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('resizer');}" onclick="openTool('resizer')" data-name="photo signature resizer kb px ssc rrb mpesb" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
-          <div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-violet-600 group-hover:text-white transition">📸</div>
-          <h2 class="text-base font-bold text-slate-900 mb-1">Photo & Signature Resizer</h2>
-          <p class="text-xs text-slate-500 leading-relaxed">Resize image width, height & exact KB with SSC & RRB presets.</p>
-        </div>
-
-        <!-- 3. PDF Merger -->
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdfmerge');}" onclick="openTool('pdfmerge')" data-name="pdf merger combine join files" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
-          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-emerald-600 group-hover:text-white transition">📑</div>
-          <h2 class="text-base font-bold text-slate-900 mb-1">PDF Merger</h2>
-          <p class="text-xs text-slate-500 leading-relaxed">Combine multiple PDF documents into a single file offline.</p>
-        </div>
-
-        <!-- 4. Image to PDF -->
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('img2pdf');}" onclick="openTool('img2pdf')" data-name="image to pdf jpg png converter marksheet" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
-          <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-sky-600 group-hover:text-white transition">📄</div>
-          <h2 class="text-base font-bold text-slate-900 mb-1">Image to PDF</h2>
-          <p class="text-xs text-slate-500 leading-relaxed">Convert JPG & PNG certificates or marksheets into one PDF.</p>
-        </div>
-
-        <!-- 5. Age Calculator -->
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('age');}" onclick="openTool('age')" data-name="age calculator dob cutoff date ssc rrb upsc" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
-          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-amber-600 group-hover:text-white transition">🎂</div>
-          <h2 class="text-base font-bold text-slate-900 mb-1">Age Calculator</h2>
-          <p class="text-xs text-slate-500 leading-relaxed">Find exact Years, Months & Days on any exam cut-off date.</p>
-        </div>
-
-        <!-- 6. Typing Test -->
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('typing');}" onclick="openTool('typing')" data-name="typing speed test wpm accuracy ssc cpct" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('typing');}" onclick="openTool('typing')" data-name="typing speed test wpm accuracy ssc cpct" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
           <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">⌨️</div>
           <h2 class="text-base font-bold text-slate-900 mb-1">Typing Test</h2>
           <p class="text-xs text-slate-500 leading-relaxed">Practice 1, 2 & 5-minute typing drills with live WPM & accuracy.</p>
         </div>
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('imgcompress');}" onclick="openTool('imgcompress')" data-name="image compressor compress jpg png webp photo size" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-cyan-600 group-hover:text-white transition">🗜️</div><h2 class="text-base font-bold text-slate-900 mb-1">Image Compressor</h2><p class="text-xs text-slate-500 leading-relaxed">Reduce image file size in your browser.</p></div>
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdfcompress');}" onclick="openTool('pdfcompress')" data-name="pdf compressor reduce pdf file size" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-blue-600 group-hover:text-white transition">📉</div><h2 class="text-base font-bold text-slate-900 mb-1">PDF Compressor</h2><p class="text-xs text-slate-500 leading-relaxed">Create a lower-size, image-based PDF.</p></div>
-         <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdftojpg');}" onclick="openTool('pdftojpg')" data-name="pdf to jpg convert pdf page to image jpeg" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">🖼️</div><h2 class="text-base font-bold text-slate-900 mb-1">PDF to JPG</h2><p class="text-xs text-slate-500 leading-relaxed">Convert any selected PDF page into a JPG image.</p></div>
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdfsplit');}" onclick="openTool('pdfsplit')" data-name="split pdf extract pages" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-orange-600 group-hover:text-white transition">✂️</div><h2 class="text-base font-bold text-slate-900 mb-1">Split PDF</h2><p class="text-xs text-slate-500 leading-relaxed">Extract selected pages from a PDF.</p></div>
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('qrcode');}" onclick="openTool('qrcode')" data-name="qr code generator url text wifi" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-violet-600 group-hover:text-white transition">▦</div><h2 class="text-base font-bold text-slate-900 mb-1">QR Code Generator</h2><p class="text-xs text-slate-500 leading-relaxed">Make a QR code from text or a link.</p></div>
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('gst');}" onclick="openTool('gst')" data-name="gst calculator add remove tax cgst sgst igst" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-emerald-600 group-hover:text-white transition">🧾</div><h2 class="text-base font-bold text-slate-900 mb-1">GST Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Calculate GST-inclusive and exclusive amounts.</p></div>
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('emi');}" onclick="openTool('emi')" data-name="emi calculator loan monthly installment" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-amber-600 group-hover:text-white transition">🏦</div><h2 class="text-base font-bold text-slate-900 mb-1">EMI Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Estimate monthly loan instalments.</p></div>
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('percentage');}" onclick="openTool('percentage')" data-name="percentage calculator marks percentage increase decrease" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-pink-50 text-pink-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-pink-600 group-hover:text-white transition">％</div><h2 class="text-base font-bold text-slate-900 mb-1">Percentage Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Calculate percentages and percentage change.</p></div>
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('wordcount');}" onclick="openTool('wordcount')" data-name="word character counter count text lines" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">📝</div><h2 class="text-base font-bold text-slate-900 mb-1">Word & Character Counter</h2><p class="text-xs text-slate-500 leading-relaxed">Count words, characters and lines instantly.</p></div>
-      </div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('age');}" onclick="openTool('age')" data-name="age calculator dob cutoff date ssc rrb upsc" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-amber-600 group-hover:text-white transition">🎂</div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">Age Calculator</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Find exact Years, Months & Days on any exam cut-off date.</p>
+        </div>
+</div></section>
+<section class="eg-tool-category eg-category-image"><div class="eg-category-heading"><div><h2>Photo & Image</h2><p>Resize and compress your images</p></div><span>2 tools</span></div><div class="eg-category-grid">
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('resizer');}" onclick="openTool('resizer')" data-name="photo signature resizer kb px ssc rrb mpesb" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+          <div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-violet-600 group-hover:text-white transition">📸</div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">Photo & Signature Resizer</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Resize image width, height & exact KB with SSC & RRB presets.</p>
+        </div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('imgcompress');}" onclick="openTool('imgcompress')" data-name="image compressor compress jpg png webp photo size" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-cyan-600 group-hover:text-white transition">🗜️</div><h2 class="text-base font-bold text-slate-900 mb-1">Image Compressor</h2><p class="text-xs text-slate-500 leading-relaxed">Reduce image file size in your browser.</p></div>
+</div></section>
+<section class="eg-tool-category eg-category-pdf"><div class="eg-category-heading"><div><h2>PDF Tools</h2><p>Merge, split and convert PDF files</p></div><span>5 tools</span></div><div class="eg-category-grid">
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdfmerge');}" onclick="openTool('pdfmerge')" data-name="pdf merger combine join files" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-emerald-600 group-hover:text-white transition">📑</div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">PDF Merger</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Combine multiple PDF documents into a single file offline.</p>
+        </div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdfcompress');}" onclick="openTool('pdfcompress')" data-name="pdf compressor reduce pdf file size" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-blue-600 group-hover:text-white transition">📉</div><h2 class="text-base font-bold text-slate-900 mb-1">PDF Compressor</h2><p class="text-xs text-slate-500 leading-relaxed">Create a lower-size, image-based PDF.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdftojpg');}" onclick="openTool('pdftojpg')" data-name="pdf to jpg convert pdf page to image jpeg" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">🖼️</div><h2 class="text-base font-bold text-slate-900 mb-1">PDF to JPG</h2><p class="text-xs text-slate-500 leading-relaxed">Convert any selected PDF page into a JPG image.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdfsplit');}" onclick="openTool('pdfsplit')" data-name="split pdf extract pages" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-orange-600 group-hover:text-white transition">✂️</div><h2 class="text-base font-bold text-slate-900 mb-1">Split PDF</h2><p class="text-xs text-slate-500 leading-relaxed">Extract selected pages from a PDF.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('img2pdf');}" onclick="openTool('img2pdf')" data-name="image to pdf jpg png converter marksheet" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group">
+          <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-sky-600 group-hover:text-white transition">📄</div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">Image to PDF</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Convert JPG & PNG certificates or marksheets into one PDF.</p>
+        </div>
+</div></section>
+<section class="eg-tool-category eg-category-utility"><div class="eg-category-heading"><div><h2>Calculators & Utilities</h2><p>Quick calculations and everyday utilities</p></div><span>5 tools</span></div><div class="eg-category-grid">
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('qrcode');}" onclick="openTool('qrcode')" data-name="qr code generator url text wifi" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-violet-600 group-hover:text-white transition">▦</div><h2 class="text-base font-bold text-slate-900 mb-1">QR Code Generator</h2><p class="text-xs text-slate-500 leading-relaxed">Make a QR code from text or a link.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('gst');}" onclick="openTool('gst')" data-name="gst calculator add remove tax cgst sgst igst" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-emerald-600 group-hover:text-white transition">🧾</div><h2 class="text-base font-bold text-slate-900 mb-1">GST Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Calculate GST-inclusive and exclusive amounts.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('emi');}" onclick="openTool('emi')" data-name="emi calculator loan monthly installment" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-amber-600 group-hover:text-white transition">🏦</div><h2 class="text-base font-bold text-slate-900 mb-1">EMI Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Estimate monthly loan instalments.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('percentage');}" onclick="openTool('percentage')" data-name="percentage calculator marks percentage increase decrease" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-pink-50 text-pink-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-pink-600 group-hover:text-white transition">％</div><h2 class="text-base font-bold text-slate-900 mb-1">Percentage Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Calculate percentages and percentage change.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('wordcount');}" onclick="openTool('wordcount')" data-name="word character counter count text lines" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group"><div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">📝</div><h2 class="text-base font-bold text-slate-900 mb-1">Word & Character Counter</h2><p class="text-xs text-slate-500 leading-relaxed">Count words, characters and lines instantly.</p></div>
+</div></section>
+</div>
 
       <section class="eg-trust-strip" aria-label="Why use ExamGati">
         <div><span>⚡</span><strong>Quick results</strong><small>Simple steps, no confusion</small></div>
@@ -866,21 +782,7 @@
 
   </main>
 
-  <!-- ==================== MINIMAL FOOTER ==================== -->
-  <footer class="bg-white border-t border-slate-200 mt-12">
-    <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <div>© 2026 <strong class="text-slate-700">ExamGati</strong> • examgati.pages.dev</div>
-      <div class="flex flex-wrap justify-center gap-4 font-medium">
-        <button onclick="openLegal('about')" class="hover:text-indigo-600">About</button>
-        <button onclick="openLegal('privacy')" class="hover:text-indigo-600">Privacy Policy</button>
-        <button onclick="openLegal('disclaimer')" class="hover:text-indigo-600">Disclaimer</button>
-        <button onclick="openLegal('contact')" class="hover:text-indigo-600">Contact</button>
-        <button onclick="openLegal('terms')" class="hover:text-indigo-600">Terms</button>
-        <a href="https://t.me/examgati" target="_blank" rel="noopener" class="hover:text-indigo-600">Telegram</a>
-      </div>
-    </div>
-  </footer>
-
+  <!-- Responsive footer --><footer class="eg-site-footer"><div class="eg-footer-inner"><div class="eg-footer-brand"><strong>Exam<span>Gati</span></strong><p>Simple tools. Smarter exam preparation.</p></div><nav class="eg-footer-links" aria-label="Footer navigation"><button onclick="openLegal('about')">About</button><button onclick="openLegal('privacy')">Privacy Policy</button><button onclick="openLegal('disclaimer')">Disclaimer</button><button onclick="openLegal('contact')">Contact</button><button onclick="openLegal('terms')">Terms</button><a href="https://t.me/examgati" target="_blank" rel="noopener">Telegram</a></nav><div class="eg-footer-bottom">© 2026 ExamGati <span>•</span> All rights reserved</div></div></footer>
   <!-- ==================== SCRIPTS ==================== -->
   <script>
     window.addEventListener('DOMContentLoaded', () => {
