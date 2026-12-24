@@ -1079,17 +1079,23 @@
       document.getElementById('rz-h').value = h;
       document.getElementById('rz-kb').value = kb;
     }
+    let photoResizeBusy = false;
     async function resizeImage() {
+      if (photoResizeBusy) return;
       const file=document.getElementById('rz-file').files[0],w=Number(document.getElementById('rz-w').value),h=Number(document.getElementById('rz-h').value),maxKB=Number(document.getElementById('rz-kb').value),status=document.getElementById('rz-status');
       if(!file){status.textContent='Please choose a photo or signature first.';return;}
       const name=file.name.toLowerCase(),type=(file.type||'').toLowerCase();
+      const extensionMatchesType = !type || (type === 'image/jpeg' && /\.jpe?g$/i.test(name)) || (type === 'image/png' && name.endsWith('.png')) || (type === 'image/webp' && name.endsWith('.webp'));
       const validType = ['image/jpeg','image/png','image/webp'].includes(type);
       const validExtension = /\.(jpe?g|png|webp)$/i.test(name);
-      if((type && !validType) || !validExtension){status.textContent='Please choose a matching JPG, PNG or WebP image file.';return;}
+      if((type && !validType) || !validExtension || !extensionMatchesType){status.textContent='Please choose a matching JPG, PNG or WebP image file.';return;}
       if(file.size>40*1024*1024){status.textContent='Image is over 40 MB. Choose a smaller file.';return;}
       if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>5000||h>5000){status.textContent='Enter valid width and height (1–5000 px).';return;}
       if(!Number.isFinite(maxKB)||maxKB<1||maxKB>10240){status.textContent='Enter a maximum file size from 1 to 10,240 KB.';return;}
       if(w*h>16000000){status.textContent='Output dimensions are too large. Keep the total below 16 megapixels.';return;}
+      photoResizeBusy = true;
+      const actionButton = document.querySelector('#tool-resizer button[onclick="resizeImage()"]');
+      if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Resizing…'; }
       status.textContent='Preparing your resized image…';
       const img=new Image(),url=URL.createObjectURL(file);let canvas=null;
       try{
@@ -1115,7 +1121,11 @@
         document.getElementById('rz-result').classList.remove('hidden');
         status.textContent=actualKB>maxKB?'Image resized, but target KB could not be reached. Try smaller dimensions.':'Image resized successfully. Download is ready.';
       }catch(error){status.textContent=error.message==='Image could not be opened'?'This image could not be opened. Please try another file.':'Image resize failed. The image may be too large or unsupported.';}
-      finally{URL.revokeObjectURL(url);if(canvas){canvas.width=1;canvas.height=1;}}
+      finally{
+        URL.revokeObjectURL(url);if(canvas){canvas.width=1;canvas.height=1;}
+        photoResizeBusy = false;
+        if (actionButton) { actionButton.disabled = false; actionButton.textContent = 'Resize Image'; }
+      }
     }
 
     // Ordered file queues for PDF tools
@@ -1600,18 +1610,24 @@
       a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
+    let imageCompressBusy = false;
     async function compressImageTool() {
+      if (imageCompressBusy) return;
       const file=document.getElementById('ic-file').files[0],status=document.getElementById('ic-status');
       if(!file){status.textContent='Please select an image first.';return;}
       const name=file.name.toLowerCase(),type=(file.type||'').toLowerCase();
+      const extensionMatchesType = !type || (type === 'image/jpeg' && /\.jpe?g$/i.test(name)) || (type === 'image/png' && name.endsWith('.png')) || (type === 'image/webp' && name.endsWith('.webp'));
       const validType = ['image/jpeg','image/png','image/webp'].includes(type);
       const validExtension = /\.(jpe?g|png|webp)$/i.test(name);
-      if((type && !validType) || !validExtension){status.textContent='Please select a matching JPG, PNG or WebP image file.';return;}
+      if((type && !validType) || !validExtension || !extensionMatchesType){status.textContent='Please select a matching JPG, PNG or WebP image file.';return;}
       if(file.size>40*1024*1024){status.textContent='Image is over 40 MB. Choose a smaller file.';return;}
       const widthRaw=document.getElementById('ic-width').value.trim(),qualityRaw=document.getElementById('ic-quality').value.trim();
       const maxW=Number(widthRaw),qualityPct=Number(qualityRaw);
       if(widthRaw===''||!Number.isInteger(maxW)||maxW<1||maxW>10000){status.textContent='Enter a maximum width from 1 to 10,000 pixels.';return;}
       if(qualityRaw===''||!Number.isFinite(qualityPct)||qualityPct<10||qualityPct>95){status.textContent='Enter image quality from 10% to 95%.';return;}
+      imageCompressBusy = true;
+      const actionButton = document.querySelector('#tool-imgcompress button[onclick="compressImageTool()"]');
+      if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Compressing…'; }
       status.textContent='Compressing image…';
       const url=URL.createObjectURL(file),img=new Image();
       let canvas=null;
@@ -1633,7 +1649,11 @@
         const change=(1-blob.size/file.size)*100;
         status.textContent='Original '+(file.size/1024).toFixed(1)+' KB · Output '+(blob.size/1024).toFixed(1)+' KB · '+(change>=0?change.toFixed(1)+'% smaller':Math.abs(change).toFixed(1)+'% larger')+' · '+canvas.width+'×'+canvas.height+' px. JPG output; transparency becomes white.';
       }catch(error){status.textContent=error.message==='Image could not be opened'?'This image could not be opened. Please try another file.':'Image compression failed. Try a smaller image or lower width.';}
-      finally{URL.revokeObjectURL(url);if(canvas){canvas.width=1;canvas.height=1;}}
+      finally{
+        URL.revokeObjectURL(url);if(canvas){canvas.width=1;canvas.height=1;}
+        imageCompressBusy = false;
+        if (actionButton) { actionButton.disabled = false; actionButton.textContent = 'Compress image'; }
+      }
     }
 
      let pdfToJpgBusy = false;
