@@ -503,18 +503,21 @@
 
       </div>
 
-      <section class="eg-about-section eg-about-combined">
-        <div class="eg-about-copy"><span class="eg-section-kicker">MADE FOR EVERYDAY TASKS</span><h2>Less time on paperwork.<br><span>More time for your goals.</span></h2><p>From checking your expected score to preparing documents for an application, ExamGati brings useful tools together. Use them for free, whenever you need them.</p></div>
+      <section class="eg-about-section eg-about-combined" aria-label="About ExamGati">
+        <div class="eg-about-copy">
+          <h2>Useful tools for everyday needs.</h2>
+          <p>ExamGati makes everyday tasks easier — from checking scores to preparing photos and PDFs.</p>
+        </div>
         <div class="eg-trust-strip" aria-label="Why use ExamGati">
           <div><span>⚡</span><strong>Fast &amp; Easy</strong></div>
-          <div><span>🔒</span><strong>Privacy-minded</strong></div>
           <div><span>📱</span><strong>Mobile Friendly</strong></div>
+          <div><span>🔒</span><strong>Privacy-minded</strong></div>
         </div>
-        <div class="eg-how-heading">How to use</div>
-        <div class="eg-about-list">
-          <div><span>01</span><p><strong>Pick a tool</strong><small>Choose the utility you need.</small></p></div>
-          <div><span>02</span><p><strong>Add your details</strong><small>Upload a file or enter details.</small></p></div>
-          <div><span>03</span><p><strong>Get your result</strong><small>Download or use your result.</small></p></div>
+        <div class="eg-how-row" aria-label="How to use ExamGati">
+          <strong>How to use</strong>
+          <span><b>01</b> Choose a tool</span><i>→</i>
+          <span><b>02</b> Enter details</span><i>→</i>
+          <span><b>03</b> Get results</span>
         </div>
       </section>
 
@@ -1979,32 +1982,33 @@
 @media(max-width:767px){#home-view{gap:11px!important}#tools-grid.eg-tools-unified-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}#tools-grid .tool-card{min-height:128px!important;padding:10px!important}}
 @media(max-width:359px){#tools-grid.eg-tools-unified-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}#tools-grid .tool-card{min-height:122px!important;padding:9px!important}}
 
-    /* Combined homepage promo, benefits and quick-start steps. */
-    .eg-about-combined { display:grid;grid-template-columns:minmax(0,1fr);gap:1.15rem;margin-top:1.4rem; }
-    .eg-about-combined .eg-about-copy { max-width:760px; }
-    .eg-about-combined .eg-about-copy h2 { margin:.45rem 0 .55rem; }
-    .eg-about-combined .eg-about-copy p { max-width:720px;margin:0; }
-    .eg-about-combined .eg-trust-strip { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:0;padding:.75rem 0;border:0;border-top:1px solid #e4ebf4;border-bottom:1px solid #e4ebf4;border-radius:0;background:transparent; }
-    .eg-about-combined .eg-trust-strip > div { display:flex;align-items:center;gap:.55rem;padding:.3rem .5rem; }
-    .eg-about-combined .eg-trust-strip > div > span { flex:0 0 2rem;width:2rem;height:2rem;border-radius:.65rem; }
+    /* Compact homepage intro, benefits and usage flow. */
+    .eg-about-combined { display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem;margin-top:1.25rem;padding:1.25rem 1.4rem; }
+    .eg-about-combined .eg-about-copy { max-width:780px; }
+    .eg-about-combined .eg-about-copy h2 { margin:0 0 .4rem;font-size:1.35rem;line-height:1.25;letter-spacing:-.025em; }
+    .eg-about-combined .eg-about-copy p { max-width:720px;margin:0;font-size:.88rem;line-height:1.6; }
+    .eg-about-combined .eg-trust-strip { display:flex;align-items:center;flex-wrap:wrap;gap:.55rem 1.5rem;margin:0;padding:.65rem 0;border:0;border-top:1px solid #e4ebf4;border-bottom:1px solid #e4ebf4;border-radius:0;background:transparent; }
+    .eg-about-combined .eg-trust-strip > div { display:flex;align-items:center;gap:.45rem;padding:0; }
+    .eg-about-combined .eg-trust-strip > div > span { display:grid;place-items:center;flex:0 0 1.8rem;width:1.8rem;height:1.8rem;border-radius:.55rem;font-size:1rem; }
     .eg-about-combined .eg-trust-strip strong { font-size:.78rem; }
-    .eg-how-heading { color:#203a5c;font-size:.9rem;font-weight:800;letter-spacing:-.01em;margin-top:.1rem; }
-    .eg-about-combined .eg-about-list { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem; }
-    .eg-about-combined .eg-about-list > div { min-width:0;min-height:76px;padding:.7rem .8rem;gap:.65rem; }
-    .eg-about-combined .eg-about-list > div > span { display:grid;place-items:center;flex:0 0 2rem;width:2rem;height:2rem;border-radius:.65rem;background:#edf3ff;font-size:.75rem; }
-    .eg-about-combined .eg-about-list strong { font-size:.76rem; }
-    .eg-about-combined .eg-about-list small { font-size:.66rem;line-height:1.45; }
+    .eg-how-row { display:flex;align-items:center;flex-wrap:wrap;gap:.55rem .8rem;color:#52647a;font-size:.76rem; }
+    .eg-how-row > strong { color:#203a5c;font-size:.82rem;margin-right:.25rem; }
+    .eg-how-row > span { display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap; }
+    .eg-how-row b { display:grid;place-items:center;width:1.55rem;height:1.55rem;border-radius:.5rem;background:#edf3ff;color:#315c9b;font-size:.68rem; }
+    .eg-how-row i { color:#9aa9ba;font-style:normal; }
     @media(max-width:767px) {
-      .eg-about-combined { gap:.9rem;padding:1.15rem; }
-      .eg-about-combined .eg-trust-strip { gap:.2rem;padding:.6rem 0; }
-      .eg-about-combined .eg-trust-strip > div { flex-direction:column;justify-content:center;gap:.3rem;padding:.35rem .1rem;text-align:center; }
-      .eg-about-combined .eg-trust-strip strong { font-size:.65rem; }
-      .eg-about-combined .eg-about-list { grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem; }
-      .eg-about-combined .eg-about-list > div { display:flex;flex-direction:column;align-items:flex-start;min-height:104px;padding:.55rem .45rem;gap:.4rem; }
-      .eg-about-combined .eg-about-list p { min-width:0; }
-      .eg-about-combined .eg-about-list strong { font-size:.68rem; }
-      .eg-about-combined .eg-about-list small { font-size:.59rem; }
+      .eg-about-combined { gap:.7rem;padding:1rem; }
+      .eg-about-combined .eg-about-copy h2 { font-size:1.12rem; }
+      .eg-about-combined .eg-about-copy p { font-size:.8rem; }
+      .eg-about-combined .eg-trust-strip { justify-content:space-between;gap:.5rem;padding:.55rem 0; }
+      .eg-about-combined .eg-trust-strip > div { gap:.3rem; }
+      .eg-about-combined .eg-trust-strip > div > span { flex-basis:1.55rem;width:1.55rem;height:1.55rem;font-size:.9rem; }
+      .eg-about-combined .eg-trust-strip strong { font-size:.67rem; }
+      .eg-how-row { gap:.45rem .55rem;font-size:.68rem; }
+      .eg-how-row > strong { flex-basis:100%;font-size:.76rem; }
+      .eg-how-row b { width:1.4rem;height:1.4rem;font-size:.62rem; }
+      .eg-how-row i { font-size:.65rem; }
     }
-</style>
+    </style>
 </body>
 </html>
