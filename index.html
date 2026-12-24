@@ -1392,22 +1392,31 @@
       if (totalBytes > 100 * 1024 * 1024) { status.textContent = 'The selected files total more than 100 MB.'; return; }
       if (!window.PDFLib) { status.textContent = 'PDF service did not load. Check your internet connection and retry.'; return; }
       pdfMergeInProgress = true;
+      const mergeButton = document.querySelector('#tool-pdfmerge button[onclick="mergePDFs()"]');
+      if (mergeButton) { mergeButton.disabled = true; mergeButton.textContent = 'Merging…'; }
       status.textContent = 'Merging ' + pages.length + ' pages in the arranged order…';
+      const loadedSources = new Map();
+      let totalImagePixels = 0;
       try {
-        const mergedPdf = await PDFLib.PDFDocument.create(), loaded = new Map();
+        const mergedPdf = await PDFLib.PDFDocument.create();
         for (const item of pages) {
           const file = item.file, name = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
           if (type === 'application/pdf' || name.endsWith('.pdf')) {
-            let source = loaded.get(file);
-            if (!source) { source = await PDFLib.PDFDocument.load(await file.arrayBuffer()); loaded.set(file, source); }
+            let source = loadedSources.get(file);
+            if (!source) { source = await PDFLib.PDFDocument.load(await file.arrayBuffer()); loadedSources.set(file, source); }
             const [page] = await mergedPdf.copyPages(source, [item.pageIndex]); mergedPdf.addPage(page);
-          } else if (type === 'image/jpeg' || type === 'image/jpg' || name.endsWith('.jpg') || name.endsWith('.jpeg')) {
+          } else if (type === 'image/jpeg' || type === 'image/jpg' || name.endsWith('.jpg') || name.endsWith('.jpeg') || type === 'image/png' || name.endsWith('.png')) {
+            if (!('createImageBitmap' in window)) throw new Error('Image validation is not supported in this browser.');
+            const bitmap = await createImageBitmap(file);
+            const pixelCount = bitmap.width * bitmap.height;
+            bitmap.close();
+            if (!Number.isSafeInteger(pixelCount) || pixelCount > 16000000) throw new Error('An image is larger than the 16-megapixel safety limit.');
+            totalImagePixels += pixelCount;
+            if (totalImagePixels > 80000000) throw new Error('Images exceed the 80-megapixel total safety limit.');
             const bytes = await file.arrayBuffer();
-            const img = await mergedPdf.embedJpg(bytes), page = mergedPdf.addPage([img.width, img.height]);
-            page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
-          } else if (type === 'image/png' || name.endsWith('.png')) {
-            const bytes = await file.arrayBuffer();
-            const img = await mergedPdf.embedPng(bytes), page = mergedPdf.addPage([img.width, img.height]);
+            const isJpeg = type === 'image/jpeg' || type === 'image/jpg' || /\.jpe?g$/i.test(name);
+            const img = isJpeg ? await mergedPdf.embedJpg(bytes) : await mergedPdf.embedPng(bytes);
+            const page = mergedPdf.addPage([img.width, img.height]);
             page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
           } else throw new Error('Unsupported file type');
         }
@@ -1415,9 +1424,13 @@
         downloadBlobTool(blob, 'examgati-merged.pdf');
         status.textContent = 'Success! ' + pages.length + ' pages merged in the arranged order.';
       } catch (error) {
-        status.textContent = 'Could not merge files. Check that PDFs are valid and not password-protected.';
+        status.textContent = error && error.message && /16-megapixel|80-megapixel|validation is not supported/i.test(error.message)
+          ? error.message
+          : 'Could not merge files. Check that PDFs are valid and not password-protected.';
       } finally {
+        loadedSources.clear();
         pdfMergeInProgress = false;
+        if (mergeButton) { mergeButton.disabled = false; mergeButton.textContent = 'Merge & Download PDF'; }
       }
     }
 
