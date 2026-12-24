@@ -453,7 +453,7 @@
 
     <!-- ==================== HOME VIEW (COMPACT & ZERO CLUTTER) ==================== -->
     <section id="home-view" class="space-y-8">
-      <!-- Compact introduction --><div class="eg-compact-intro"><div><span class="eg-intro-kicker">SIMPLE TOOLS. SMARTER EXAM PREPARATION.</span><h1>All Student Tools in One Place</h1><p>Free, easy-to-use tools for exam forms, photos, PDFs and everyday calculations.</p></div><div class="eg-intro-trust"><span>✓ Free to use</span><span>✓ No sign-up</span><span>✓ Browser-based processing</span></div></div>
+      <!-- Compact introduction --><div class="eg-compact-intro"><div><span class="eg-intro-kicker">SIMPLE TOOLS. SMARTER EVERYDAY SOLUTIONS.</span><h1>Smart Tools for Everyday Needs</h1><p>Free online tools for exams, documents, photos, PDFs and everyday calculations — all in one place.</p></div><div class="eg-intro-trust"><span>✓ Free to use</span><span>✓ No sign-up</span><span>✓ Browser-based processing</span></div></div>
       <div class="eg-section-heading">
         <div><span class="eg-section-kicker">YOUR DIGITAL EXAM TOOLKIT</span><h2>Explore all tools</h2><p>Choose a category and open any tool.</p></div>
         <span class="eg-tool-count"><b>15</b> FREE TOOLS</span>
@@ -1931,5 +1931,40 @@
       }
     });
   </script>
+
+<style id="eg-final-polish">
+/* Small, balanced homepage refinement; existing tool logic and card content remain untouched. */
+.eg-compact-intro{padding:14px 18px;gap:14px;background:linear-gradient(110deg,#f5f7ff 0%,#f4fbf9 100%)}
+.eg-compact-intro>div:first-child{min-width:0;flex:1}
+.eg-compact-intro h1{font-size:clamp(1.2rem,2.2vw,1.62rem);letter-spacing:-.035em}
+.eg-compact-intro p{max-width:720px}
+.eg-intro-trust{flex:0 0 auto}
+.eg-section-heading{margin-top:0!important}
+.eg-category-list{gap:22px}
+.eg-category-grid{gap:12px}
+.tool-card{min-height:146px!important}
+.tool-card:after{display:none!important}
+.eg-tools-menu-panel{top:calc(var(--eg-header-height,64px) + 12px);left:50%;transform:translateX(-50%);grid-template-columns:repeat(4,minmax(0,1fr));width:min(1040px,calc(100vw - 32px));gap:10px;padding:12px}
+.eg-menu-category{padding:10px;border-radius:12px}
+.eg-menu-category button{padding:7px 8px;font-size:.74rem}
+.eg-site-footer{margin-top:30px}
+@media(max-width:1050px){.eg-tools-menu-panel{grid-template-columns:repeat(2,minmax(0,1fr));width:min(760px,calc(100vw - 24px));top:68px}}
+@media(max-width:767px){
+ .eg-compact-intro{padding:12px 14px}
+ .eg-compact-intro h1{font-size:1.18rem}
+ .eg-compact-intro p{font-size:.72rem;line-height:1.45}
+ .eg-intro-trust{justify-content:flex-start;margin-top:8px}
+ .eg-category-list{gap:19px}
+ .eg-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .tool-card{min-height:134px!important;padding:11px!important}
+ .eg-tools-menu-panel{top:62px;left:10px;transform:none;width:calc(100vw - 20px);max-height:calc(100dvh - 76px);overflow:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px;border-radius:14px}
+ .eg-menu-category{padding:8px}
+ .eg-menu-category h3{font-size:.72rem}
+ .eg-menu-category button{padding:6px 5px;font-size:.68rem}
+ .eg-footer-inner{padding-top:17px}
+}
+@media(max-width:390px){.eg-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tool-card{min-height:126px!important;padding:9px!important}.tool-card h2{font-size:.73rem!important}.tool-card p{font-size:.6rem!important}}
+@media(prefers-reduced-motion:reduce){.tool-card{transition:none!important}}
+</style>
 </body>
 </html>
