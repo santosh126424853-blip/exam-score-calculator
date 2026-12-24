@@ -358,40 +358,105 @@
     .pm-sortable-ghost{opacity:.28;background:#eaf0ff}.pm-sortable-chosen{border-color:#6488e6;box-shadow:0 0 0 2px #dbe7ff}.pm-sortable-drag{opacity:1!important}
     @media(min-width:700px){.pm-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pm-page-row{padding:13px}.pm-page-row .pm-page-preview{height:190px}}
     @media(min-width:1100px){.pm-page-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-    </style>
+    
+    /* ExamGati refresh: compact hero, category mega-menu and colourful responsive tool cards. */
+    .eg-hero { display:block !important; min-height:0 !important; max-width:920px; margin-inline:auto; padding:clamp(1.35rem,3vw,2.25rem) !important; border-radius:1.55rem !important; }
+    .eg-hero-content { max-width:780px !important; }
+    .eg-hero h1 { font-size:clamp(1.9rem,4vw,2.85rem) !important; margin:.65rem 0 .55rem !important; }
+    .eg-hero-copy { max-width:690px !important; }
+    .eg-hero-points { margin-top:.9rem !important; }
+    .eg-tools-menu-trigger { padding:.7rem .95rem; border:1px solid #dfe6f2; border-radius:.8rem; background:linear-gradient(135deg,#fff,#f5f7ff); color:#263d61; box-shadow:0 4px 12px rgba(40,61,100,.05); }
+    .eg-tools-menu-trigger:hover { border-color:#aebff0; color:#5146c8; }
+    .eg-tools-menu-panel { position:absolute; top:calc(100% + 14px); left:50%; transform:translateX(-50%); z-index:100; display:grid; grid-template-columns:repeat(4,minmax(175px,1fr)); gap:.8rem; width:min( min(920px, calc(100vw - 32px)), 920px); padding:1rem; border:1px solid #dfe6f2; border-radius:1.35rem; background:rgba(255,255,255,.98); box-shadow:0 24px 65px rgba(22,42,79,.18); backdrop-filter:blur(16px); }
+    .eg-tools-menu-panel.hidden { display:none !important; }
+    .eg-menu-category,.eg-mobile-category { min-width:0; padding:.85rem; border:1px solid transparent; border-radius:1rem; }
+    .eg-menu-category h3,.eg-mobile-category h3 { display:flex; align-items:center; gap:.5rem; margin:0 0 .55rem; color:#203858; font-size:.78rem; font-weight:850; letter-spacing:-.01em; }
+    .eg-menu-category h3 span { display:grid; place-items:center; width:1.8rem; height:1.8rem; border-radius:.6rem; background:rgba(255,255,255,.8); font-size:1rem; }
+    .eg-menu-category button,.eg-mobile-category button { display:block; width:100%; padding:.48rem .55rem; border:0; border-radius:.55rem; background:transparent; color:#52637b; text-align:left; font-size:.72rem; line-height:1.35; cursor:pointer; }
+    .eg-menu-category button:hover,.eg-mobile-category button:hover { background:rgba(255,255,255,.82); color:#1d3d6b; }
+    .eg-menu-exam { background:linear-gradient(145deg,#edf3ff,#f7f9ff); border-color:#dce7ff; }
+    .eg-menu-image { background:linear-gradient(145deg,#f4edff,#fbf8ff); border-color:#eadfff; }
+    .eg-menu-pdf { background:linear-gradient(145deg,#eaf8f4,#f6fcfa); border-color:#d8eee7; }
+    .eg-menu-utility { background:linear-gradient(145deg,#fff3e8,#fffaf4); border-color:#f6e4d1; }
+    #mobile-menu { display:none; }
+    #mobile-menu.open { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+    .eg-mobile-home { grid-column:1/-1; padding:.65rem .8rem; border:1px solid #dfe6f2; border-radius:.75rem; background:#f7f9fd; color:#344b6b; text-align:left; font-size:.8rem; font-weight:750; }
+    .eg-mobile-category { padding:.7rem; }
+    .eg-mobile-category h3 { font-size:.72rem; min-height:2rem; }
+    .eg-mobile-category button { padding:.5rem .35rem; font-size:.68rem; overflow-wrap:anywhere; }
+    #tools-grid { display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:1rem !important; align-items:stretch; }
+    .tool-card { display:flex; flex-direction:column; align-items:flex-start; min-width:0; min-height:196px !important; padding:1.25rem !important; border-radius:1.2rem !important; overflow:hidden; isolation:isolate; }
+    .tool-card:before { content:""; position:absolute; z-index:-1; inset:0 0 auto; height:4px; background:var(--card-accent,#4775d8); opacity:.9; }
+    .tool-card:after { top:1.15rem; right:1.15rem; width:1.8rem; height:1.8rem; display:grid; place-items:center; border-radius:.6rem; background:var(--card-icon-bg,#edf3ff); color:var(--card-accent,#4775d8); font-size:.95rem; }
+    .tool-card > div:first-child { width:3.15rem !important; height:3.15rem !important; display:grid; place-items:center; margin-bottom:1rem !important; border-radius:1rem !important; background:var(--card-icon-bg,#edf3ff) !important; color:var(--card-accent,#4775d8) !important; font-size:1.45rem !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 5px 14px rgba(36,58,98,.06); }
+    .tool-card h2 { width:100%; min-height:2.65em; margin:.1rem 0 .35rem !important; padding-right:.2rem; color:#203653 !important; font-size:.94rem !important; line-height:1.35 !important; font-weight:800 !important; }
+    .tool-card p { margin-top:auto; max-width:none !important; color:#718097 !important; font-size:.75rem !important; line-height:1.55 !important; }
+    .tool-card:nth-child(1),.tool-card:nth-child(5),.tool-card:nth-child(6) { --card-accent:#3769d6;--card-icon-bg:#eaf0ff; background:linear-gradient(150deg,#fff,#f7f9ff) !important; }
+    .tool-card:nth-child(2),.tool-card:nth-child(7) { --card-accent:#8651c8;--card-icon-bg:#f2eaff; background:linear-gradient(150deg,#fff,#fcf8ff) !important; }
+    .tool-card:nth-child(3),.tool-card:nth-child(4),.tool-card:nth-child(8),.tool-card:nth-child(9),.tool-card:nth-child(10) { --card-accent:#159477;--card-icon-bg:#e5f6f0; background:linear-gradient(150deg,#fff,#f6fcf9) !important; }
+    .tool-card:nth-child(n+11) { --card-accent:#cf7b32;--card-icon-bg:#fff0df; background:linear-gradient(150deg,#fff,#fffbf6) !important; }
+    .tool-card:hover { transform:translateY(-4px); border-color:color-mix(in srgb,var(--card-accent) 35%,white) !important; box-shadow:0 17px 35px rgba(31,55,91,.11) !important; }
+    .tool-card:focus-visible { outline:3px solid color-mix(in srgb,var(--card-accent) 35%,white); outline-offset:3px; }
+    @media(max-width:1150px) { #tools-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; } .eg-tools-menu-panel { grid-template-columns:repeat(2,minmax(0,1fr)); width:min(760px,calc(100vw - 32px)); } }
+    @media(max-width:767px) {
+      .eg-hero { margin-inline:0; padding:1.35rem 1.15rem !important; }
+      .eg-hero-art { display:none !important; }
+      #tools-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:.75rem !important; }
+      .tool-card { min-height:182px !important; padding:1rem !important; border-radius:1rem !important; }
+      .tool-card h2 { font-size:.86rem !important; }
+      .tool-card p { font-size:.7rem !important; }
+      #mobile-menu { max-height:min(75vh,680px); overflow-y:auto; }
+      header > div { align-items:center; }
+    }
+    @media(max-width:390px) { #tools-grid { grid-template-columns:minmax(0,1fr) !important; } }
+    @media(prefers-reduced-motion:reduce) { .tool-card,.tool-card:after { transition:none !important; } }
+
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <!-- ==================== CLEAN NAVBAR ==================== -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-      <button onclick="goHome()" class="flex items-center gap-2.5">
+      <button onclick="goHome()" class="flex items-center gap-2.5" aria-label="ExamGati home">
         <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-extrabold text-base flex items-center justify-center">E</div>
         <span class="font-extrabold text-lg tracking-tight text-slate-900">Exam<span class="text-indigo-600">Gati</span></span>
       </button>
 
-      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
-        <button onclick="goHome()" class="hover:text-indigo-600">All Tools</button>
-        <button onclick="openTool('score')" class="hover:text-indigo-600">Score Calculator</button>
-        <button onclick="openTool('resizer')" class="hover:text-indigo-600">Photo Resizer</button>
-        <button onclick="openTool('pdfmerge')" class="hover:text-indigo-600">PDF Merger</button>
-        <button onclick="openTool('typing')" class="hover:text-indigo-600">Typing Test</button>
-        <div class="relative group">
-          <button type="button" class="hover:text-indigo-600 inline-flex items-center gap-1" aria-haspopup="true" aria-expanded="false" onclick="const menu=this.nextElementSibling;const open=menu.classList.toggle('hidden')===false;this.setAttribute('aria-expanded',String(open));">
-            More Tools <span aria-hidden="true">▾</span>
+      <nav class="hidden md:flex items-center gap-5 text-sm font-semibold text-slate-600" aria-label="Main navigation">
+        <button onclick="goHome()" class="hover:text-indigo-600">Home</button>
+        <div class="relative">
+          <button type="button" id="tools-menu-button" class="eg-tools-menu-trigger inline-flex items-center gap-2" aria-controls="tools-menu-panel" aria-expanded="false" onclick="toggleToolsMenu()">
+            Tools <span aria-hidden="true">▾</span>
           </button>
-          <div class="hidden absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl group-focus-within:block" role="menu" aria-label="More tools">
-            <button role="menuitem" onclick="openTool('imgcompress')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">Image Compressor</button>
-            <button role="menuitem" onclick="openTool('pdfcompress')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">PDF Compressor</button>
-            <button role="menuitem" onclick="openTool('pdftojpg')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">PDF to JPG</button>
-            <button role="menuitem" onclick="openTool('pdfsplit')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">Split PDF</button>
-            <button role="menuitem" onclick="openTool('img2pdf')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">Image to PDF</button>
-            <button role="menuitem" onclick="openTool('age')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">Age Calculator</button>
-            <button role="menuitem" onclick="openTool('qrcode')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">QR Code Generator</button>
-            <button role="menuitem" onclick="openTool('gst')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">GST Calculator</button>
-            <button role="menuitem" onclick="openTool('emi')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">EMI Calculator</button>
-            <button role="menuitem" onclick="openTool('percentage')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">Percentage Calculator</button>
-            <button role="menuitem" onclick="openTool('wordcount')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">Word Counter</button>
+          <div id="tools-menu-panel" class="hidden eg-tools-menu-panel" aria-label="Tools by category">
+            <section class="eg-menu-category eg-menu-exam">
+              <h3><span>🎓</span> Exam &amp; Practice</h3>
+              <button onclick="openTool('score')">Score Calculator</button>
+              <button onclick="openTool('typing')">Typing Test</button>
+              <button onclick="openTool('age')">Age Calculator</button>
+            </section>
+            <section class="eg-menu-category eg-menu-image">
+              <h3><span>🖼️</span> Photo &amp; Image</h3>
+              <button onclick="openTool('resizer')">Photo &amp; Signature Resizer</button>
+              <button onclick="openTool('imgcompress')">Image Compressor</button>
+            </section>
+            <section class="eg-menu-category eg-menu-pdf">
+              <h3><span>📄</span> PDF Tools</h3>
+              <button onclick="openTool('pdfmerge')">PDF Merger</button>
+              <button onclick="openTool('pdfcompress')">PDF Compressor</button>
+              <button onclick="openTool('pdftojpg')">PDF to JPG</button>
+              <button onclick="openTool('pdfsplit')">Split PDF</button>
+              <button onclick="openTool('img2pdf')">Image to PDF</button>
+            </section>
+            <section class="eg-menu-category eg-menu-utility">
+              <h3><span>🧮</span> Calculators &amp; Utilities</h3>
+              <button onclick="openTool('qrcode')">QR Code Generator</button>
+              <button onclick="openTool('gst')">GST Calculator</button>
+              <button onclick="openTool('emi')">EMI Calculator</button>
+              <button onclick="openTool('percentage')">Percentage Calculator</button>
+              <button onclick="openTool('wordcount')">Word Counter</button>
+            </section>
           </div>
         </div>
       </nav>
@@ -399,23 +464,24 @@
       <button type="button" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 bg-white text-slate-700" aria-label="Open navigation menu" aria-controls="mobile-menu" aria-expanded="false" onclick="toggleMobileMenu()" id="mobile-menu-button">
         <span aria-hidden="true" class="text-xl">☰</span>
       </button>
-      <nav id="mobile-menu" class="hidden md:hidden w-full grid-cols-2 gap-2 pt-2" style="flex-basis:100%" aria-label="Mobile navigation">
-        <button type="button" onclick="goHome();closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm font-semibold">All Tools</button>
-        <button type="button" onclick="openTool('score');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Score Calculator</button>
-        <button type="button" onclick="openTool('resizer');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Photo Resizer</button>
-        <button type="button" onclick="openTool('pdfmerge');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">PDF Merger</button>
-        <button type="button" onclick="openTool('pdfcompress');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">PDF Compressor</button>
-        <button type="button" onclick="openTool('pdftojpg');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">PDF to JPG</button>
-        <button type="button" onclick="openTool('pdfsplit');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Split PDF</button>
-        <button type="button" onclick="openTool('img2pdf');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Image to PDF</button>
-        <button type="button" onclick="openTool('imgcompress');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Image Compressor</button>
-        <button type="button" onclick="openTool('age');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Age Calculator</button>
-        <button type="button" onclick="openTool('typing');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Typing Test</button>
-        <button type="button" onclick="openTool('qrcode');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">QR Code Generator</button>
-        <button type="button" onclick="openTool('gst');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">GST Calculator</button>
-        <button type="button" onclick="openTool('emi');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">EMI Calculator</button>
-        <button type="button" onclick="openTool('percentage');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Percentage Calculator</button>
-        <button type="button" onclick="openTool('wordcount');closeMobileMenu()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm">Word Counter</button>
+      <nav id="mobile-menu" class="hidden md:hidden w-full gap-3 pt-2" style="flex-basis:100%" aria-label="Mobile navigation">
+        <button type="button" onclick="goHome();closeMobileMenu()" class="eg-mobile-home">← All Tools</button>
+        <section class="eg-mobile-category eg-menu-exam">
+          <h3>🎓 Exam &amp; Practice</h3>
+          <button onclick="openTool('score')">Score Calculator</button><button onclick="openTool('typing')">Typing Test</button><button onclick="openTool('age')">Age Calculator</button>
+        </section>
+        <section class="eg-mobile-category eg-menu-image">
+          <h3>🖼️ Photo &amp; Image</h3>
+          <button onclick="openTool('resizer')">Photo &amp; Signature Resizer</button><button onclick="openTool('imgcompress')">Image Compressor</button>
+        </section>
+        <section class="eg-mobile-category eg-menu-pdf">
+          <h3>📄 PDF Tools</h3>
+          <button onclick="openTool('pdfmerge')">PDF Merger</button><button onclick="openTool('pdfcompress')">PDF Compressor</button><button onclick="openTool('pdftojpg')">PDF to JPG</button><button onclick="openTool('pdfsplit')">Split PDF</button><button onclick="openTool('img2pdf')">Image to PDF</button>
+        </section>
+        <section class="eg-mobile-category eg-menu-utility">
+          <h3>🧮 Calculators &amp; Utilities</h3>
+          <button onclick="openTool('qrcode')">QR Code Generator</button><button onclick="openTool('gst')">GST Calculator</button><button onclick="openTool('emi')">EMI Calculator</button><button onclick="openTool('percentage')">Percentage Calculator</button><button onclick="openTool('wordcount')">Word Counter</button>
+        </section>
       </nav>
 
       <a href="https://t.me/examgati" target="_blank" rel="noopener" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
@@ -444,23 +510,11 @@
           <div class="eg-eyebrow"><span class="eg-live-dot"></span> SIMPLE TOOLS. SMARTER EXAM PREPARATION.</div>
           <h1>Everything you need for your <span>exam journey.</span></h1>
           <p class="eg-hero-copy">Free, easy-to-use tools for exam forms, answer keys, photos, PDFs and everyday calculations — all in one place.</p>
-          <div class="eg-search-wrap">
-            <span aria-hidden="true">⌕</span>
-            <input type="text" id="tool-search" oninput="searchTools(this.value)" placeholder="What do you need help with? Search tools..." aria-label="Search free tools" />
-            <kbd>⌘ K</kbd>
-          </div>
           <div class="eg-hero-points">
             <span><b>✓</b> 100% free to use</span>
             <span><b>✓</b> No sign-up required</span>
             <span><b>✓</b> Files are processed in your browser</span>
           </div>
-        </div>
-        <div class="eg-hero-art" aria-hidden="true">
-          <div class="eg-art-orbit eg-orbit-a"></div>
-          <div class="eg-art-orbit eg-orbit-b"></div>
-          <div class="eg-art-card eg-art-card-main"><span class="eg-art-icon">✦</span><strong>ExamGati</strong><small>Your exam toolkit</small><div class="eg-art-progress"><i></i></div><small>Ready when you are</small></div>
-          <div class="eg-art-card eg-art-card-float eg-float-top"><span>✓</span><div><strong>Quick & simple</strong><small>Get things done faster</small></div></div>
-          <div class="eg-art-card eg-art-card-float eg-float-bottom"><span>⌁</span><div><strong>Privacy first</strong><small>Processed in your browser</small></div></div>
         </div>
       </div>
 
@@ -821,6 +875,30 @@
     let typingInitialized = false, tpTimer = null, tpTimeLeft = 60, tpStarted = false, tpStartedAt = 0;
     const samplePassage = "Consistency and discipline are the true keys to cracking any competitive examination in India. Regular practice, revising previous year questions, and keeping your mind calm during the exam hall will always give you an edge over others.";
 
+    function toggleToolsMenu() {
+      const panel = document.getElementById('tools-menu-panel');
+      const button = document.getElementById('tools-menu-button');
+      const isOpen = panel.classList.toggle('hidden') === false;
+      button.setAttribute('aria-expanded', String(isOpen));
+    }
+    function closeToolsMenu() {
+      const panel = document.getElementById('tools-menu-panel');
+      const button = document.getElementById('tools-menu-button');
+      if (panel) panel.classList.add('hidden');
+      if (button) button.setAttribute('aria-expanded', 'false');
+    }
+    document.addEventListener('click', event => {
+      const panel = document.getElementById('tools-menu-panel');
+      const button = document.getElementById('tools-menu-button');
+      if (panel && button && !panel.contains(event.target) && !button.contains(event.target)) closeToolsMenu();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        closeToolsMenu();
+        closeMobileMenu();
+      }
+    });
+
     function toggleMobileMenu() {
       const menu=document.getElementById('mobile-menu');
       const button=document.getElementById('mobile-menu-button');
@@ -841,6 +919,7 @@
     }
 
     function openTool(id) {
+      closeToolsMenu();
       closeMobileMenu();
       document.getElementById('home-view').style.display = 'none';
       document.getElementById('legal-view').classList.add('hidden');
@@ -870,6 +949,7 @@
     }
 
     function goHome() {
+      closeToolsMenu();
       closeMobileMenu();
       if (typingInitialized) initTypingTest();
       document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
@@ -879,26 +959,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function searchTools(q) {
-      const term = q.toLowerCase().trim();
-      const cards = [...document.querySelectorAll('.tool-card')];
-      let visible = 0;
-      cards.forEach(card => {
-        const hay = ((card.dataset.name || '') + ' ' + card.innerText).toLowerCase();
-        const match = !term || hay.includes(term);
-        card.style.display = match ? '' : 'none';
-        if (match) visible++;
-      });
-      let empty = document.getElementById('tools-empty');
-      if (!empty) {
-        empty = document.createElement('p');
-        empty.id = 'tools-empty';
-        empty.className = 'col-span-full rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500';
-        empty.textContent = 'No tools found. Try another search.';
-        document.getElementById('tools-grid').appendChild(empty);
-      }
-      empty.classList.toggle('hidden', visible > 0);
-    }
 
     // Score Calculator
     function switchScoreTab(tab) {
