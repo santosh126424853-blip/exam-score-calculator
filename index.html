@@ -350,7 +350,7 @@
     .pm-page-row:hover{border-color:#b9c9ed;box-shadow:0 8px 20px rgba(22,43,77,.09)}
     .pm-page-row .pm-page-preview{height:150px;width:100%;background:#f6f8fc;border:1px solid #edf0f5;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
     .pm-page-row .pm-page-preview img{height:100%;width:100%;object-fit:contain}
-    .pm-page-row .pm-drag-handle{position:absolute;top:16px;left:16px;z-index:2;width:34px;height:34px;border:1px solid #dbe3ef;border-radius:9px;background:rgba(255,255,255,.96);font-size:21px;line-height:1;touch-action:none;box-shadow:0 2px 7px rgba(0,0,0,.08)}
+    .pm-page-row .pm-drag-handle{position:absolute;top:16px;left:16px;z-index:2;width:38px;height:38px;border:1px solid #dbe3ef;border-radius:9px;background:rgba(255,255,255,.96);font-size:21px;line-height:1;touch-action:none;-webkit-user-select:none;user-select:none;box-shadow:0 2px 7px rgba(0,0,0,.08)}
     .pm-page-row .pm-page-name{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:34px;overflow-wrap:anywhere;font-size:12px;font-weight:700;color:#26364d}
     .pm-sortable-ghost{opacity:.28;background:#eaf0ff}.pm-sortable-chosen{border-color:#6488e6;box-shadow:0 0 0 2px #dbe7ff}.pm-sortable-drag{opacity:1!important}
     @media(min-width:700px){.pm-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pm-page-row{padding:13px}.pm-page-row .pm-page-preview{height:190px}}
@@ -677,7 +677,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl font-extrabold text-slate-900">📑 PDF Merger</h2><p class="mt-1 text-xs text-slate-500">Combine PDFs and photos in the exact order you choose.</p></div><span id="pm-count" class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700">0 files · 0 pages</span></div>
       <label for="pm-files" class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/60 px-4 py-5 text-center transition hover:border-indigo-400 hover:bg-indigo-50"><span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-2xl font-bold text-indigo-600 shadow-sm">＋</span><span class="text-sm font-bold text-indigo-800">Add PDF or photos</span><span class="text-xs text-slate-500">Select multiple files at once · PDF, JPG, PNG</span></label>
       <input type="file" id="pm-files" accept="application/pdf,image/jpeg,image/png" multiple onchange="addPDFMergeFiles(this)" class="sr-only" />
-      <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-xs font-semibold text-slate-600">Drag the ⠿ handle to arrange pages. The first card will be first in your merged PDF.</p><button type="button" onclick="sortPDFMergePagesByName()" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Sort by name A–Z</button></div>
+      <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-xs font-semibold text-slate-600">Drag the ⠿ handle to arrange pages. On touch screens, press and hold the handle, then move the page. You can also use ↑ / ↓. The first card will be first in your merged PDF.</p><button type="button" onclick="sortPDFMergePagesByName()" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Sort by name A–Z</button></div>
       <div id="pm-file-list" class="pm-page-grid"></div>
       <div class="sticky bottom-2 z-20 rounded-2xl border border-indigo-100 bg-white/95 p-3 shadow-lg backdrop-blur"><button onclick="mergePDFs()" class="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700">Merge PDFs & Download</button><p id="pm-status" class="mt-2 text-center text-xs text-slate-600" aria-live="polite">Add at least two pages to get started.</p></div>
     </section>
@@ -1265,7 +1265,7 @@
         row.className='pm-page-row';
         const handle=document.createElement('button');
         handle.type='button';handle.className='pm-drag-handle';handle.textContent='⠿';
-        handle.title='Drag to reorder';handle.setAttribute('aria-label','Drag page '+(index+1)+' to reorder');
+        handle.title='Press and hold, then drag to reorder';handle.setAttribute('aria-label','Drag handle for page '+(index+1)+' from '+item.file.name+'. Use the Move up and Move down buttons if dragging is unavailable.');
         const preview=document.createElement('div');
         preview.className='pm-page-preview';preview.textContent='Loading preview…';
         const meta=document.createElement('div');
@@ -1296,9 +1296,11 @@
       Promise.all(Array.from({ length: workerCount }, () => previewWorker())).catch(() => {});
 
       if(window.Sortable&&pdfMergePageQueue.length>1){
-        pmSortableInstance=new Sortable(container,{animation:180,handle:'.pm-drag-handle',draggable:'.pm-page-row',ghostClass:'pm-sortable-ghost',chosenClass:'pm-sortable-chosen',fallbackOnBody:true,forceFallback:true,fallbackTolerance:3,scroll:true,scrollSensitivity:70,scrollSpeed:12,onEnd:event=>{
-          if(event.oldIndex==null||event.newIndex==null||event.oldIndex===event.newIndex)return;
-          const moved=pdfMergePageQueue.splice(event.oldIndex,1)[0];pdfMergePageQueue.splice(event.newIndex,0,moved);
+        pmSortableInstance=new Sortable(container,{animation:180,handle:'.pm-drag-handle',draggable:'.pm-page-row',ghostClass:'pm-sortable-ghost',chosenClass:'pm-sortable-chosen',fallbackOnBody:true,forceFallback:true,fallbackTolerance:5,delay:120,delayOnTouchOnly:true,touchStartThreshold:5,scroll:true,scrollSensitivity:70,scrollSpeed:12,onEnd:event=>{
+          const from = Number.isInteger(event.oldDraggableIndex) ? event.oldDraggableIndex : event.oldIndex;
+          const to = Number.isInteger(event.newDraggableIndex) ? event.newDraggableIndex : event.newIndex;
+          if(from==null||to==null||from===to||from<0||to<0||from>=pdfMergePageQueue.length||to>=pdfMergePageQueue.length)return;
+          const moved=pdfMergePageQueue.splice(from,1)[0];pdfMergePageQueue.splice(to,0,moved);
           renderPDFMergePages();
           document.getElementById('pm-status').textContent='Order updated. '+pdfMergePageQueue.length+' pages ready.';
         }});
