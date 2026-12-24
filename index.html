@@ -797,7 +797,7 @@
       }
     }, { once: true });
 
-    let typingInitialized = false, tpTimer = null, tpTimeLeft = 60, tpStarted = false;
+    let typingInitialized = false, tpTimer = null, tpTimeLeft = 60, tpStarted = false, tpStartedAt = 0;
     const samplePassage = "Consistency and discipline are the true keys to cracking any competitive examination in India. Regular practice, revising previous year questions, and keeping your mind calm during the exam hall will always give you an edge over others.";
 
     function toggleMobileMenu() {
@@ -1581,8 +1581,11 @@
     function initTypingTest() {
       typingInitialized = true;
       clearInterval(tpTimer);
+      tpTimer = null;
       tpStarted = false;
-      tpTimeLeft = parseInt(document.getElementById('tp-duration').value) || 60;
+      tpStartedAt = 0;
+      tpTimeLeft = Number(document.getElementById('tp-duration').value);
+      if (![60, 120, 300].includes(tpTimeLeft)) tpTimeLeft = 60;
       document.getElementById('tp-time').textContent = tpTimeLeft + 's';
       document.getElementById('tp-wpm').textContent = '0';
       document.getElementById('tp-acc').textContent = '100%';
@@ -1591,45 +1594,58 @@
       document.getElementById('tp-passage').textContent = samplePassage;
       document.getElementById('tp-status').textContent = 'Start typing to begin the timer.';
     }
+
+    function stopTypingTest(message, timeLabel) {
+      clearInterval(tpTimer);
+      tpTimer = null;
+      document.getElementById('tp-input').disabled = true;
+      if (timeLabel) document.getElementById('tp-time').textContent = timeLabel;
+      document.getElementById('tp-status').textContent = message;
+      updateTypingStats();
+    }
+
     function handleTyping() {
       const input = document.getElementById('tp-input');
-      const typed = input.value.slice(0, samplePassage.length);
-      if (input.value.length > samplePassage.length) input.value = typed;
+      const typed = input.value.slice(0, [...samplePassage].length);
+      if (input.value.length > [...samplePassage].length) input.value = typed;
       if (tpTimeLeft <= 0 || input.disabled) return;
 
       if (!tpStarted && typed.length) {
         tpStarted = true;
+        tpStartedAt = Date.now();
+        const duration = Number(document.getElementById('tp-duration').value);
         tpTimer = setInterval(() => {
-          tpTimeLeft = Math.max(0, tpTimeLeft - 1);
+          const elapsed = Math.min(duration, (Date.now() - tpStartedAt) / 1000);
+          tpTimeLeft = Math.max(0, duration - Math.floor(elapsed));
           document.getElementById('tp-time').textContent = tpTimeLeft + 's';
           updateTypingStats();
-          if (tpTimeLeft <= 0) {
-            clearInterval(tpTimer);
-            input.disabled = true;
-            document.getElementById('tp-status').textContent = 'Time is up. Reset to try again.';
+          if (elapsed >= duration) {
+            tpTimeLeft = 0;
+            stopTypingTest('Time is up. Reset to try again.', '0s');
           }
-        }, 1000);
+        }, 250);
       }
+
       updateTypingStats();
-      if (typed.length >= samplePassage.length) {
-        clearInterval(tpTimer);
-        input.disabled = true;
-        document.getElementById('tp-time').textContent = 'Finished';
-        document.getElementById('tp-status').textContent = 'Passage completed. Reset to take another test.';
+      if ([...typed].length >= [...samplePassage].length) {
+        stopTypingTest('Passage completed. Reset to take another test.', 'Finished');
       }
     }
+
     function updateTypingStats() {
-      const typed = document.getElementById('tp-input').value.slice(0, samplePassage.length);
-      const compared = [...typed];
-      const correct = compared.filter((char, index) => char === samplePassage[index]).length;
-      const duration = Math.max(1, Number(document.getElementById('tp-duration').value) || 60);
-      const elapsedSeconds = Math.max(1, duration - tpTimeLeft);
-      const elapsedMinutes = elapsedSeconds / 60;
-      document.getElementById('tp-wpm').textContent = elapsedSeconds < 2 ? '—' : Math.round((correct / 5) / elapsedMinutes);
+      const typed = [...document.getElementById('tp-input').value.slice(0, [...samplePassage].length)];
+      const passage = [...samplePassage];
+      const correct = typed.filter((char, index) => char === passage[index]).length;
+      const duration = Number(document.getElementById('tp-duration').value);
+      const elapsedSeconds = tpStarted && tpStartedAt
+        ? Math.max(0.25, Math.min(duration, (Date.now() - tpStartedAt) / 1000))
+        : 0;
+      const wpm = elapsedSeconds > 0 ? Math.round((correct / 5) / (elapsedSeconds / 60)) : 0;
+      document.getElementById('tp-wpm').textContent = String(wpm);
       document.getElementById('tp-acc').textContent = (typed.length ? Math.round((correct / typed.length) * 100) : 100) + '%';
     }
-    
-    function downloadBlobTool(blob, filename) {
+
+        function downloadBlobTool(blob, filename) {
       const url = URL.createObjectURL(blob); const a = document.createElement('a');
       a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
