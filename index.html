@@ -838,20 +838,29 @@
     function toggleMobileMenu() {
       const menu=document.getElementById('mobile-menu');
       const button=document.getElementById('mobile-menu-button');
+      // The current header uses the Tools menu; older mobile-menu markup may be absent.
+      if (!menu || !button) return;
       const isOpen=menu.classList.toggle('open');
       menu.classList.toggle('hidden',!isOpen);
       button.setAttribute('aria-expanded',String(isOpen));
       button.setAttribute('aria-label',isOpen?'Close navigation menu':'Open navigation menu');
-      button.querySelector('span').textContent=isOpen?'×':'☰';
+      const icon=button.querySelector('span');
+      if (icon) icon.textContent=isOpen?'×':'☰';
     }
     function closeMobileMenu() {
       const menu=document.getElementById('mobile-menu');
       const button=document.getElementById('mobile-menu-button');
-      menu.classList.remove('open');
-      menu.classList.add('hidden');
-      button.setAttribute('aria-expanded','false');
-      button.setAttribute('aria-label','Open navigation menu');
-      button.querySelector('span').textContent='☰';
+      // Safe when the legacy mobile menu is not present in the current layout.
+      if (menu) {
+        menu.classList.remove('open');
+        menu.classList.add('hidden');
+      }
+      if (button) {
+        button.setAttribute('aria-expanded','false');
+        button.setAttribute('aria-label','Open navigation menu');
+        const icon=button.querySelector('span');
+        if (icon) icon.textContent='☰';
+      }
     }
 
     function openTool(id) {
