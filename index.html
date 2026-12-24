@@ -1162,6 +1162,7 @@
             const doc = await getPDFMergePreviewDocument(file);
             if (pdfMergePageQueue.length + doc.numPages > 200) {
               failed++;
+              releasePDFMergePreviewDocument(file);
               continue;
             }
             for (let p = 0; p < doc.numPages; p++) {
@@ -1202,6 +1203,7 @@
       const removed = pdfMergePageQueue.splice(index, 1)[0];
       if (removed && !pdfMergePageQueue.some(item => item.file === removed.file)) {
         pdfMergeQueue = pdfMergeQueue.filter(file => file !== removed.file);
+        releasePDFMergePreviewDocument(removed.file);
       }
       renderPDFMergePages();
       document.getElementById('pm-status').textContent = pdfMergePageQueue.length
@@ -1209,14 +1211,26 @@
         : 'All pages removed. Add PDF or JPG/PNG files to continue.';
     }
 
-    const pmPreviewDocuments = new WeakMap();
+    // Keep explicit references so PDF.js documents can be destroyed when their last page is removed.
+    const pmPreviewDocuments = new Map();
     async function getPDFMergePreviewDocument(file) {
       let cached = pmPreviewDocuments.get(file);
       if (!cached) {
         cached = pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
         pmPreviewDocuments.set(file, cached);
       }
-      return cached;
+      try {
+        return await cached;
+      } catch (error) {
+        if (pmPreviewDocuments.get(file) === cached) pmPreviewDocuments.delete(file);
+        throw error;
+      }
+    }
+    function releasePDFMergePreviewDocument(file) {
+      const cached = pmPreviewDocuments.get(file);
+      if (!cached) return;
+      pmPreviewDocuments.delete(file);
+      cached.then(doc => { if (doc && typeof doc.destroy === 'function') return doc.destroy(); }).catch(() => {});
     }
     async function createPDFPageThumbnail(item) {
       const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
