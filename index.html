@@ -49,10 +49,6 @@
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(99,102,241,.35); outline-offset: 2px; }
     @media (max-width: 767px) {
       header > div { min-height: 3.9rem; flex-wrap: wrap; }
-      header > div > a { order: 2; }
-      header #mobile-menu-button { order:2; }
-      header > div > a { order:3; }
-      header #mobile-menu { order:4; flex:0 0 100%; width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); padding-top:.55rem; padding-bottom:.35rem; }
       #home-view > div:first-child { border-radius: 1.25rem; }
       .tool-card { min-height: auto; }
       .tool-view { padding: 1.15rem !important; }
@@ -349,7 +345,17 @@
   }
   </script>
   <style id="pm-layout-style">
-    .pm-page-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}\n    .pm-page-row{position:relative;display:flex;min-width:0;flex-direction:column;gap:9px;border:1px solid #e3e9f2;border-radius:15px;background:#fff;padding:10px;box-shadow:0 3px 12px rgba(22,43,77,.045);transition:border-color .16s,box-shadow .16s,transform .16s}\n    .pm-page-row:hover{border-color:#b9c9ed;box-shadow:0 8px 20px rgba(22,43,77,.09)}\n    .pm-page-row .pm-page-preview{height:150px;width:100%;background:#f6f8fc;border:1px solid #edf0f5;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}\n    .pm-page-row .pm-page-preview img{height:100%;width:100%;object-fit:contain}\n    .pm-page-row .pm-drag-handle{position:absolute;top:16px;left:16px;z-index:2;width:34px;height:34px;border:1px solid #dbe3ef;border-radius:9px;background:rgba(255,255,255,.96);font-size:21px;line-height:1;touch-action:none;box-shadow:0 2px 7px rgba(0,0,0,.08)}\n    .pm-page-row .pm-page-name{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:34px;overflow-wrap:anywhere;font-size:12px;font-weight:700;color:#26364d}\n    .pm-sortable-ghost{opacity:.28;background:#eaf0ff}.pm-sortable-chosen{border-color:#6488e6;box-shadow:0 0 0 2px #dbe7ff}.pm-sortable-drag{opacity:1!important}\n    @media(min-width:700px){.pm-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pm-page-row{padding:13px}.pm-page-row .pm-page-preview{height:190px}}\n    @media(min-width:1100px){.pm-page-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}\n  </style>\n</head>
+    .pm-page-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .pm-page-row{position:relative;display:flex;min-width:0;flex-direction:column;gap:9px;border:1px solid #e3e9f2;border-radius:15px;background:#fff;padding:10px;box-shadow:0 3px 12px rgba(22,43,77,.045);transition:border-color .16s,box-shadow .16s,transform .16s}
+    .pm-page-row:hover{border-color:#b9c9ed;box-shadow:0 8px 20px rgba(22,43,77,.09)}
+    .pm-page-row .pm-page-preview{height:150px;width:100%;background:#f6f8fc;border:1px solid #edf0f5;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .pm-page-row .pm-page-preview img{height:100%;width:100%;object-fit:contain}
+    .pm-page-row .pm-drag-handle{position:absolute;top:16px;left:16px;z-index:2;width:34px;height:34px;border:1px solid #dbe3ef;border-radius:9px;background:rgba(255,255,255,.96);font-size:21px;line-height:1;touch-action:none;box-shadow:0 2px 7px rgba(0,0,0,.08)}
+    .pm-page-row .pm-page-name{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:34px;overflow-wrap:anywhere;font-size:12px;font-weight:700;color:#26364d}
+    .pm-sortable-ghost{opacity:.28;background:#eaf0ff}.pm-sortable-chosen{border-color:#6488e6;box-shadow:0 0 0 2px #dbe7ff}.pm-sortable-drag{opacity:1!important}
+    @media(min-width:700px){.pm-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pm-page-row{padding:13px}.pm-page-row .pm-page-preview{height:190px}}
+    @media(min-width:1100px){.pm-page-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    </style>\n</head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <!-- ==================== CLEAN NAVBAR ==================== -->
@@ -797,6 +803,7 @@
       const menu=document.getElementById('mobile-menu');
       const button=document.getElementById('mobile-menu-button');
       const isOpen=menu.classList.toggle('open');
+      menu.classList.toggle('hidden',!isOpen);
       button.setAttribute('aria-expanded',String(isOpen));
       button.setAttribute('aria-label',isOpen?'Close navigation menu':'Open navigation menu');
       button.querySelector('span').textContent=isOpen?'×':'☰';
@@ -805,6 +812,7 @@
       const menu=document.getElementById('mobile-menu');
       const button=document.getElementById('mobile-menu-button');
       menu.classList.remove('open');
+      menu.classList.add('hidden');
       button.setAttribute('aria-expanded','false');
       button.setAttribute('aria-label','Open navigation menu');
       button.querySelector('span').textContent='☰';
