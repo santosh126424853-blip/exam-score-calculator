@@ -373,6 +373,24 @@
         <button onclick="openTool('resizer')" class="hover:text-indigo-600">Photo Resizer</button>
         <button onclick="openTool('pdfmerge')" class="hover:text-indigo-600">PDF Merger</button>
         <button onclick="openTool('typing')" class="hover:text-indigo-600">Typing Test</button>
+        <div class="relative group">
+          <button type="button" class="hover:text-indigo-600 inline-flex items-center gap-1" aria-haspopup="true" aria-expanded="false" onclick="const menu=this.nextElementSibling;const open=menu.classList.toggle('hidden')===false;this.setAttribute('aria-expanded',String(open));">
+            More Tools <span aria-hidden="true">▾</span>
+          </button>
+          <div class="hidden absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl group-focus-within:block" role="menu" aria-label="More tools">
+            <button role="menuitem" onclick="openTool('imgcompress')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">Image Compressor</button>
+            <button role="menuitem" onclick="openTool('pdfcompress')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">PDF Compressor</button>
+            <button role="menuitem" onclick="openTool('pdftojpg')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">PDF to JPG</button>
+            <button role="menuitem" onclick="openTool('pdfsplit')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">Split PDF</button>
+            <button role="menuitem" onclick="openTool('img2pdf')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">Image to PDF</button>
+            <button role="menuitem" onclick="openTool('age')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">Age Calculator</button>
+            <button role="menuitem" onclick="openTool('qrcode')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">QR Code Generator</button>
+            <button role="menuitem" onclick="openTool('gst')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">GST Calculator</button>
+            <button role="menuitem" onclick="openTool('emi')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">EMI Calculator</button>
+            <button role="menuitem" onclick="openTool('percentage')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">Percentage Calculator</button>
+            <button role="menuitem" onclick="openTool('wordcount')" class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50">Word Counter</button>
+          </div>
+        </div>
       </nav>
 
       <button type="button" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 bg-white text-slate-700" aria-label="Open navigation menu" aria-controls="mobile-menu" aria-expanded="false" onclick="toggleMobileMenu()" id="mobile-menu-button">
