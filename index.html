@@ -875,6 +875,9 @@
       document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
       const target = document.getElementById('tool-' + id);
       if (target) target.classList.add('active');
+      if (target && window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', '#' + encodeURIComponent(id));
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (id === 'typing' && !typingInitialized) initTypingTest();
       else if (id !== 'typing' && typingInitialized) initTypingTest();
@@ -904,9 +907,21 @@
       document.getElementById('legal-view').classList.add('hidden');
       document.getElementById('tool-backbar').classList.add('hidden');
       document.getElementById('home-view').style.display = 'block';
+      if (window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname + window.location.search);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+
+    // Restore direct tool links and browser back/forward navigation.
+    function restoreExamGatiRoute() {
+      const id = decodeURIComponent((window.location.hash || '').slice(1));
+      const valid = ['score','age','typing','resizer','imgcompress','pdfmerge','img2pdf','pdfcompress','pdftojpg','pdfsplit','qrcode','wordcount','percentage','gst','emi'];
+      if (valid.includes(id)) openTool(id);
+      else if (!id) goHome();
+    }
+    window.addEventListener('popstate', restoreExamGatiRoute);
+    window.addEventListener('hashchange', restoreExamGatiRoute);
+    document.addEventListener('DOMContentLoaded', restoreExamGatiRoute);
 
     // Score Calculator
     function switchScoreTab(tab) {
