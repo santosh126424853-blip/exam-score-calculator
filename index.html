@@ -1010,15 +1010,21 @@
         openTool(hashId, true);
         return;
       }
-      const path = window.location.pathname.replace(/\\/$/, '') || '/';
+      const path = (window.location.pathname.replace(/\\/+$/, '') || '/');
       const match = Object.keys(EXAMGATI_TOOL_ROUTES).find(id => EXAMGATI_TOOL_ROUTES[id].path === path);
-      if (match) openTool(match, true);
-      else if (path === '/') goHome(true);
-      else goHome(true);
+      if (match) {
+        openTool(match, true);
+      } else {
+        goHome(true);
+      }
     }
     window.addEventListener('popstate', restoreExamGatiRoute);
     window.addEventListener('hashchange', restoreExamGatiRoute);
-    document.addEventListener('DOMContentLoaded', restoreExamGatiRoute);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', restoreExamGatiRoute, { once: true });
+    } else {
+      restoreExamGatiRoute();
+    }
 
     // Score Calculator
     function switchScoreTab(tab) {
