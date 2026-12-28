@@ -1727,8 +1727,10 @@
         if (index < activeTypingWords.length - 1) box.appendChild(document.createTextNode(' '));
       });
       if (activeWord) {
-        const wordTop = activeWord.offsetTop - box.offsetTop;
-        const wordBottom = wordTop + activeWord.offsetHeight;
+        const boxRect = box.getBoundingClientRect();
+        const wordRect = activeWord.getBoundingClientRect();
+        const wordTop = wordRect.top - boxRect.top + box.scrollTop;
+        const wordBottom = wordTop + wordRect.height;
         if (wordTop < box.scrollTop + 16 || wordBottom > box.scrollTop + box.clientHeight - 16) {
           box.scrollTop = Math.max(0, wordTop - box.clientHeight / 2);
         }
