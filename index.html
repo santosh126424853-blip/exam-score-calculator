@@ -419,17 +419,60 @@
       main { padding:1.35rem 1rem; }
     }
   </style>
-  <script type="application/ld+json">
+  <script type="application/ld+json" id="examgati-structured-data">
   {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "ExamGati",
-    "url": "https://examgati.pages.dev/",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Web",
-    "description": "Free browser-based exam preparation tools including score calculation, photo resizing, PDF tools, QR generation and calculators.",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://examgati.pages.dev/#website",
+        "name": "ExamGati",
+        "url": "https://examgati.pages.dev/",
+        "inLanguage": "en-IN"
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://examgati.pages.dev/#webapp",
+        "name": "ExamGati",
+        "url": "https://examgati.pages.dev/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web",
+        "isAccessibleForFree": true,
+        "browserRequirements": "Requires a modern web browser with JavaScript enabled.",
+        "description": "Free browser-based tools for exam scores, photo and signature resizing, image compression, PDF tasks, QR codes and everyday calculations.",
+        "featureList": [
+          "Exam score calculator",
+          "Photo and signature resizer",
+          "Image compressor",
+          "PDF merge, compress, split and conversion tools",
+          "QR code generator",
+          "Age, percentage, GST and EMI calculators",
+          "Typing test and word counter"
+        ],
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+      }
+    ]
   }
+  </script>
+  <script>
+    (function () {
+      var path = window.__examGatiCanonicalPath;
+      if (!path) return;
+      var schema = document.getElementById('examgati-structured-data');
+      if (!schema) return;
+      try {
+        var data = JSON.parse(schema.textContent);
+        var app = data['@graph'].find(function (item) { return item['@type'] === 'WebApplication'; });
+        if (!app) return;
+        app.name = document.title;
+        app.url = 'https://examgati.pages.dev' + path;
+        var description = document.querySelector('meta[name="description"]');
+        if (description) app.description = description.content;
+        schema.textContent = JSON.stringify(data);
+      } catch (error) {
+        // Keep the valid static structured data if route-specific enhancement fails.
+      }
+    })();
   </script>
   <style id="image-pdf-preview-style">
     .i2p-thumb{width:76px;height:82px;flex:0 0 76px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #e8edf4;border-radius:9px;background:#f7f9fc;color:#94a3b8;font-size:10px}
