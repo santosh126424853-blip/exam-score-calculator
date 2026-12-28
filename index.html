@@ -364,6 +364,15 @@
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
   }
   </script>
+  <style id="image-pdf-preview-style">
+    .i2p-thumb{width:76px;height:82px;flex:0 0 76px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #e8edf4;border-radius:9px;background:#f7f9fc;color:#94a3b8;font-size:10px}
+    .i2p-thumb img{width:100%;height:100%;object-fit:contain}
+    .i2p-action{width:32px;height:32px;border:1px solid #dce3ed;border-radius:8px;background:#fff;color:#475569;font-size:18px;line-height:1}
+    .i2p-action:hover{background:#eef2ff;border-color:#aab9eb;color:#3730a3}
+    .i2p-sortable-ghost{opacity:.25;border:2px dashed #8ba4e8}
+    .i2p-sortable-chosen{box-shadow:0 8px 22px rgba(40,65,120,.13);border-color:#8ba4e8}
+    @media(max-width:480px){.i2p-thumb{width:62px;height:72px;flex-basis:62px}.i2p-action{width:29px;height:29px}}
+  </style>
   <style id="pm-layout-style">
     .pm-page-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     .pm-page-row{position:relative;display:flex;min-width:0;flex-direction:column;gap:9px;border:1px solid #e3e9f2;border-radius:15px;background:#fff;padding:10px 10px 12px;box-shadow:0 3px 12px rgba(22,43,77,.045);transition:border-color .18s ease,box-shadow .18s ease;will-change:transform;touch-action:pan-y;-webkit-user-select:none;user-select:none;}
@@ -699,7 +708,7 @@
     <section id="tool-img2pdf" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
       <h2 class="text-xl font-extrabold text-slate-900">📄 Image to PDF</h2>
       <input type="file" id="i2p-files" accept="image/jpeg,image/png" multiple onchange="addImagePDFFiles(this)" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2.5" />
-      <p class="text-xs text-slate-500">Add photos, then use ↑ / ↓ to arrange their order in the PDF.</p>
+      <p class="text-xs text-slate-500">Preview your photos, rotate them, and drag cards to arrange their order in the PDF.</p>
       <div id="i2p-file-list" class="space-y-2"></div>
       <button onclick="convertImagesToPDF()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Convert & Download PDF</button>
       <p id="i2p-status" class="text-xs text-slate-600 text-center" aria-live="polite" aria-atomic="true"></p>
@@ -1407,17 +1416,80 @@
         ? imagePdfQueue.length + ' image(s) remaining.'
         : 'All images removed. Select JPG or PNG images to continue.';
     }
+    const imagePdfRotations = new WeakMap();
+    let imagePdfSortable = null;
+    function rotateImagePDF(file, delta) {
+      imagePdfRotations.set(file, ((imagePdfRotations.get(file) || 0) + delta + 360) % 360);
+      renderOrderedFileList('i2p-file-list', imagePdfQueue, 'image');
+    }
+    async function createImagePDFThumbnail(file) {
+      let bitmap;
+      try {
+        bitmap = await createImageBitmap(file);
+        const angle = imagePdfRotations.get(file) || 0, sideways = angle === 90 || angle === 270;
+        const canvas = document.createElement('canvas');
+        canvas.width = sideways ? bitmap.height : bitmap.width;
+        canvas.height = sideways ? bitmap.width : bitmap.height;
+        const ctx = canvas.getContext('2d');
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(angle * Math.PI / 180);
+        ctx.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+        const url = canvas.toDataURL('image/jpeg', .78);
+        canvas.width = 1; canvas.height = 1;
+        return url;
+      } catch (error) { return ''; }
+      finally { if (bitmap) bitmap.close(); }
+    }
     function renderOrderedFileList(containerId, queue, kind) {
-      const container = document.getElementById(containerId); container.replaceChildren();
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      if (kind === 'image' && imagePdfSortable) { imagePdfSortable.destroy(); imagePdfSortable = null; }
+      container.replaceChildren();
       queue.forEach((file, index) => {
-        const row = document.createElement('div'); row.className = 'flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3';
-        const name = document.createElement('div'); name.className = 'min-w-0 flex-1 break-all text-sm font-semibold text-slate-800'; name.textContent = file.name;
-        const controls = document.createElement('div'); controls.className = 'flex shrink-0 flex-wrap gap-2';
-        const up = document.createElement('button'); up.type = 'button'; up.textContent = '↑'; up.title = 'Move ' + file.name + ' up'; up.setAttribute('aria-label', 'Move ' + file.name + ' up'); up.disabled = index === 0; up.onclick = () => moveOrderedFile(kind, index, -1);
-        const down = document.createElement('button'); down.type = 'button'; down.textContent = '↓'; down.title = 'Move ' + file.name + ' down'; down.setAttribute('aria-label', 'Move ' + file.name + ' down'); down.disabled = index === queue.length - 1; down.onclick = () => moveOrderedFile(kind, index, 1);
-        const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Remove'; remove.title = 'Remove ' + file.name; remove.setAttribute('aria-label', 'Remove ' + file.name); remove.onclick = () => removeOrderedFile(kind, index);
-        controls.append(up, down, remove); row.append(name, controls); container.append(row);
+        const row = document.createElement('div');
+        row.className = 'i2p-image-card flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3';
+        row.dataset.index = String(index);
+        if (kind === 'image') {
+          const thumb = document.createElement('div'); thumb.className = 'i2p-thumb';
+          const loading = document.createElement('span'); loading.textContent = 'Preview'; thumb.append(loading);
+          createImagePDFThumbnail(file).then(src => {
+            if (!thumb.isConnected) return;
+            if (src) { const img = document.createElement('img'); img.src = src; img.alt = 'Preview of ' + file.name; thumb.replaceChildren(img); }
+            else thumb.textContent = 'Preview unavailable';
+          });
+          const info = document.createElement('div'); info.className = 'min-w-0 flex-1';
+          const name = document.createElement('div'); name.className = 'break-all text-sm font-semibold text-slate-800'; name.textContent = file.name;
+          const detail = document.createElement('div'); detail.className = 'mt-1 text-xs text-slate-500'; detail.textContent = (file.size / 1024).toFixed(1) + ' KB';
+          info.append(name, detail);
+          const controls = document.createElement('div'); controls.className = 'flex shrink-0 items-center gap-1.5';
+          const makeButton = (label, title, action) => { const b=document.createElement('button'); b.type='button'; b.textContent=label; b.title=title; b.setAttribute('aria-label',title); b.className='i2p-action'; b.onclick=action; return b; };
+          controls.append(makeButton('↶','Rotate '+file.name+' left',()=>rotateImagePDF(file,-90)),makeButton('↷','Rotate '+file.name+' right',()=>rotateImagePDF(file,90)),makeButton('×','Remove '+file.name,()=>removeOrderedFile(kind,imagePdfQueue.indexOf(file))));
+          row.append(thumb,info,controls);
+        } else {
+          const name = document.createElement('div'); name.className = 'min-w-0 flex-1 break-all text-sm font-semibold text-slate-800'; name.textContent = file.name;
+          const controls = document.createElement('div'); controls.className = 'flex shrink-0 flex-wrap gap-2';
+          const up = document.createElement('button'); up.type = 'button'; up.textContent = '↑'; up.title = 'Move ' + file.name + ' up'; up.disabled = index === 0; up.onclick = () => moveOrderedFile(kind, index, -1);
+          const down = document.createElement('button'); down.type = 'button'; down.textContent = '↓'; down.title = 'Move ' + file.name + ' down'; down.disabled = index === queue.length - 1; down.onclick = () => moveOrderedFile(kind, index, 1);
+          const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Remove'; remove.title = 'Remove ' + file.name; remove.onclick = () => removeOrderedFile(kind, index);
+          controls.append(up, down, remove); row.append(name, controls);
+        }
+        container.append(row);
       });
+      if (kind === 'image' && window.Sortable && queue.length > 1) {
+        imagePdfSortable = new Sortable(container, {
+          animation: 240, easing: 'cubic-bezier(0.2,0,0,1)', draggable: '.i2p-image-card',
+          filter: 'button', preventOnFilter: false, ghostClass: 'i2p-sortable-ghost',
+          chosenClass: 'i2p-sortable-chosen', fallbackOnBody: true, forceFallback: false,
+          delay: 100, delayOnTouchOnly: true, touchStartThreshold: 3, fallbackTolerance: 3,
+          onEnd: event => {
+            const from = event.oldDraggableIndex ?? event.oldIndex, to = event.newDraggableIndex ?? event.newIndex;
+            if (from == null || to == null || from === to || from < 0 || to < 0 || from >= imagePdfQueue.length || to >= imagePdfQueue.length) return;
+            const [moved] = imagePdfQueue.splice(from, 1); imagePdfQueue.splice(to, 0, moved);
+            renderOrderedFileList('i2p-file-list', imagePdfQueue, 'image');
+            const status = document.getElementById('i2p-status'); if (status) status.textContent = imagePdfQueue.length + ' image(s) ready. Order updated.';
+          }
+        });
+      }
     }
 
     let pdfMergeInProgress = false;
@@ -1477,8 +1549,26 @@
           if (!Number.isSafeInteger(pixelCount) || pixelCount > 16000000) throw new Error('An image is larger than the 16-megapixel safety limit.');
           totalPixels += pixelCount;
           if (totalPixels > 80000000) throw new Error('The selected images exceed the 80-megapixel total safety limit. Please use fewer or smaller images.');
-          const bytes = await file.arrayBuffer();
-          const img = isPng ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
+          const rotation = imagePdfRotations.get(file) || 0;
+          let imageBytes = await file.arrayBuffer(), imageIsPng = isPng;
+          if (rotation) {
+            const rotated = await createImageBitmap(file);
+            const sideways = rotation === 90 || rotation === 270;
+            const canvas = document.createElement('canvas');
+            canvas.width = sideways ? rotated.height : rotated.width;
+            canvas.height = sideways ? rotated.width : rotated.height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) { rotated.close(); throw new Error('Image rotation is not supported.'); }
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate(rotation * Math.PI / 180);
+            ctx.drawImage(rotated, -rotated.width / 2, -rotated.height / 2);
+            rotated.close();
+            const outputBlob = await new Promise(resolve => canvas.toBlob(resolve, isPng ? 'image/png' : 'image/jpeg', .94));
+            canvas.width = 1; canvas.height = 1;
+            if (!outputBlob) throw new Error('Could not rotate an image.');
+            imageBytes = await outputBlob.arrayBuffer();
+          }
+          const img = imageIsPng ? await pdfDoc.embedPng(imageBytes) : await pdfDoc.embedJpg(imageBytes);
           const page = pdfDoc.addPage([img.width, img.height]);
           page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
         }
