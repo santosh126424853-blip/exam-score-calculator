@@ -2160,12 +2160,19 @@
         if(!Number.isInteger(pdf.numPages)||pdf.numPages<1){status.textContent='This PDF has no readable pages.';return;}
         if(pdf.numPages>100){status.textContent='This file has more than 100 pages. Split it into smaller files first.';return;}
         const out=await PDFLib.PDFDocument.create();
+        let totalRenderPixels=0;
         progressLabel.textContent='Compressing pages…';
         for(let n=1;n<=pdf.numPages;n++){
           status.textContent='Compressing page '+n+' of '+pdf.numPages+'…';
           const page=await pdf.getPage(n), viewport=page.getViewport({scale:1});
           const scale=Math.min(1.25,Math.sqrt(9000000/(viewport.width*viewport.height)));
           const renderViewport=page.getViewport({scale});
+          const pagePixels=Math.ceil(renderViewport.width)*Math.ceil(renderViewport.height);
+          if(!Number.isSafeInteger(pagePixels)||pagePixels<1||totalRenderPixels+pagePixels>80000000){
+            if(page.cleanup)page.cleanup();
+            throw new Error('This PDF is too large to safely compress in one operation. Split it into smaller PDFs and try again.');
+          }
+          totalRenderPixels+=pagePixels;
           canvas=document.createElement('canvas');
           canvas.width=Math.max(1,Math.floor(renderViewport.width));canvas.height=Math.max(1,Math.floor(renderViewport.height));
           const ctx=canvas.getContext('2d');
