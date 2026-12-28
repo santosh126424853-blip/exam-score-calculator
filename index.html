@@ -542,7 +542,7 @@
     </section>
 
     <!-- ==================== NEW EVERYDAY TOOLS ==================== -->
-    <section id="tool-imgcompress" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+    <section id="tool-imgcompress" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm w-full max-w-6xl mx-auto space-y-5">
       <h2 class="text-xl font-extrabold">🗜️ Image Compressor</h2><p class="text-sm text-slate-600">Compress an image in your browser. Output is JPG; transparent areas become white.</p>
       <input id="ic-file" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-sm border rounded-xl p-3"/>
       <div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">Max width (px)<input id="ic-width" type="number" min="1" max="10000" value="1600" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">JPG quality (%)<input id="ic-quality" type="number" min="10" max="95" value="75" class="block w-full border rounded-lg p-2 mt-1"/></label></div>
@@ -756,8 +756,8 @@
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">WPM</div><div id="tp-wpm" class="text-lg font-extrabold text-emerald-600">0</div></div>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">Accuracy</div><div id="tp-acc" class="text-lg font-extrabold text-amber-600">100%</div></div>
       </div>
-      <div id="tp-passage" class="min-h-28 bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm leading-8 text-slate-700 select-none" aria-label="Typing passage"></div>
-      <textarea id="tp-input" rows="3" oninput="handleTyping()" onkeydown="handleTypingKeydown(event)" placeholder="Start typing here. Press Space after each word..." aria-label="Type the passage shown above" class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <div id="tp-passage" class="h-72 overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-6 text-base leading-9 text-slate-700 select-none scroll-smooth" aria-label="Typing passage"></div>
+      <textarea id="tp-input" rows="4" oninput="handleTyping()" onkeydown="handleTypingKeydown(event)" placeholder="Start typing here. Press Space after each word..." aria-label="Type the passage shown above" class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
       <p id="tp-status" class="text-xs text-slate-500" aria-live="polite">Start typing to begin the timer. Press Space to move to the next word.</p>
       <div id="tp-result" class="hidden rounded-xl border border-indigo-100 bg-indigo-50 p-4 text-sm" aria-live="polite"></div>
       <button onclick="initTypingTest()" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg">Practice Again</button>
@@ -1664,19 +1664,19 @@
     // Typing Test
     const typingPassages = {
       easy: [
-        'Good habits make learning simple and help us improve a little every day. Read carefully, practise often, and stay focused on your goal.',
-        'A healthy routine gives us more energy. Wake up on time, drink enough water, and make time for reading and regular practice.',
-        'Small steps can bring big changes. Keep your work simple, learn from mistakes, and never stop trying to do better.'
+        'Good habits make learning simple and help us improve a little every day. A regular routine gives us enough time to read, practise, and review our work. We should begin each task with a clear mind and focus on one thing at a time. Small steps may seem slow, but they build confidence and bring steady progress. When we make a mistake, we should understand it and try again instead of losing hope. Reading useful material, writing clearly, and practising daily can make learning easier. With patience and effort, every learner can improve skills and reach a goal.',
+        'A healthy routine helps us stay active and focused throughout the day. We should wake up on time, eat balanced meals, drink enough water, and take short breaks between tasks. Good planning makes difficult work easier because we know what needs attention first. Reading books improves our knowledge, while writing helps us express ideas in a clear way. We should use our free time wisely and avoid distractions when working on an important task. Regular practice is more useful than waiting for the perfect moment. Every day gives us another chance to learn something new.',
+        'Success often begins with simple actions repeated every day. Set a clear goal, make a practical plan, and give your best effort to each task. Do not compare your progress with others because everyone learns at a different pace. When a problem seems difficult, divide it into smaller parts and solve them one by one. Listen carefully, read instructions properly, and check your work before finishing. Mistakes are a natural part of learning and can show us what to improve next. Stay calm, remain patient, and keep moving forward with confidence.'
       ],
       medium: [
-        'Consistency and discipline are the true keys to cracking any competitive examination. Regular practice, revision, and a calm mind can improve your performance.',
-        'Successful preparation requires a clear timetable, reliable study material, and regular revision. Practice previous questions and review every mistake.',
-        'Time management is an important skill during examinations. Read each question carefully, avoid unnecessary delays, and use the final minutes wisely.'
+        'Consistency and discipline are the true keys to performing well in any competitive examination. A realistic timetable helps candidates divide their time between learning new topics, revising important concepts, and solving practice questions. Regular revision improves memory and makes it easier to recall facts during an examination. Candidates should analyse their mistakes instead of simply checking the final score. This habit helps identify weak areas and prevents the same errors from happening again. It is also important to maintain a calm mind, read every instruction carefully, and avoid spending too much time on a single difficult question. Steady preparation builds confidence and improves performance.',
+        'Successful preparation requires a clear timetable, reliable study material, and regular revision. Candidates should understand the basic concepts before moving to advanced questions because strong fundamentals make problem solving easier. Practising previous examination papers gives a better idea of question patterns and helps improve time management. After every practice session, review incorrect answers and note the topics that need more attention. Short breaks can help maintain concentration during long study hours. Avoid collecting too many books or changing plans repeatedly. A simple routine followed with discipline is often more effective than an ambitious plan that is difficult to maintain.',
+        'Time management is an important skill during examinations. Read each question carefully, understand what is being asked, and avoid unnecessary delays. Begin with questions that you can solve confidently, then return to lengthy or difficult questions if time permits. Keep an eye on the clock without allowing it to disturb your concentration. Accuracy matters because careless mistakes can reduce an otherwise good score. During preparation, practise with a timer and review the questions that take too long. A balanced approach to speed and accuracy helps candidates use the available time wisely and complete the paper with greater confidence.'
       ],
       hard: [
-        'A well-structured preparation strategy combines conceptual clarity, analytical reasoning, disciplined revision, and consistent evaluation of performance.',
-        'Competitive examinations reward accuracy as much as speed; therefore, candidates should strengthen fundamentals, interpret instructions precisely, and practise under realistic conditions.',
-        'Effective problem-solving depends on logical reasoning, careful observation, and the ability to distinguish relevant information from unnecessary details.'
+        'A well-structured preparation strategy combines conceptual clarity, analytical reasoning, disciplined revision, and consistent evaluation of performance. Candidates should develop a thorough understanding of fundamental principles before attempting complex problems, as memorising isolated facts rarely supports flexible thinking. A carefully maintained record of errors can reveal recurring weaknesses and guide future study sessions. During timed practice, it is useful to distinguish between questions that require careful calculation and those that can be answered through direct reasoning. Maintaining composure under pressure is equally important because rushed decisions often lead to avoidable mistakes. Sustainable progress depends on regular assessment, thoughtful correction, and a willingness to refine the preparation strategy.',
+        'Competitive examinations reward accuracy as much as speed; therefore, candidates should strengthen fundamentals, interpret instructions precisely, and practise under realistic conditions. A useful study plan allocates time according to topic difficulty, personal performance, and the importance of each subject. Rather than repeating familiar questions, learners should attempt varied problems that test whether concepts can be applied in unfamiliar situations. Reviewing the reasoning behind an incorrect answer is more valuable than memorising the correct option alone. During the examination, candidates should monitor their progress, avoid spending excessive time on one question, and reserve a few moments for checking responses. These habits support consistent and reliable performance.',
+        'Effective problem solving depends on logical reasoning, careful observation, and the ability to distinguish relevant information from unnecessary details. Before choosing an approach, read the complete question and identify the conditions that must be satisfied. Break complicated tasks into manageable steps, verify intermediate results, and check whether the final answer is reasonable. In a competitive examination, time is limited, so a candidate must balance detailed analysis with efficient decision making. Regular practice under timed conditions develops this balance and reveals which techniques need improvement. A disciplined review process, combined with clear thinking and steady effort, can gradually improve both confidence and accuracy.'
       ]
     };
     let activeTypingPassage = '', activeTypingWords = [];
@@ -1715,14 +1715,24 @@
       const input = document.getElementById('tp-input').value;
       const typedWords = input.length ? input.split(' ') : [];
       const committed = (input.match(/ /g) || []).length;
+      let activeWord = null;
       activeTypingWords.forEach((word, index) => {
         const span = document.createElement('span'); span.textContent = word;
         if (index < committed) span.className = typedWords[index] === word ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold';
-        else if (index === committed && !document.getElementById('tp-input').disabled) span.className = 'border-b-2 border-indigo-600 font-extrabold text-indigo-800';
-        else span.className = 'text-slate-700';
+        else if (index === committed && !document.getElementById('tp-input').disabled) {
+          span.className = 'border-b-2 border-indigo-600 font-extrabold text-indigo-800';
+          activeWord = span;
+        } else span.className = 'text-slate-700';
         box.appendChild(span);
         if (index < activeTypingWords.length - 1) box.appendChild(document.createTextNode(' '));
       });
+      if (activeWord) {
+        const wordTop = activeWord.offsetTop - box.offsetTop;
+        const wordBottom = wordTop + activeWord.offsetHeight;
+        if (wordTop < box.scrollTop + 16 || wordBottom > box.scrollTop + box.clientHeight - 16) {
+          box.scrollTop = Math.max(0, wordTop - box.clientHeight / 2);
+        }
+      }
     }
     function handleTypingKeydown(event) {
       const input = event.target;
