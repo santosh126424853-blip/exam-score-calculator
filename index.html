@@ -1196,7 +1196,7 @@
 
     function extractAnswerPairsFromText(text) {
       const map = {};
-      const regex = /(?:Q(?:uestion)?\s*(?:No|ID)?\.?\s*[:\-]?\s*(\d{1,12}))\s*[^A-D1-4\n]{0,18}?([A-D1-4])\b/gi;
+      const regex = /(?:Q(?:uestion)?\s*(?:No|ID)?\.?\s*[:\-]?\s*(\d{1,12})(?!\d))\s*[^A-D1-4\n]{0,18}?([A-D1-4])\b/gi;
       let m;
       while ((m = regex.exec(text)) !== null) map[m[1]] = m[2].toUpperCase();
       if (Object.keys(map).length === 0) {
