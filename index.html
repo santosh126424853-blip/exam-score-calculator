@@ -16,8 +16,15 @@
       var path = window.location.pathname || '/';
       while (path.length > 1 && path.charAt(path.length - 1) === '/') path = path.slice(0, -1);
       var id = routes[path];
-      if (id && !window.location.hash) {
-        window.history.replaceState({ examgatiRoute: id }, '', window.location.pathname + '#' + id);
+      if (id) {
+        var style = document.createElement('style');
+        style.id = 'eg-direct-route-prepaint';
+        style.textContent = 'html.eg-direct-tool-route #home-view{display:none!important}html.eg-direct-tool-route #tool-' + id + '{display:block!important}html.eg-direct-tool-route #tool-backbar{display:block!important}';
+        document.documentElement.classList.add('eg-direct-tool-route');
+        document.head.appendChild(style);
+        if (!window.location.hash) {
+          window.history.replaceState({ examgatiRoute: id }, '', window.location.pathname + '#' + id);
+        }
       }
     })();
   </script>
@@ -963,6 +970,12 @@
       }
     }
 
+    function clearExamGatiPrepaintRoute() {
+      document.documentElement.classList.remove('eg-direct-tool-route');
+      const prepaintStyle = document.getElementById('eg-direct-route-prepaint');
+      if (prepaintStyle) prepaintStyle.remove();
+    }
+
     function openTool(id, fromRoute = false) {
       const route = EXAMGATI_TOOL_ROUTES[id];
       if (!route) return;
@@ -974,6 +987,7 @@
       document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
       const target = document.getElementById('tool-' + id);
       if (target) target.classList.add('active');
+      clearExamGatiPrepaintRoute();
       if (target && !fromRoute && window.history && window.history.pushState) {
         if (window.location.pathname !== route.path || window.location.hash) {
           window.history.pushState({ examgatiRoute: id }, '', route.path);
@@ -1002,6 +1016,7 @@
     }
 
     function goHome(fromRoute = false) {
+      clearExamGatiPrepaintRoute();
       closeToolsMenu();
       closeMobileMenu();
       if (typingInitialized) initTypingTest();
