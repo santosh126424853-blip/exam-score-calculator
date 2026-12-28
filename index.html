@@ -822,7 +822,7 @@
         <button onclick="applyPreset(350,450,50)" class="bg-slate-100 hover:bg-indigo-50 text-slate-700 px-3 py-1.5 rounded-lg">RRB Photo (350×450, 50KB)</button>
       </div>
       <label for="rz-file" class="block text-xs font-semibold text-slate-600">Choose photo or signature</label>
-      <input type="file" id="rz-file" accept="image/jpeg,image/png,image/webp" onchange="document.getElementById('rz-result').classList.add('hidden');document.getElementById('rz-status').textContent=''" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2.5" />
+      <input type="file" id="rz-file" accept="image/jpeg,image/png,image/webp" onchange="clearPhotoResizeResult()" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2.5" />
       <p class="text-xs text-slate-500">Supported formats: JPG, PNG and WebP. Output is downloaded as JPG.</p>
       <p id="rz-status" class="text-xs text-rose-600" aria-live="polite"></p>
       <div class="grid grid-cols-3 gap-3 text-sm">
@@ -1438,6 +1438,14 @@
       document.getElementById('rz-w').value = w;
       document.getElementById('rz-h').value = h;
       document.getElementById('rz-kb').value = kb;
+    }
+    function clearPhotoResizeResult() {
+      const preview=document.getElementById('rz-preview'),download=document.getElementById('rz-download');
+      if(preview.dataset.objectUrl){URL.revokeObjectURL(preview.dataset.objectUrl);delete preview.dataset.objectUrl;}
+      preview.removeAttribute('src');
+      download.removeAttribute('href');
+      document.getElementById('rz-result').classList.add('hidden');
+      document.getElementById('rz-status').textContent='';
     }
     let photoResizeBusy = false;
     async function resizeImage() {
