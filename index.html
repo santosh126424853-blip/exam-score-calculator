@@ -1273,18 +1273,22 @@
 
     function extractAnswerPairsFromText(text) {
       const map = Object.create(null);
-      const lines = String(text || '').replace(/\r/g, '\n').split('\n');
-      const questionPattern = /\b(?:Q(?:uestion)?\s*(?:No|ID)?\.?\s*[:#-]?\s*)(\d{1,12})\b/i;
+      const source = String(text || '').replace(/\r/g, '\n');
+      const questionPattern = /\b(?:Q(?:uestion)?\s*(?:No|ID)?\.?\s*[:#-]?\s*)(\d{1,12})\b/gi;
       const labelledAnswerPattern = /\b(?:Correct|Right)\s*(?:Answer|Option)\s*[:#-]?\s*([A-D1-4])\b/i;
       const directAnswerPattern = /^\s*(?:Q(?:uestion)?\s*(?:No|ID)?\.?\s*[:#-]?\s*)?(\d{1,12})\s*[.):-]\s*([A-D1-4])\b/i;
 
-      lines.forEach(line => {
-        const question = line.match(questionPattern);
-        const labelledAnswer = line.match(labelledAnswerPattern);
-        if (question && labelledAnswer) {
-          map[question[1]] = labelledAnswer[1].toUpperCase();
-          return;
-        }
+      // PDF.js joins text items with spaces, so question-answer pairs may not be on separate lines.
+      const questions = Array.from(source.matchAll(questionPattern));
+      questions.forEach((question, index) => {
+        const start = question.index + question[0].length;
+        const end = index + 1 < questions.length ? questions[index + 1].index : source.length;
+        const labelledAnswer = source.slice(start, end).match(labelledAnswerPattern);
+        if (labelledAnswer) map[question[1]] = labelledAnswer[1].toUpperCase();
+      });
+
+      // Retain support for simple line-based answer lists such as "1. A".
+      source.split('\n').forEach(line => {
         const directAnswer = line.match(directAnswerPattern);
         if (directAnswer) map[directAnswer[1]] = directAnswer[2].toUpperCase();
       });
