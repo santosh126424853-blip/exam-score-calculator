@@ -2187,28 +2187,31 @@
         progressLabel.textContent='Compressing pages…';
         for(let n=1;n<=pdf.numPages;n++){
           status.textContent='Compressing page '+n+' of '+pdf.numPages+'…';
-          const page=await pdf.getPage(n), viewport=page.getViewport({scale:1});
-          const scale=Math.min(1.25,Math.sqrt(9000000/(viewport.width*viewport.height)));
-          const renderViewport=page.getViewport({scale});
-          const pagePixels=Math.ceil(renderViewport.width)*Math.ceil(renderViewport.height);
-          if(!Number.isSafeInteger(pagePixels)||pagePixels<1||totalRenderPixels+pagePixels>80000000){
+          const page=await pdf.getPage(n);
+          try{
+            const viewport=page.getViewport({scale:1});
+            const scale=Math.min(1.25,Math.sqrt(9000000/(viewport.width*viewport.height)));
+            const renderViewport=page.getViewport({scale});
+            const pagePixels=Math.ceil(renderViewport.width)*Math.ceil(renderViewport.height);
+            if(!Number.isSafeInteger(pagePixels)||pagePixels<1||totalRenderPixels+pagePixels>80000000){
+              throw new Error('This PDF is too large to safely compress in one operation. Split it into smaller PDFs and try again.');
+            }
+            totalRenderPixels+=pagePixels;
+            canvas=document.createElement('canvas');
+            canvas.width=Math.max(1,Math.floor(renderViewport.width));canvas.height=Math.max(1,Math.floor(renderViewport.height));
+            const ctx=canvas.getContext('2d');
+            if(!ctx)throw new Error('Canvas unavailable');
+            await page.render({canvasContext:ctx,viewport:renderViewport}).promise;
+            const jpg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+            if(!jpg)throw new Error('Could not encode page '+n);
+            const image=await out.embedJpg(await jpg.arrayBuffer());
+            const pdfWidth=viewport.width*0.75,pdfHeight=viewport.height*0.75;
+            const outPage=out.addPage([pdfWidth,pdfHeight]);
+            outPage.drawImage(image,{x:0,y:0,width:pdfWidth,height:pdfHeight});
+          }finally{
+            if(canvas){canvas.width=1;canvas.height=1;canvas=null;}
             if(page.cleanup)page.cleanup();
-            throw new Error('This PDF is too large to safely compress in one operation. Split it into smaller PDFs and try again.');
           }
-          totalRenderPixels+=pagePixels;
-          canvas=document.createElement('canvas');
-          canvas.width=Math.max(1,Math.floor(renderViewport.width));canvas.height=Math.max(1,Math.floor(renderViewport.height));
-          const ctx=canvas.getContext('2d');
-          if(!ctx)throw new Error('Canvas unavailable');
-          await page.render({canvasContext:ctx,viewport:renderViewport}).promise;
-          const jpg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
-          if(!jpg)throw new Error('Could not encode page '+n);
-          const image=await out.embedJpg(await jpg.arrayBuffer());
-          const pdfWidth=viewport.width*0.75,pdfHeight=viewport.height*0.75;
-          const outPage=out.addPage([pdfWidth,pdfHeight]);
-          outPage.drawImage(image,{x:0,y:0,width:pdfWidth,height:pdfHeight});
-          canvas.width=1;canvas.height=1;canvas=null;
-          if(page.cleanup)page.cleanup();
           const percent=Math.round((n/pdf.numPages)*90);
           progressBar.style.width=percent+'%';progressPercent.textContent=percent+'%';
         }
