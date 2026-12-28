@@ -17,6 +17,7 @@
       while (path.length > 1 && path.charAt(path.length - 1) === '/') path = path.slice(0, -1);
       var id = routes[path];
       if (id) {
+        window.__examGatiCanonicalPath = path;
         var style = document.createElement('style');
         style.id = 'eg-direct-route-prepaint';
         style.textContent = 'html.eg-direct-tool-route #home-view{display:none!important}html.eg-direct-tool-route #tool-' + id + '{display:block!important}html.eg-direct-tool-route #tool-backbar{display:block!important}';
@@ -34,6 +35,16 @@
   <title>ExamGati — Free Exam Tools</title>
   <meta name="description" content="Free online tools: exam score calculator, photo resizer, PDF merge, split and compression, image to PDF, QR code, GST, EMI, percentage, age and typing test." />
   <link rel="canonical" href="https://examgati.pages.dev/" />
+  <script>
+    (function () {
+      var path = window.__examGatiCanonicalPath;
+      if (!path) return;
+      var canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical) canonical.href = 'https://examgati.pages.dev' + path;
+      var ogUrl = document.querySelector('meta[property="og:url"]');
+      if (ogUrl) ogUrl.content = 'https://examgati.pages.dev' + path;
+    })();
+  </script>
   <meta property="og:url" content="https://examgati.pages.dev/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
