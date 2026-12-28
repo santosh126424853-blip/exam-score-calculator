@@ -1584,13 +1584,19 @@
       const el=document.getElementById('pm-count');
       if(el)el.textContent=pdfMergeQueue.length+' PDFs';
     }
+    function syncPDFMergePageQueueOrder() {
+      const pagesByFile=new Map();
+      pdfMergePageQueue.forEach(item=>{
+        if(!pagesByFile.has(item.file))pagesByFile.set(item.file,[]);
+        pagesByFile.get(item.file).push(item);
+      });
+      pdfMergePageQueue=pdfMergeQueue.flatMap(file=>pagesByFile.get(file)||[]);
+    }
     function sortPDFMergePagesByName() {
       if(pdfMergeInProgress||pdfMergeAddingFiles)return;
       pdfMergeQueue.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}));
-      Promise.all(pdfMergeQueue.map(async file=>{
-        const doc=await getPDFMergePreviewDocument(file);
-        return Array.from({length:doc.numPages},(_,p)=>({file,pageIndex:p,label:'Page '+(p+1)}));
-      })).then(groups=>{pdfMergePageQueue=groups.flat();renderPDFMergePages();});
+      syncPDFMergePageQueueOrder();
+      renderPDFMergePages();
       document.getElementById('pm-status').textContent='PDF files sorted by name A–Z.';
     }
     function renderPDFMergePages() {
@@ -1634,17 +1640,13 @@
           scroll:true,
           scrollSensitivity:65,
           scrollSpeed:10,
-          onEnd:async event=>{
+          onEnd:event=>{
             const from=Number.isInteger(event.oldDraggableIndex)?event.oldDraggableIndex:event.oldIndex;
             const to=Number.isInteger(event.newDraggableIndex)?event.newDraggableIndex:event.newIndex;
             if(from==null||to==null||from===to||from<0||to<0||from>=pdfMergeQueue.length||to>=pdfMergeQueue.length)return;
             const [moved]=pdfMergeQueue.splice(from,1);
             pdfMergeQueue.splice(to,0,moved);
-            const groups=await Promise.all(pdfMergeQueue.map(async file=>{
-              const doc=await getPDFMergePreviewDocument(file);
-              return Array.from({length:doc.numPages},(_,p)=>({file,pageIndex:p,label:'Page '+(p+1)}));
-            }));
-            pdfMergePageQueue=groups.flat();
+            syncPDFMergePageQueueOrder();
             const status=document.getElementById('pm-status');
             if(status)status.textContent='PDF order updated.';
           }
