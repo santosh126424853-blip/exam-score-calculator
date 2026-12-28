@@ -546,16 +546,16 @@
     </section>
      <section id="tool-pdftojpg" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
        <h2 class="text-xl font-extrabold">🖼️ PDF to JPG</h2>
-       <p class="text-sm text-slate-600">Convert one selected page of a PDF into a JPG image. Processing happens in your browser.</p>
+       <p class="text-sm text-slate-600">Convert selected PDF pages into JPG images. Use commas and ranges, for example 1,3-5. Processing happens in your browser.</p>
        <input id="pj-file" type="file" accept="application/pdf,.pdf" class="w-full text-sm border rounded-xl p-3"/>
-       <label class="block text-xs font-semibold text-slate-600">Page number (starts at 1)<input id="pj-page" type="number" min="1" value="1" class="mt-1 block w-full border rounded-lg p-2"/></label>
+       <label class="block text-xs font-semibold text-slate-600">Pages to convert<input id="pj-page" type="text" value="1" placeholder="e.g. 1,3-5,8" class="mt-1 block w-full border rounded-lg p-2"/></label>
        <label class="block text-xs font-semibold text-slate-600">Image quality<select id="pj-quality" class="mt-1 block w-full border rounded-lg p-2"><option value="0.65">Smaller file (65%)</option><option value="0.82" selected>Balanced (82%)</option><option value="0.95">High quality (95%)</option></select></label>
-       <button onclick="convertPDFPageToJPG()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Convert & Download JPG</button>
+       <button onclick="convertPDFPageToJPG()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Convert & Download</button>
        <p id="pj-status" class="text-sm text-slate-600" aria-live="polite"></p>
      </section>
     <section id="tool-pdfsplit" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
-      <h2 class="text-xl font-extrabold">✂️ Split PDF</h2><p class="text-sm text-slate-600">Extract a continuous page range. Page numbers start at 1.</p>
-      <input id="ps-file" type="file" accept="application/pdf,.pdf" onchange="inspectSplitPDFFile(this)" class="w-full text-sm border rounded-xl p-3"/><div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">From page<input id="ps-from" type="number" min="1" value="1" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">To page<input id="ps-to" type="number" min="1" value="1" class="block w-full border rounded-lg p-2 mt-1"/></label></div><button onclick="splitPDFTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Extract pages</button><p id="ps-status" class="text-sm text-slate-600" aria-live="polite"></p>
+      <h2 class="text-xl font-extrabold">✂️ Split PDF</h2><p class="text-sm text-slate-600">Choose pages to extract as separate PDF files. Use commas and ranges, for example 1,3-5,8. Multiple files are packed into one ZIP.</p>
+      <input id="ps-file" type="file" accept="application/pdf,.pdf" onchange="inspectSplitPDFFile(this)" class="w-full text-sm border rounded-xl p-3"/><label class="block text-xs font-semibold">Pages to extract<input id="ps-pages" type="text" value="1" placeholder="e.g. 1,3-5,8" class="block w-full border rounded-lg p-2 mt-1"/></label><button onclick="splitPDFTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Split & Download</button><p id="ps-status" class="text-sm text-slate-600" aria-live="polite"></p>
     </section>
     <section id="tool-qrcode" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
       <h2 class="text-xl font-extrabold">▦ QR Code Generator</h2><p class="text-sm text-slate-600">Generate a QR code for a URL or plain text. Avoid putting sensitive information in a QR code.</p>
@@ -788,6 +788,7 @@
 
   <!-- Responsive footer --><footer class="eg-site-footer"><div class="eg-footer-inner"><div class="eg-footer-brand"><strong>Exam<span>Gati</span></strong></div><nav class="eg-footer-links" aria-label="Footer navigation"><button onclick="openLegal('about')">About</button><button onclick="openLegal('privacy')">Privacy Policy</button><button onclick="openLegal('disclaimer')">Disclaimer</button><button onclick="openLegal('contact')">Contact</button><button onclick="openLegal('terms')">Terms</button><a href="https://t.me/examgati" target="_blank" rel="noopener">Telegram</a></nav><div class="eg-footer-bottom">© 2026 ExamGati <span>•</span> All rights reserved</div></div></footer>
   <!-- ==================== SCRIPTS ==================== -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
       if (window.pdfjsLib) {
@@ -866,7 +867,7 @@
       }
     }
 
-    function openTool(id) {
+    function openTool(id, fromRoute = false) {
       closeToolsMenu();
       closeMobileMenu();
       document.getElementById('home-view').style.display = 'none';
@@ -875,8 +876,9 @@
       document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
       const target = document.getElementById('tool-' + id);
       if (target) target.classList.add('active');
-      if (target && window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', '#' + encodeURIComponent(id));
+      if (target && !fromRoute && window.history && window.history.pushState) {
+        const nextHash = '#' + encodeURIComponent(id);
+        if (window.location.hash !== nextHash) window.history.pushState({ examgatiRoute: id }, '', nextHash);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (id === 'typing' && !typingInitialized) initTypingTest();
@@ -899,7 +901,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function goHome() {
+    function goHome(fromRoute = false) {
       closeToolsMenu();
       closeMobileMenu();
       if (typingInitialized) initTypingTest();
@@ -907,7 +909,9 @@
       document.getElementById('legal-view').classList.add('hidden');
       document.getElementById('tool-backbar').classList.add('hidden');
       document.getElementById('home-view').style.display = 'block';
-      if (window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      if (!fromRoute && window.history && window.history.pushState && window.location.hash) {
+        window.history.pushState({ examgatiRoute: 'home' }, '', window.location.pathname + window.location.search);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -916,8 +920,8 @@
     function restoreExamGatiRoute() {
       const id = decodeURIComponent((window.location.hash || '').slice(1));
       const valid = ['score','age','typing','resizer','imgcompress','pdfmerge','img2pdf','pdfcompress','pdftojpg','pdfsplit','qrcode','wordcount','percentage','gst','emi'];
-      if (valid.includes(id)) openTool(id);
-      else if (!id) goHome();
+      if (valid.includes(id)) openTool(id, true);
+      else if (!id) goHome(true);
     }
     window.addEventListener('popstate', restoreExamGatiRoute);
     window.addEventListener('hashchange', restoreExamGatiRoute);
@@ -1740,45 +1744,72 @@
       }
     }
 
-     let pdfToJpgBusy = false;
-     async function convertPDFPageToJPG(){
-       if (pdfToJpgBusy) return;
-       const file=document.getElementById('pj-file').files[0],status=document.getElementById('pj-status');
-       const pageInput=document.getElementById('pj-page'),pageNumber=Number(pageInput.value);
-       if(!file){status.textContent='Please select a PDF first.';return;}
-       if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a valid PDF file.';return;}
-       if(file.size>50*1024*1024){status.textContent='This PDF is over 50 MB. Please use a smaller PDF.';return;}
-       if(!pageInput.value.trim()||!Number.isInteger(pageNumber)||pageNumber<1){status.textContent='Enter a valid page number.';return;}
-       if(!window.pdfjsLib){status.textContent='PDF library failed to load. Refresh and try again.';return;}
-       pdfToJpgBusy = true;
-       const actionButton = document.querySelector('#tool-pdftojpg button[onclick="convertPDFPageToJPG()"]');
-       if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Converting…'; }
-       status.textContent='Reading PDF…';
-       let pdf=null,canvas=null;
-       try{
-         pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
-         if(pageNumber>pdf.numPages){status.textContent='This PDF has '+pdf.numPages+' page(s). Enter a page number within that range.';return;}
-         const page=await pdf.getPage(pageNumber),base=page.getViewport({scale:1});
-         const scale=Math.min(2,Math.sqrt(16000000/(base.width*base.height)));
-         const viewport=page.getViewport({scale});canvas=document.createElement('canvas');
-         canvas.width=Math.max(1,Math.floor(viewport.width));canvas.height=Math.max(1,Math.floor(viewport.height));
-         const ctx=canvas.getContext('2d');
-         if(!ctx)throw new Error('Canvas unavailable');
-         await page.render({canvasContext:ctx,viewport}).promise;
-         const quality=Number(document.getElementById('pj-quality').value)||0.82;
-         const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
-         if(!blob)throw new Error('JPG encoding failed');
-         const baseName=file.name.replace(/\.pdf$/i,'').replace(/[^a-z0-9_-]+/gi,'-').slice(0,60)||'document';
-         downloadBlobTool(blob,baseName+'-page-'+pageNumber+'.jpg');
-         status.textContent='Done. Page '+pageNumber+' converted to JPG ('+(blob.size/1024).toFixed(1)+' KB).';
-       }catch(e){status.textContent='Could not convert this PDF. It may be encrypted, damaged or too large.';}
-       finally{
-         if(canvas){canvas.width=1;canvas.height=1;}
-         if(pdf&&pdf.destroy){try{await pdf.destroy();}catch(e){}}
-         pdfToJpgBusy = false;
-         if (actionButton) { actionButton.disabled = false; actionButton.textContent = 'Convert Page to JPG'; }
-       }
-     }
+    let pdfToJpgBusy = false;
+    function parsePageSelection(value, pageCount) {
+      const pages = new Set();
+      const parts = String(value || '').split(',').map(part => part.trim()).filter(Boolean);
+      if (!parts.length) throw new Error('Enter page numbers, for example 1,3-5.');
+      for (const part of parts) {
+        const match = part.match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);
+        if (!match) throw new Error('Use page numbers and ranges like 1,3-5,8.');
+        const start = Number(match[1]), end = match[2] ? Number(match[2]) : start;
+        if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end < start || end > pageCount) {
+          throw new Error('Page selection must be within 1–' + pageCount + '.');
+        }
+        for (let page = start; page <= end; page++) pages.add(page);
+        if (pages.size > 100) throw new Error('Select no more than 100 pages at a time.');
+      }
+      return [...pages].sort((a,b) => a-b);
+    }
+    async function convertPDFPageToJPG(){
+      if (pdfToJpgBusy) return;
+      const file=document.getElementById('pj-file').files[0],status=document.getElementById('pj-status');
+      const pageInput=document.getElementById('pj-page');
+      if(!file){status.textContent='Please select a PDF first.';return;}
+      if((file.type&&file.type!=='application/pdf')||!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a valid PDF file.';return;}
+      if(file.size>50*1024*1024){status.textContent='This PDF is over 50 MB. Please use a smaller PDF.';return;}
+      if(!window.pdfjsLib){status.textContent='PDF library failed to load. Refresh and try again.';return;}
+      pdfToJpgBusy = true;
+      const actionButton = document.querySelector('#tool-pdftojpg button[onclick="convertPDFPageToJPG()"]');
+      if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Converting…'; }
+      status.textContent='Reading PDF…';
+      let pdf=null,canvas=null;
+      try{
+        pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+        const selectedPages=parsePageSelection(pageInput.value,pdf.numPages);
+        const quality=Number(document.getElementById('pj-quality').value)||0.82;
+        const baseName=file.name.replace(/\\.pdf$/i,'').replace(/[^a-z0-9_-]+/gi,'-').slice(0,60)||'document';
+        const outputs=[];
+        for(let index=0;index<selectedPages.length;index++){
+          const pageNumber=selectedPages[index];
+          status.textContent='Converting page '+pageNumber+' ('+(index+1)+'/'+selectedPages.length+')…';
+          const page=await pdf.getPage(pageNumber),base=page.getViewport({scale:1});
+          const scale=Math.min(2,Math.sqrt(16000000/(base.width*base.height)));
+          const viewport=page.getViewport({scale});canvas=document.createElement('canvas');
+          canvas.width=Math.max(1,Math.floor(viewport.width));canvas.height=Math.max(1,Math.floor(viewport.height));
+          const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas unavailable');
+          await page.render({canvasContext:ctx,viewport}).promise;
+          const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+          if(!blob)throw new Error('JPG encoding failed');
+          outputs.push({name:baseName+'-page-'+pageNumber+'.jpg',blob});
+          canvas.width=1;canvas.height=1;canvas=null;
+        }
+        if(outputs.length===1) downloadBlobTool(outputs[0].blob,outputs[0].name);
+        else {
+          if(!window.JSZip)throw new Error('ZIP library failed to load. Refresh and try again.');
+          const zip=new JSZip();outputs.forEach(item=>zip.file(item.name,item.blob));
+          const zipBlob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+          downloadBlobTool(zipBlob,baseName+'-jpg-pages.zip');
+        }
+        status.textContent='Done. Converted '+outputs.length+' page(s)'+(outputs.length>1?' into one ZIP file.':'.');
+      }catch(e){status.textContent=e.message||'Could not convert this PDF. It may be encrypted, damaged or too large.';}
+      finally{
+        if(canvas){canvas.width=1;canvas.height=1;}
+        if(pdf&&pdf.destroy){try{await pdf.destroy();}catch(e){}}
+        pdfToJpgBusy = false;
+        if (actionButton) { actionButton.disabled = false; actionButton.textContent = 'Convert & Download'; }
+      }
+    }
 
     let pdfCompressBusy = false;
     async function basicCompressPDF(){
@@ -1892,21 +1923,30 @@
       try{
         status.textContent='Reading PDF…';
         src=await PDFLib.PDFDocument.load(await file.arrayBuffer());
-        const from=Number(document.getElementById('ps-from').value),to=Number(document.getElementById('ps-to').value),count=src.getPageCount();
-        if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>count){status.textContent='Enter a valid page range (1–'+count+').';return;}
-        if(to-from+1>100){status.textContent='Please extract no more than 100 pages at a time.';return;}
-        status.textContent='Extracting pages…';
-        const out=await PDFLib.PDFDocument.create();
-        const pages=await out.copyPages(src,Array.from({length:to-from+1},(_,i)=>from-1+i));
-        pages.forEach(page=>out.addPage(page));
-        const bytes=await out.save();
-        downloadBlobTool(new Blob([bytes],{type:'application/pdf'}),'examgati-pages-'+from+'-'+to+'.pdf');
-        status.textContent='Extracted '+pages.length+' page(s) successfully.';
-      }catch(error){status.textContent='Unable to read this PDF. It may be encrypted, damaged or too large.';}
+        const selectedPages=parsePageSelection(document.getElementById('ps-pages').value,src.getPageCount());
+        const baseName=file.name.replace(/\\.pdf$/i,'').replace(/[^a-z0-9_-]+/gi,'-').slice(0,60)||'document';
+        const outputs=[];
+        for(let i=0;i<selectedPages.length;i++){
+          const pageNumber=selectedPages[i];
+          status.textContent='Extracting page '+pageNumber+' ('+(i+1)+'/'+selectedPages.length+')…';
+          const out=await PDFLib.PDFDocument.create();
+          const pages=await out.copyPages(src,[pageNumber-1]);
+          pages.forEach(page=>out.addPage(page));
+          outputs.push({name:baseName+'-page-'+pageNumber+'.pdf',bytes:await out.save()});
+        }
+        if(outputs.length===1)downloadBlobTool(new Blob([outputs[0].bytes],{type:'application/pdf'}),outputs[0].name);
+        else {
+          if(!window.JSZip)throw new Error('ZIP library failed to load. Refresh and try again.');
+          const zip=new JSZip();outputs.forEach(item=>zip.file(item.name,item.bytes));
+          const zipBlob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+          downloadBlobTool(zipBlob,baseName+'-split-pages.zip');
+        }
+        status.textContent='Extracted '+outputs.length+' page(s)'+(outputs.length>1?' into one ZIP file.':'.');
+      }catch(error){status.textContent=error.message||'Unable to read this PDF. It may be encrypted, damaged or too large.';}
       finally{
         if(src&&src.destroy){try{await src.destroy();}catch(error){}}
         splitPdfBusy = false;
-        if (actionButton) { actionButton.disabled = false; actionButton.textContent = 'Split & Download PDF'; }
+        if (actionButton) { actionButton.disabled = false; actionButton.textContent = 'Split & Download'; }
       }
     }
 
