@@ -909,7 +909,45 @@
       }
     }
 
+    const EXAMGATI_TOOL_ROUTES = {
+      score: { path: '/score-calculator', title: 'Score Calculator', description: 'Calculate your exam score using an answer key, response sheet or answer key PDF.' },
+      age: { path: '/age-calculator', title: 'Age Calculator', description: 'Calculate your exact age in years, months and days from your date of birth.' },
+      typing: { path: '/typing-test', title: 'Typing Test', description: 'Practice typing and check your typing speed, WPM and accuracy.' },
+      resizer: { path: '/photo-signature-resizer', title: 'Photo & Signature Resizer', description: 'Resize photos and signatures to the required dimensions and file size.' },
+      imgcompress: { path: '/image-compressor', title: 'Image Compressor', description: 'Compress JPG, PNG and WebP images to reduce file size in your browser.' },
+      pdfmerge: { path: '/pdf-merger', title: 'PDF Merger', description: 'Combine multiple PDF files into one PDF document.' },
+      img2pdf: { path: '/image-to-pdf', title: 'Image to PDF', description: 'Convert JPG and PNG images into a PDF file.' },
+      pdfcompress: { path: '/pdf-compressor', title: 'PDF Compressor', description: 'Reduce PDF file size directly in your browser.' },
+      pdftojpg: { path: '/pdf-to-jpg', title: 'PDF to JPG', description: 'Convert PDF pages into JPG images.' },
+      pdfsplit: { path: '/split-pdf', title: 'Split PDF', description: 'Extract selected pages or split a PDF into separate files.' },
+      qrcode: { path: '/qr-code-generator', title: 'QR Code Generator', description: 'Create QR codes for websites, WhatsApp, UPI, Wi-Fi, contacts and email.' },
+      wordcount: { path: '/word-counter', title: 'Word & Character Counter', description: 'Count words, characters, sentences and lines in your text.' },
+      percentage: { path: '/percentage-calculator', title: 'Percentage Calculator', description: 'Calculate percentages, percentage increase and percentage decrease.' },
+      gst: { path: '/gst-calculator', title: 'GST Calculator', description: 'Calculate GST, add tax or remove GST from an amount.' },
+      emi: { path: '/emi-calculator', title: 'EMI Calculator', description: 'Calculate monthly loan EMI, interest and total repayment.' }
+    };
+
+    function updateExamGatiMeta(id) {
+      const route = EXAMGATI_TOOL_ROUTES[id];
+      const canonical = document.querySelector('link[rel="canonical"]');
+      const ogUrl = document.querySelector('meta[property="og:url"]');
+      const description = document.querySelector('meta[name="description"]');
+      if (route) {
+        document.title = route.title + ' — Free Online Tool | ExamGati';
+        if (description) description.setAttribute('content', route.description + ' Free, simple and browser-based on ExamGati.');
+        if (canonical) canonical.setAttribute('href', window.location.origin + route.path);
+        if (ogUrl) ogUrl.setAttribute('content', window.location.origin + route.path);
+      } else {
+        document.title = 'ExamGati — Free Exam Tools';
+        if (description) description.setAttribute('content', 'Free online tools: exam score calculator, photo resizer, PDF merge, split and compression, image to PDF, QR code, GST, EMI, percentage, age and typing test.');
+        if (canonical) canonical.setAttribute('href', window.location.origin + '/');
+        if (ogUrl) ogUrl.setAttribute('content', window.location.origin + '/');
+      }
+    }
+
     function openTool(id, fromRoute = false) {
+      const route = EXAMGATI_TOOL_ROUTES[id];
+      if (!route) return;
       closeToolsMenu();
       closeMobileMenu();
       document.getElementById('home-view').style.display = 'none';
@@ -919,9 +957,11 @@
       const target = document.getElementById('tool-' + id);
       if (target) target.classList.add('active');
       if (target && !fromRoute && window.history && window.history.pushState) {
-        const nextHash = '#' + encodeURIComponent(id);
-        if (window.location.hash !== nextHash) window.history.pushState({ examgatiRoute: id }, '', nextHash);
+        if (window.location.pathname !== route.path || window.location.hash) {
+          window.history.pushState({ examgatiRoute: id }, '', route.path);
+        }
       }
+      updateExamGatiMeta(id);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (id === 'typing' && !typingInitialized) initTypingTest();
       else if (id !== 'typing' && typingInitialized) initTypingTest();
@@ -951,19 +991,30 @@
       document.getElementById('legal-view').classList.add('hidden');
       document.getElementById('tool-backbar').classList.add('hidden');
       document.getElementById('home-view').style.display = 'block';
-      if (!fromRoute && window.history && window.history.pushState && window.location.hash) {
-        window.history.pushState({ examgatiRoute: 'home' }, '', window.location.pathname + window.location.search);
+      if (!fromRoute && window.history && window.history.pushState &&
+          (window.location.pathname !== '/' || window.location.hash)) {
+        window.history.pushState({ examgatiRoute: 'home' }, '', '/');
       }
+      updateExamGatiMeta(null);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-
-    // Restore direct tool links and browser back/forward navigation.
+    // Restore canonical tool paths and continue supporting older #tool links.
     function restoreExamGatiRoute() {
-      const id = decodeURIComponent((window.location.hash || '').slice(1));
-      const valid = ['score','age','typing','resizer','imgcompress','pdfmerge','img2pdf','pdfcompress','pdftojpg','pdfsplit','qrcode','wordcount','percentage','gst','emi'];
-      if (valid.includes(id)) openTool(id, true);
-      else if (!id) goHome(true);
+      const hashId = decodeURIComponent((window.location.hash || '').slice(1));
+      if (EXAMGATI_TOOL_ROUTES[hashId]) {
+        const route = EXAMGATI_TOOL_ROUTES[hashId];
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({ examgatiRoute: hashId }, '', route.path);
+        }
+        openTool(hashId, true);
+        return;
+      }
+      const path = window.location.pathname.replace(/\\/$/, '') || '/';
+      const match = Object.keys(EXAMGATI_TOOL_ROUTES).find(id => EXAMGATI_TOOL_ROUTES[id].path === path);
+      if (match) openTool(match, true);
+      else if (path === '/') goHome(true);
+      else goHome(true);
     }
     window.addEventListener('popstate', restoreExamGatiRoute);
     window.addEventListener('hashchange', restoreExamGatiRoute);
