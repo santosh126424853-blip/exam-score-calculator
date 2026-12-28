@@ -1680,16 +1680,14 @@
       ]
     };
     let activeTypingPassage = '', activeTypingWords = [];
+    let typingCompletedCorrect = 0, typingCompletedWrong = 0, typingCompletedWords = 0;
     function initTypingTest() {
       typingInitialized = true; clearInterval(tpTimer); tpTimer = null;
       tpStarted = false; tpStartedAt = 0;
       tpTimeLeft = Number(document.getElementById('tp-duration').value);
       if (![120, 300, 600].includes(tpTimeLeft)) tpTimeLeft = 120;
-      const level = document.getElementById('tp-level').value;
-      const choices = typingPassages[level] || typingPassages.medium;
-      let passage = choices[Math.floor(Math.random() * choices.length)];
-      if (choices.length > 1 && passage === activeTypingPassage) passage = choices[(choices.indexOf(passage) + 1) % choices.length];
-      activeTypingPassage = passage; activeTypingWords = passage.split(/\s+/);
+      typingCompletedCorrect = 0; typingCompletedWrong = 0; typingCompletedWords = 0;
+      setNextTypingPassage(true);
       document.getElementById('tp-time').textContent = tpTimeLeft + 's';
       document.getElementById('tp-wpm').textContent = '0';
       document.getElementById('tp-acc').textContent = '100%';
@@ -1698,6 +1696,18 @@
       document.getElementById('tp-result').classList.add('hidden');
       document.getElementById('tp-result').replaceChildren();
       document.getElementById('tp-status').textContent = 'Start typing to begin. Press Space after each word.';
+      renderTypingPassage();
+    }
+    function setNextTypingPassage(initial = false) {
+      const level = document.getElementById('tp-level').value;
+      const choices = typingPassages[level] || typingPassages.medium;
+      let passage = choices[Math.floor(Math.random() * choices.length)];
+      if (choices.length > 1 && passage === activeTypingPassage) passage = choices[(choices.indexOf(passage) + 1) % choices.length];
+      activeTypingPassage = passage; activeTypingWords = passage.split(/\s+/);
+      if (!initial) {
+        document.getElementById('tp-input').value = '';
+        document.getElementById('tp-status').textContent = 'Next passage. Keep typing until the timer ends.';
+      }
       renderTypingPassage();
     }
     function renderTypingPassage() {
@@ -1733,10 +1743,14 @@
     function getTypingResult() {
       const raw = document.getElementById('tp-input').value;
       const typedWords = raw.trim() ? raw.trim().split(/\s+/) : [];
-      let correct = 0, wrong = 0;
-      typedWords.forEach((word, index) => { if (index < activeTypingWords.length) { if (word === activeTypingWords[index]) correct++; else wrong++; } });
-      const attempted = Math.min(typedWords.length, activeTypingWords.length);
-      return { correct, wrong, missed: activeTypingWords.length - attempted, total: activeTypingWords.length, attempted };
+      let currentCorrect = 0, currentWrong = 0;
+      typedWords.forEach((word, index) => { if (index < activeTypingWords.length) { if (word === activeTypingWords[index]) currentCorrect++; else currentWrong++; } });
+      const currentAttempted = Math.min(typedWords.length, activeTypingWords.length);
+      const correct = typingCompletedCorrect + currentCorrect;
+      const wrong = typingCompletedWrong + currentWrong;
+      const attempted = typingCompletedWords + currentAttempted;
+      const missed = activeTypingWords.length - currentAttempted;
+      return { correct, wrong, missed, total: attempted + missed, attempted };
     }
     function stopTypingTest(message, timeLabel) {
       clearInterval(tpTimer); tpTimer = null;
@@ -1762,7 +1776,12 @@
       if (input.value.length) startTypingClock();
       renderTypingPassage(); updateTypingStats();
       if (input.value.endsWith(' ') && words.length >= activeTypingWords.length) {
-        stopTypingTest('Passage completed.', 'Finished');
+        const passageResult = getTypingResult();
+        typingCompletedCorrect = passageResult.correct;
+        typingCompletedWrong = passageResult.wrong;
+        typingCompletedWords = typingCompletedCorrect + typingCompletedWrong;
+        setNextTypingPassage();
+        updateTypingStats();
       }
     }
     function updateTypingStats() {
