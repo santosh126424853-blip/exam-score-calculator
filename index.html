@@ -1062,16 +1062,47 @@
       const canonical = document.querySelector('link[rel="canonical"]');
       const ogUrl = document.querySelector('meta[property="og:url"]');
       const description = document.querySelector('meta[name="description"]');
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      const ogDescription = document.querySelector('meta[property="og:description"]');
+      const twitterTitle = document.querySelector('meta[name="twitter:title"]');
+      const twitterDescription = document.querySelector('meta[name="twitter:description"]');
+      let pageTitle;
+      let pageDescription;
+      let pageUrl;
+
       if (route) {
-        document.title = route.title + ' — Free Online Tool | ExamGati';
-        if (description) description.setAttribute('content', route.description + ' Free, simple and browser-based on ExamGati.');
-        if (canonical) canonical.setAttribute('href', window.location.origin + route.path);
-        if (ogUrl) ogUrl.setAttribute('content', window.location.origin + route.path);
+        pageTitle = route.title + ' — Free Online Tool | ExamGati';
+        pageDescription = route.description + ' Free, simple and browser-based on ExamGati.';
+        pageUrl = window.location.origin + route.path;
       } else {
-        document.title = 'ExamGati — Free Exam Tools';
-        if (description) description.setAttribute('content', 'Free online tools: exam score calculator, photo resizer, PDF merge, split and compression, image to PDF, QR code, GST, EMI, percentage, age and typing test.');
-        if (canonical) canonical.setAttribute('href', window.location.origin + '/');
-        if (ogUrl) ogUrl.setAttribute('content', window.location.origin + '/');
+        pageTitle = 'ExamGati — Free Exam Tools';
+        pageDescription = 'Free online tools: exam score calculator, photo resizer, PDF merge, split and compression, image to PDF, QR code, GST, EMI, percentage, age and typing test.';
+        pageUrl = window.location.origin + '/';
+      }
+
+      document.title = pageTitle;
+      if (description) description.setAttribute('content', pageDescription);
+      if (canonical) canonical.setAttribute('href', pageUrl);
+      if (ogUrl) ogUrl.setAttribute('content', pageUrl);
+      if (ogTitle) ogTitle.setAttribute('content', pageTitle);
+      if (ogDescription) ogDescription.setAttribute('content', pageDescription);
+      if (twitterTitle) twitterTitle.setAttribute('content', pageTitle);
+      if (twitterDescription) twitterDescription.setAttribute('content', pageDescription);
+
+      const schema = document.getElementById('examgati-structured-data');
+      if (schema) {
+        try {
+          const data = JSON.parse(schema.textContent);
+          const app = data['@graph'].find(item => item['@type'] === 'WebApplication');
+          if (app) {
+            app.name = pageTitle;
+            app.url = pageUrl;
+            app.description = pageDescription;
+            schema.textContent = JSON.stringify(data);
+          }
+        } catch (error) {
+          // Keep the existing structured data if an update cannot be applied.
+        }
       }
     }
 
