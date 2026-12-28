@@ -2228,8 +2228,11 @@
         if (label) label.textContent = 'Check page numbers';
       }
     }
+    let splitPreviewRenderToken = 0;
     function renderSplitPDFPreviewCards(file, count) {
+      const token = ++splitPreviewRenderToken;
       const grid = document.getElementById('ps-preview-grid'); grid.replaceChildren();
+      const jobs = [];
       for (let pageNumber=1; pageNumber<=count; pageNumber++) {
         const card = document.createElement('button'); card.type='button'; card.dataset.splitPage=String(pageNumber);
         const isSelected = splitPreviewSelectedPages.has(pageNumber);
@@ -2238,13 +2241,20 @@
         const preview=document.createElement('div'); preview.className='flex min-h-32 items-center justify-center overflow-hidden rounded-lg bg-white text-xs text-slate-400'; preview.textContent='Loading…';
         const label=document.createElement('div'); label.className='mt-2 text-center text-xs font-bold text-slate-700'; label.textContent='Page '+pageNumber;
         card.append(preview,label); card.addEventListener('click',()=>toggleSplitPreviewPage(pageNumber)); grid.append(card);
-        createPDFPageThumbnail({file,pageIndex:pageNumber-1,label:'Page '+pageNumber}).then(src=>{
-          if(!card.isConnected)return;
-          if(src){const img=document.createElement('img');img.src=src;img.alt='Preview of PDF page '+pageNumber;img.className='max-h-40 w-full object-contain';preview.replaceChildren(img);}
-          else preview.textContent='Preview unavailable';
-        });
+        jobs.push({pageNumber,card,preview});
       }
       updateSplitPreviewCount();
+      let next = 0;
+      const worker = async () => {
+        while (next < jobs.length && token === splitPreviewRenderToken) {
+          const job = jobs[next++];
+          const src = await createPDFPageThumbnail({file,pageIndex:job.pageNumber-1,label:'Page '+job.pageNumber});
+          if (token !== splitPreviewRenderToken || !job.card.isConnected) continue;
+          if(src){const img=document.createElement('img');img.src=src;img.alt='Preview of PDF page '+job.pageNumber;img.className='max-h-40 w-full object-contain';job.preview.replaceChildren(img);}
+          else job.preview.textContent='Preview unavailable';
+        }
+      };
+      Promise.all(Array.from({length:Math.min(2,jobs.length)},()=>worker())).catch(()=>{});
     }
 
     let splitPdfBusy = false;
