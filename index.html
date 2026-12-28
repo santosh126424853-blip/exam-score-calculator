@@ -1804,7 +1804,10 @@
             if(source&&source.destroy){try{await source.destroy();}catch(e){}}
           }
         }
-        downloadBlobTool(new Blob([await merged.save()],{type:'application/pdf'}),'examgati-merged.pdf');
+        const mergedBytes=await merged.save();
+        if(!mergedBytes||!mergedBytes.byteLength)throw new Error('PDF export returned an empty file.');
+        if(mergedBytes.byteLength>120*1024*1024){status.textContent='The merged PDF exceeds the 120 MB download safety limit. Try fewer or smaller PDFs.';return;}
+        downloadBlobTool(new Blob([mergedBytes],{type:'application/pdf'}),'examgati-merged.pdf');
         status.textContent='Success! '+files.length+' PDF files merged.';
       }catch(error){status.textContent='Could not merge the PDFs. Check that they are valid and not password-protected.';}
       finally{pdfMergeInProgress=false;if(button){button.disabled=false;button.textContent='Merge PDFs & Download';}}
