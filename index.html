@@ -1274,6 +1274,15 @@
 
     function extractAnswerPairsFromText(text) {
       const map = Object.create(null);
+      const conflicts = new Set();
+      const setAnswer = (question, answer) => {
+        const normalized = answer.toUpperCase();
+        if (Object.prototype.hasOwnProperty.call(map, question) && map[question] !== normalized) {
+          conflicts.add(question);
+          return;
+        }
+        map[question] = normalized;
+      };
       const source = String(text || '').replace(/\r/g, '\n');
       const questionPattern = /\b(?:Q(?:uestion)?\s*(?:No|ID)?\.?\s*[:#-]?\s*)(\d{1,12})\b/gi;
       const labelledAnswerPattern = /\b(?:Correct|Right)\s*(?:Answer|Option)\s*[:#-]?\s*([A-D1-4])\b/i;
@@ -1285,14 +1294,15 @@
         const start = question.index + question[0].length;
         const end = index + 1 < questions.length ? questions[index + 1].index : source.length;
         const labelledAnswer = source.slice(start, end).match(labelledAnswerPattern);
-        if (labelledAnswer) map[question[1]] = labelledAnswer[1].toUpperCase();
+        if (labelledAnswer) setAnswer(question[1], labelledAnswer[1]);
       });
 
       // Retain support for simple line-based answer lists such as "1. A".
       source.split('\n').forEach(line => {
         const directAnswer = line.match(directAnswerPattern);
-        if (directAnswer) map[directAnswer[1]] = directAnswer[2].toUpperCase();
+        if (directAnswer) setAnswer(directAnswer[1], directAnswer[2]);
       });
+      Object.defineProperty(map, 'conflicts', { value: Array.from(conflicts), enumerable: false });
       return map;
     }
 
@@ -1418,6 +1428,9 @@
       try {
         const candMap = extractAnswerPairsFromText(await readFileAsText(candFile));
         const offMap = extractAnswerPairsFromText(await readFileAsText(offFile));
+        if (candMap.conflicts.length || offMap.conflicts.length) {
+          throw new Error('Conflicting answers found for question number(s): ' + [...new Set([...candMap.conflicts, ...offMap.conflicts])].join(', ') + '. Check the files or use a format with unique question numbers.');
+        }
         const qIds = Object.keys(offMap).sort((a, b) => Number(a) - Number(b));
         if (!qIds.length) return setScStatus('Could not detect answers in Official Key file.', 'error');
         let correct = 0, wrong = 0, skip = 0;
