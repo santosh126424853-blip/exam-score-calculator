@@ -2386,7 +2386,7 @@
         splitPreviewFile = file; splitPreviewPageCount = count;
         wrap.classList.remove('hidden');
         renderSplitPDFPreviewCards(file, count);
-        status.textContent = count + ' page(s) detected. Tap the page previews to choose what to extract.';
+        status.textContent = count + ' page(s) detected. Tap previews to choose pages. '+(count>100?'Preview shows the first 100 pages; enter higher page numbers manually.':'');
       } catch (error) {
         if (loadToken === splitPreviewLoadToken) {
           status.textContent = 'Could not read this PDF. It may be encrypted or damaged.';
@@ -2435,7 +2435,7 @@
       const token = ++splitPreviewRenderToken;
       const grid = document.getElementById('ps-preview-grid'); grid.replaceChildren();
       const jobs = [];
-      for (let pageNumber=1; pageNumber<=count; pageNumber++) {
+      for (let pageNumber=1; pageNumber<=Math.min(count,100); pageNumber++) {
         const card = document.createElement('button'); card.type='button'; card.dataset.splitPage=String(pageNumber);
         const isSelected = splitPreviewSelectedPages.has(pageNumber);
         card.className='min-w-0 rounded-xl border-2 p-2 text-left transition-colors '+(isSelected?'border-indigo-600 bg-indigo-50':'border-slate-200 bg-white');
