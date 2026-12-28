@@ -594,7 +594,9 @@
       <h2 class="text-xl font-extrabold">📉 PDF Compressor</h2><p class="text-sm text-slate-600">Creates a smaller, image-based PDF locally by rendering pages as JPEG. This can reduce image-heavy files, but selectable/searchable text, forms, links and vector quality may be lost. Keep your original file.</p>
       <input id="pc-file" type="file" accept="application/pdf,.pdf" class="w-full text-sm border rounded-xl p-3"/>
       <label class="block text-xs font-semibold text-slate-600">Image quality <select id="pc-quality" class="mt-1 block w-full border rounded-lg p-2"><option value="0.45">Smaller file (45%)</option><option value="0.60" selected>Balanced (60%)</option><option value="0.75">Better quality (75%)</option></select></label>
-      <button onclick="basicCompressPDF()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Compress & Download</button><p id="pc-status" class="text-sm text-slate-600" aria-live="polite"></p>
+      <button onclick="basicCompressPDF()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Compress & Download</button>
+      <div id="pc-progress-wrap" class="hidden space-y-1" aria-live="polite"><div class="flex items-center justify-between text-xs font-semibold text-slate-600"><span id="pc-progress-label">Preparing…</span><span id="pc-progress-percent" class="tabular-nums">0%</span></div><div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-200"><div id="pc-progress-bar" class="h-full rounded-full bg-indigo-600 transition-[width] duration-200" style="width:0%"></div></div></div>
+      <p id="pc-status" class="text-sm text-slate-600" aria-live="polite"></p>
     </section>
      <section id="tool-pdftojpg" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
        <h2 class="text-xl font-extrabold">🖼️ PDF to JPG</h2>
@@ -2062,7 +2064,9 @@
       pdfCompressBusy = true;
       const actionButton = document.querySelector('#tool-pdfcompress button[onclick="basicCompressPDF()"]');
       if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Compressing…'; }
-      status.textContent='Compressing pages… large PDFs may take a little time.';
+      const progressWrap=document.getElementById('pc-progress-wrap'),progressBar=document.getElementById('pc-progress-bar'),progressLabel=document.getElementById('pc-progress-label'),progressPercent=document.getElementById('pc-progress-percent');
+      progressWrap.classList.remove('hidden');progressBar.style.width='0%';progressPercent.textContent='0%';progressLabel.textContent='Preparing PDF…';
+      status.textContent='Preparing pages for compression…';
       let pdf=null, canvas=null;
       try{
         const data=new Uint8Array(await file.arrayBuffer());
@@ -2070,7 +2074,10 @@
         if(!Number.isInteger(pdf.numPages)||pdf.numPages<1){status.textContent='This PDF has no readable pages.';return;}
         if(pdf.numPages>100){status.textContent='This file has more than 100 pages. Split it into smaller files first.';return;}
         const out=await PDFLib.PDFDocument.create();
+        progressLabel.textContent='Compressing pages…';
         for(let n=1;n<=pdf.numPages;n++){
+          const percent=Math.round((n/pdf.numPages)*100);
+          progressBar.style.width=percent+'%';progressPercent.textContent=percent+'%';
           status.textContent='Compressing page '+n+' of '+pdf.numPages+'…';
           const page=await pdf.getPage(n), viewport=page.getViewport({scale:1});
           const scale=Math.min(1.5,Math.sqrt(16000000/(viewport.width*viewport.height)));
@@ -2097,7 +2104,8 @@
           return;
         }
         downloadBlobTool(blob,'examgati-compressed.pdf');
-        status.textContent='Done. Original '+(file.size/1024).toFixed(1)+' KB · Output '+(blob.size/1024).toFixed(1)+' KB · '+delta.toFixed(1)+'% smaller. Pages are rasterized; text is no longer selectable.';
+        progressBar.style.width='100%';progressPercent.textContent='100%';progressLabel.textContent='Compression complete';
+        status.textContent='Original '+(file.size/1024).toFixed(1)+' KB → Compressed '+(blob.size/1024).toFixed(1)+' KB · '+delta.toFixed(1)+'% smaller. Text is no longer selectable.';
       }catch(e){status.textContent='Could not compress this PDF. It may be encrypted, damaged or too large. Try splitting it first.';}
       finally{
         if(canvas){canvas.width=1;canvas.height=1;}
