@@ -1312,6 +1312,7 @@
       const actionButton = document.querySelector('#spane-pdf button[onclick="parseSingleKeyFile()"]');
       if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Reading…'; }
       setScStatus('Reading file...');
+      document.getElementById('sc-result').classList.add('hidden');
       try {
         const raw = await readFileAsText(file);
         if (file.name.toLowerCase().endsWith('.html') || file.name.toLowerCase().endsWith('.htm')) {
@@ -1346,6 +1347,7 @@
       const actionButton = document.querySelector('#spane-link button[onclick="fetchKeyFromLink()"]');
       if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Fetching…'; }
       setScStatus('Fetching link...');
+      document.getElementById('sc-result').classList.add('hidden');
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 15000);
       try {
@@ -1412,6 +1414,7 @@
       const actionButton = document.querySelector('#spane-compare button[onclick="compareTwoKeys()"]');
       if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Comparing…'; }
       setScStatus('Comparing keys...');
+      document.getElementById('sc-result').classList.add('hidden');
       try {
         const candMap = extractAnswerPairsFromText(await readFileAsText(candFile));
         const offMap = extractAnswerPairsFromText(await readFileAsText(offFile));
