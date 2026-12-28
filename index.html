@@ -2164,7 +2164,9 @@
     let splitPreviewFile = null;
     let splitPreviewPageCount = 0;
     let splitPreviewSelectedPages = new Set([1]);
+    let splitPreviewLoadToken = 0;
     async function inspectSplitPDFFile(input) {
+      const loadToken = ++splitPreviewLoadToken;
       const file = input.files && input.files[0];
       const status = document.getElementById('ps-status');
       const pagesInput = document.getElementById('ps-pages');
@@ -2189,6 +2191,7 @@
       let doc = null;
       try {
         doc = await PDFLib.PDFDocument.load(await file.arrayBuffer());
+        if (loadToken !== splitPreviewLoadToken) return;
         const count = doc.getPageCount();
         if (!count) throw new Error('empty PDF');
         splitPreviewFile = file; splitPreviewPageCount = count;
@@ -2196,8 +2199,10 @@
         renderSplitPDFPreviewCards(file, count);
         status.textContent = count + ' page(s) detected. Tap the page previews to choose what to extract.';
       } catch (error) {
-        status.textContent = 'Could not read this PDF. It may be encrypted or damaged.';
-        input.value = ''; wrap.classList.add('hidden');
+        if (loadToken === splitPreviewLoadToken) {
+          status.textContent = 'Could not read this PDF. It may be encrypted or damaged.';
+          input.value = ''; wrap.classList.add('hidden');
+        }
       } finally {
         if (doc && doc.destroy) { try { await doc.destroy(); } catch (error) {} }
       }
