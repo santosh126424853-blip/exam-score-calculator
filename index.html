@@ -1760,27 +1760,31 @@
           if (!isPng && !isJpeg) throw new Error('Unsupported image type');
           if (!('createImageBitmap' in window)) throw new Error('Image validation is not supported in this browser.');
           const bitmap = await createImageBitmap(file);
+          let imageBytes, imageIsPng = isPng;
           try {
             const pixelCount = bitmap.width * bitmap.height;
             if (!Number.isSafeInteger(pixelCount) || pixelCount > 16000000) throw new Error('An image is larger than the 16-megapixel safety limit.');
             totalPixels += pixelCount;
             if (totalPixels > 80000000) throw new Error('The selected images exceed the 80-megapixel total safety limit. Please use fewer or smaller images.');
             const rotation = imagePdfRotations.get(file) || 0;
-            let imageBytes, imageIsPng = isPng;
             if (isJpeg || rotation) {
               const sideways = rotation === 90 || rotation === 270;
               const canvas = document.createElement('canvas');
-              canvas.width = sideways ? bitmap.height : bitmap.width;
-              canvas.height = sideways ? bitmap.width : bitmap.height;
-              const ctx = canvas.getContext('2d');
-              if (!ctx) throw new Error('Image conversion is not supported.');
-              ctx.translate(canvas.width / 2, canvas.height / 2);
-              ctx.rotate(rotation * Math.PI / 180);
-              ctx.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
-              const outputBlob = await new Promise(resolve => canvas.toBlob(resolve, isPng ? 'image/png' : 'image/jpeg', .94));
-              canvas.width = 1; canvas.height = 1;
-              if (!outputBlob) throw new Error('Could not process an image.');
-              imageBytes = await outputBlob.arrayBuffer();
+              try {
+                canvas.width = sideways ? bitmap.height : bitmap.width;
+                canvas.height = sideways ? bitmap.width : bitmap.height;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) throw new Error('Image conversion is not supported.');
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.rotate(rotation * Math.PI / 180);
+                ctx.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+                const outputBlob = await new Promise(resolve => canvas.toBlob(resolve, isPng ? 'image/png' : 'image/jpeg', .94));
+                if (!outputBlob) throw new Error('Could not process an image.');
+                imageBytes = await outputBlob.arrayBuffer();
+              } finally {
+                canvas.width = 1;
+                canvas.height = 1;
+              }
               imageIsPng = isPng;
             } else {
               imageBytes = await file.arrayBuffer();
