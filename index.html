@@ -2490,6 +2490,7 @@
         output.width = size + margin * 2; output.height = size + margin * 2;
         const ctx = output.getContext('2d'); if (!ctx) throw new Error('Canvas is not supported.');
         ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, output.width, output.height); ctx.drawImage(source, margin, margin);
+        target.remove(); // The copied output canvas is all that is needed; release the QR library's source canvas.
         output.style.width = 'min(100%, 300px)'; output.style.height = 'auto'; output.style.imageRendering = 'pixelated';
         output.setAttribute('role', 'img'); output.setAttribute('aria-label', 'Generated QR code preview');
         box.appendChild(output);
