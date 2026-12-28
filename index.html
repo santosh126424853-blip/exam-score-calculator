@@ -1718,9 +1718,14 @@
         const merged=await PDFLib.PDFDocument.create();
         for(let i=0;i<files.length;i++){
           status.textContent='Adding PDF '+(i+1)+' of '+files.length+'…';
-          const source=await PDFLib.PDFDocument.load(await files[i].arrayBuffer());
-          const pages=await merged.copyPages(source,source.getPageIndices());pages.forEach(page=>merged.addPage(page));
-          if(source.destroy)try{await source.destroy();}catch(e){}
+          let source=null;
+          try{
+            source=await PDFLib.PDFDocument.load(await files[i].arrayBuffer());
+            const pages=await merged.copyPages(source,source.getPageIndices());
+            pages.forEach(page=>merged.addPage(page));
+          }finally{
+            if(source&&source.destroy){try{await source.destroy();}catch(e){}}
+          }
         }
         downloadBlobTool(new Blob([await merged.save()],{type:'application/pdf'}),'examgati-merged.pdf');
         status.textContent='Success! '+files.length+' PDF files merged.';
