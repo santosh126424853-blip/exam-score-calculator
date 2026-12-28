@@ -2092,12 +2092,8 @@
     async function inspectSplitPDFFile(input) {
       const file = input.files && input.files[0];
       const status = document.getElementById('ps-status');
-      const fromInput = document.getElementById('ps-from');
-      const toInput = document.getElementById('ps-to');
-      fromInput.value = '1';
-      toInput.value = '1';
-      fromInput.removeAttribute('max');
-      toInput.removeAttribute('max');
+      const pagesInput = document.getElementById('ps-pages');
+      if (pagesInput) pagesInput.value = '1';
       if (!file) { status.textContent = ''; return; }
       if ((file.type && file.type !== 'application/pdf') || !file.name.toLowerCase().endsWith('.pdf')) {
         status.textContent = 'Please select a valid PDF file.';
@@ -2116,10 +2112,7 @@
         doc = await PDFLib.PDFDocument.load(await file.arrayBuffer());
         const count = doc.getPageCount();
         if (!count) throw new Error('empty PDF');
-        fromInput.max = String(count);
-        toInput.max = String(count);
-        toInput.value = String(count);
-        status.textContent = count + ' page(s) detected. Choose the page range to extract.';
+        status.textContent = count + ' page(s) detected. Enter the page numbers or ranges to extract.';
       } catch (error) {
         status.textContent = 'Could not read this PDF. It may be encrypted or damaged.';
         input.value = '';
