@@ -399,8 +399,9 @@
     .eg-hero-points { margin-top:.9rem !important; }
     #tools-menu-mobile-button { display:none; }
     @media(max-width:767px) {
-      #tools-menu-mobile-button { display:inline-flex; align-items:center; gap:8px; margin-left:auto; padding:.62rem .8rem; border:1px solid #dfe6f2; border-radius:.75rem; background:linear-gradient(135deg,#fff,#f5f7ff); color:#263d61; font-size:.8rem; font-weight:700; }
-      .eg-header-inner { flex-wrap:nowrap !important; }
+      #tools-menu-mobile-button { order:2; display:inline-flex; align-items:center; gap:8px; margin-left:auto; padding:.62rem .8rem; border:1px solid #dfe6f2; border-radius:.75rem; background:linear-gradient(135deg,#fff,#f5f7ff); color:#263d61; font-size:.8rem; font-weight:700; }
+      .eg-header-inner { flex-wrap:nowrap !important; justify-content:space-between !important; }
+      .eg-header-inner > .eg-brand { order:1 !important; margin-left:0 !important; margin-right:auto !important; }
     }
     .eg-tools-menu-trigger { padding:.7rem .95rem; border:1px solid #dfe6f2; border-radius:.8rem; background:linear-gradient(135deg,#fff,#f5f7ff); color:#263d61; box-shadow:0 4px 12px rgba(40,61,100,.05); }
     .eg-tools-menu-trigger:hover { border-color:#aebff0; color:#5146c8; }
