@@ -2294,8 +2294,8 @@
       try{
         const data=new Uint8Array(await file.arrayBuffer());
         pdf=await pdfjsLib.getDocument({data}).promise;
-        if(!Number.isInteger(pdf.numPages)||pdf.numPages<1){status.textContent='This PDF has no readable pages.';return;}
-        if(pdf.numPages>100){status.textContent='This file has more than 100 pages. Split it into smaller files first.';return;}
+        if(!Number.isInteger(pdf.numPages)||pdf.numPages<1){progressWrap.classList.add('hidden');status.textContent='This PDF has no readable pages.';return;}
+        if(pdf.numPages>100){progressWrap.classList.add('hidden');status.textContent='This file has more than 100 pages. Split it into smaller files first.';return;}
         const out=await PDFLib.PDFDocument.create();
         let totalRenderPixels=0;
         progressLabel.textContent='Compressing pages…';
