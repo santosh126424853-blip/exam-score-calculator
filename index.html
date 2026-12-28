@@ -1752,6 +1752,7 @@
       try {
         const pdfDoc = await PDFLib.PDFDocument.create();
         let totalPixels = 0;
+        let totalImageDataBytes = 0;
         for (const file of files) {
           const imageType = (file.type || '').toLowerCase();
           const imageName = file.name.toLowerCase();
@@ -1792,15 +1793,25 @@
           } finally {
             bitmap.close();
           }
+          totalImageDataBytes += imageBytes.byteLength;
+          if (totalImageDataBytes > 120 * 1024 * 1024) {
+            throw new Error('The processed image data exceeds the 120 MB safety limit. Please use fewer or smaller images.');
+          }
           const img = imageIsPng ? await pdfDoc.embedPng(imageBytes) : await pdfDoc.embedJpg(imageBytes);
+          imageBytes = null;
           const page = pdfDoc.addPage([img.width, img.height]);
           page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
         }
-        const blob = new Blob([await pdfDoc.save()], { type: 'application/pdf' });
+        const pdfBytes = await pdfDoc.save();
+        if (!pdfBytes || !pdfBytes.byteLength) throw new Error('PDF export returned an empty file.');
+        if (pdfBytes.byteLength > 120 * 1024 * 1024) {
+          throw new Error('The generated PDF exceeds the 120 MB download safety limit. Please use fewer or smaller images.');
+        }
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
         downloadBlobTool(blob, 'examgati-images.pdf');
         status.textContent = `Success! ${files.length} images converted and downloaded.`;
       } catch (error) {
-        status.textContent = error && error.message && /16-megapixel|80-megapixel|validation is not supported/i.test(error.message) ? error.message : 'Could not create the PDF. Please use valid JPG or PNG images.';
+        status.textContent = error && error.message && /16-megapixel|80-megapixel|120 MB|validation is not supported/i.test(error.message) ? error.message : 'Could not create the PDF. Please use valid JPG or PNG images.';
       } finally {
         imagePdfInProgress = false;
         if (convertButton) { convertButton.disabled = false; convertButton.textContent = 'Convert & Download PDF'; }
