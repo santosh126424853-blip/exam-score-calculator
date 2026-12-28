@@ -1040,21 +1040,21 @@
     }
 
     const EXAMGATI_TOOL_ROUTES = {
-      score: { path: '/score-calculator', title: 'Score Calculator', description: 'Calculate your exam score using an answer key, response sheet or answer key PDF.' },
-      age: { path: '/age-calculator', title: 'Age Calculator', description: 'Calculate your exact age in years, months and days from your date of birth.' },
-      typing: { path: '/typing-test', title: 'Typing Test', description: 'Practice typing and check your typing speed, WPM and accuracy.' },
-      resizer: { path: '/photo-signature-resizer', title: 'Photo & Signature Resizer', description: 'Resize photos and signatures to the required dimensions and file size.' },
-      imgcompress: { path: '/image-compressor', title: 'Image Compressor', description: 'Compress JPG, PNG and WebP images to reduce file size in your browser.' },
-      pdfmerge: { path: '/pdf-merger', title: 'PDF Merger', description: 'Combine multiple PDF files into one PDF document.' },
-      img2pdf: { path: '/image-to-pdf', title: 'Image to PDF', description: 'Convert JPG and PNG images into a PDF file.' },
-      pdfcompress: { path: '/pdf-compressor', title: 'PDF Compressor', description: 'Reduce PDF file size directly in your browser.' },
-      pdftojpg: { path: '/pdf-to-jpg', title: 'PDF to JPG', description: 'Convert PDF pages into JPG images.' },
-      pdfsplit: { path: '/split-pdf', title: 'Split PDF', description: 'Extract selected pages or split a PDF into separate files.' },
-      qrcode: { path: '/qr-code-generator', title: 'QR Code Generator', description: 'Create QR codes for websites, WhatsApp, UPI, Wi-Fi, contacts and email.' },
-      wordcount: { path: '/word-counter', title: 'Word & Character Counter', description: 'Count words, characters and lines in your text.' },
-      percentage: { path: '/percentage-calculator', title: 'Percentage Calculator', description: 'Calculate percentages, percentage increase and percentage decrease.' },
-      gst: { path: '/gst-calculator', title: 'GST Calculator', description: 'Calculate GST, add tax or remove GST from an amount.' },
-      emi: { path: '/emi-calculator', title: 'EMI Calculator', description: 'Calculate monthly loan EMI, interest and total repayment.' }
+      score: { path: '/score-calculator', title: 'Exam Score Calculator - Calculate Exam Marks | ExamGati', description: 'Calculate exam scores using an answer key or response sheet. Check correct answers, wrong answers, marks and estimated score with ExamGati.' },
+      age: { path: '/age-calculator', title: 'Age Calculator - Calculate Age in Years, Months & Days | ExamGati', description: 'Calculate your exact age in years, months and days from your date of birth. A simple free online age calculator.' },
+      typing: { path: '/typing-test', title: 'Typing Test - Check Typing Speed and Accuracy | ExamGati', description: 'Practice typing and measure your typing speed in WPM, accuracy and errors with a free online typing test.' },
+      resizer: { path: '/photo-signature-resizer', title: 'Photo & Signature Resizer - Resize Images Online | ExamGati', description: 'Resize photos and signatures to the required dimensions and file size. Useful presets for exam and application forms.' },
+      imgcompress: { path: '/image-compressor', title: 'Image Compressor - Compress JPG, PNG & WebP | ExamGati', description: 'Compress JPG, PNG and WebP images online and reduce file size with adjustable quality. Files are processed in your browser.' },
+      pdfmerge: { path: '/pdf-merger', title: 'PDF Merger - Merge PDF Files Online Free | ExamGati', description: 'Combine multiple PDF files into one document. Arrange pages and merge PDFs in your browser with ExamGati.' },
+      img2pdf: { path: '/image-to-pdf', title: 'Image to PDF Converter - Convert Images to PDF | ExamGati', description: 'Convert JPG, PNG and other supported images into a PDF document. Arrange images and create a PDF in your browser.' },
+      pdfcompress: { path: '/pdf-compressor', title: 'PDF Compressor - Reduce PDF File Size Online | ExamGati', description: 'Reduce PDF file size with a free online PDF compressor. Choose compression quality and process your document in the browser.' },
+      pdftojpg: { path: '/pdf-to-jpg', title: 'PDF to JPG Converter - Convert PDF Pages to Images | ExamGati', description: 'Convert PDF pages into JPG images and download the results. Preview and export PDF pages with this free online tool.' },
+      pdfsplit: { path: '/split-pdf', title: 'Split PDF - Extract or Separate PDF Pages | ExamGati', description: 'Split a PDF by selecting the pages or page ranges you need. Preview pages and export selected content as PDF files.' },
+      qrcode: { path: '/qr-code-generator', title: 'QR Code Generator - Create URL, UPI & Wi-Fi QR Codes | ExamGati', description: 'Create QR codes for websites, WhatsApp, UPI payments, Wi-Fi, contacts and email. Download your QR code as a PNG image.' },
+      wordcount: { path: '/word-counter', title: 'Word Counter - Count Words and Characters Online | ExamGati', description: 'Count words, characters, characters without spaces and lines in your text with a free online word counter.' },
+      percentage: { path: '/percentage-calculator', title: 'Percentage Calculator - Calculate Percentages Online | ExamGati', description: 'Calculate a percentage of a number, find what percent one number is of another, and calculate percentage change.' },
+      gst: { path: '/gst-calculator', title: 'GST Calculator - Calculate GST Amount and Total | ExamGati', description: 'Calculate GST amounts, taxable value and total price. Add or remove GST using the available tax-rate options.' },
+      emi: { path: '/emi-calculator', title: 'EMI Calculator - Calculate Monthly Loan EMI | ExamGati', description: 'Calculate monthly loan EMI, total interest and total repayment using loan amount, annual interest rate and tenure.' }
     };
 
     function updateExamGatiMeta(id) {
@@ -1071,8 +1071,8 @@
       let pageUrl;
 
       if (route) {
-        pageTitle = route.title + ' — Free Online Tool | ExamGati';
-        pageDescription = route.description + ' Free, simple and browser-based on ExamGati.';
+        pageTitle = route.title;
+        pageDescription = route.description;
         pageUrl = window.location.origin + route.path;
       } else {
         pageTitle = 'ExamGati — Free Exam Tools';
