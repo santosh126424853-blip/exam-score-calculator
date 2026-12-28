@@ -1195,14 +1195,22 @@
     }
 
     function extractAnswerPairsFromText(text) {
-      const map = {};
-      const regex = /(?:Q(?:uestion)?\s*(?:No|ID)?\.?\s*[:\-]?\s*(\d{1,12})(?!\d))\s*[^A-D1-4\n]{0,18}?([A-D1-4])\b/gi;
-      let m;
-      while ((m = regex.exec(text)) !== null) map[m[1]] = m[2].toUpperCase();
-      if (Object.keys(map).length === 0) {
-        const simple = /\b(\d{1,3})\s*[.\-):]\s*([A-D1-4])\b/gi;
-        while ((m = simple.exec(text)) !== null) map[m[1]] = m[2].toUpperCase();
-      }
+      const map = Object.create(null);
+      const lines = String(text || '').replace(/\r/g, '\n').split('\n');
+      const questionPattern = /\b(?:Q(?:uestion)?\s*(?:No|ID)?\.?\s*[:#-]?\s*)(\d{1,12})\b/i;
+      const labelledAnswerPattern = /\b(?:Correct|Right)\s*(?:Answer|Option)\s*[:#-]?\s*([A-D1-4])\b/i;
+      const directAnswerPattern = /^\s*(?:Q(?:uestion)?\s*(?:No|ID)?\.?\s*[:#-]?\s*)?(\d{1,12})\s*[.):-]\s*([A-D1-4])\b/i;
+
+      lines.forEach(line => {
+        const question = line.match(questionPattern);
+        const labelledAnswer = line.match(labelledAnswerPattern);
+        if (question && labelledAnswer) {
+          map[question[1]] = labelledAnswer[1].toUpperCase();
+          return;
+        }
+        const directAnswer = line.match(directAnswerPattern);
+        if (directAnswer) map[directAnswer[1]] = directAnswer[2].toUpperCase();
+      });
       return map;
     }
 
