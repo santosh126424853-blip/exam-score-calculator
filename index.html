@@ -1712,6 +1712,8 @@
       const button=document.querySelector('#tool-pdfmerge button[onclick="mergePDFs()"]');
       if(button){button.disabled=true;button.textContent='Merging…';}
       status.textContent='Merging '+files.length+' PDF files in the arranged order…';
+      // Release PDF.js preview documents before PDF-Lib opens the same files for merging.
+      files.forEach(file=>releasePDFMergePreviewDocument(file));
       try{
         const merged=await PDFLib.PDFDocument.create();
         for(let i=0;i<files.length;i++){
