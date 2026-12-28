@@ -2123,7 +2123,10 @@
           if(!window.JSZip)throw new Error('ZIP library failed to load. Refresh and try again.');
           const zip=new JSZip();outputs.forEach(item=>zip.file(item.name,item.blob));
           // JPG and PDF entries are already compressed; STORE avoids costly recompression.
-          const zipBlob=await zip.generateAsync({type:'blob',compression:'STORE'});
+          const zipBlob=await zip.generateAsync({type:'blob',compression:'STORE'},metadata=>{
+            status.textContent='Building ZIP file… '+Math.round(metadata.percent)+'%';
+          });
+          if(!zipBlob||!zipBlob.size)throw new Error('ZIP file could not be created. Please try fewer pages.');
           downloadBlobTool(zipBlob,baseName+'-jpg-pages.zip');
         }
         status.textContent='Done. Converted '+outputs.length+' page(s)'+(outputs.length>1?' into one ZIP file.':'.');
@@ -2368,7 +2371,10 @@
           if(!window.JSZip)throw new Error('ZIP library failed to load. Refresh and try again.');
           const zip=new JSZip();outputs.forEach(item=>zip.file(item.name,item.bytes));
           // JPG and PDF entries are already compressed; STORE avoids costly recompression.
-          const zipBlob=await zip.generateAsync({type:'blob',compression:'STORE'});
+          const zipBlob=await zip.generateAsync({type:'blob',compression:'STORE'},metadata=>{
+            status.textContent='Building ZIP file… '+Math.round(metadata.percent)+'%';
+          });
+          if(!zipBlob||!zipBlob.size)throw new Error('ZIP file could not be created. Please try fewer pages.');
           downloadBlobTool(zipBlob,baseName+'-split-pages.zip');
         }
         status.textContent='Extracted '+outputs.length+' page(s)'+(outputs.length>1?' into one ZIP file.':'.');
