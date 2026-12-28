@@ -44,6 +44,37 @@
       if (canonical) canonical.href = 'https://examgati.pages.dev' + path;
       var ogUrl = document.querySelector('meta[property="og:url"]');
       if (ogUrl) ogUrl.content = 'https://examgati.pages.dev' + path;
+
+      var pageMeta = {
+        '/score-calculator': ['Exam Score Calculator - Calculate Exam Marks | ExamGati', 'Calculate exam scores using an answer key or response sheet. Check correct answers, wrong answers, marks and estimated score with ExamGati.'],
+        '/age-calculator': ['Age Calculator - Calculate Age in Years, Months & Days | ExamGati', 'Calculate your exact age in years, months and days from your date of birth. A simple free online age calculator.'],
+        '/typing-test': ['Typing Test - Check Typing Speed and Accuracy | ExamGati', 'Practice typing and measure your typing speed in WPM, accuracy and errors with a free online typing test.'],
+        '/photo-signature-resizer': ['Photo & Signature Resizer - Resize Images Online | ExamGati', 'Resize photos and signatures to the required dimensions and file size. Useful presets for exam and application forms.'],
+        '/image-compressor': ['Image Compressor - Compress JPG, PNG & WebP | ExamGati', 'Compress JPG, PNG and WebP images online and reduce file size with adjustable quality. Files are processed in your browser.'],
+        '/pdf-merger': ['PDF Merger - Merge PDF Files Online Free | ExamGati', 'Combine multiple PDF files into one document. Arrange pages and merge PDFs in your browser with ExamGati.'],
+        '/image-to-pdf': ['Image to PDF Converter - Convert Images to PDF | ExamGati', 'Convert JPG, PNG and other supported images into a PDF document. Arrange images and create a PDF in your browser.'],
+        '/pdf-compressor': ['PDF Compressor - Reduce PDF File Size Online | ExamGati', 'Reduce PDF file size with a free online PDF compressor. Choose compression quality and process your document in the browser.'],
+        '/pdf-to-jpg': ['PDF to JPG Converter - Convert PDF Pages to Images | ExamGati', 'Convert PDF pages into JPG images and download the results. Preview and export PDF pages with this free online tool.'],
+        '/split-pdf': ['Split PDF - Extract or Separate PDF Pages | ExamGati', 'Split a PDF by selecting the pages or page ranges you need. Preview pages and export selected content as PDF files.'],
+        '/qr-code-generator': ['QR Code Generator - Create URL, UPI & Wi-Fi QR Codes | ExamGati', 'Create QR codes for websites, WhatsApp, UPI payments, Wi-Fi, contacts and email. Download your QR code as a PNG image.'],
+        '/word-counter': ['Word Counter - Count Words and Characters Online | ExamGati', 'Count words, characters, characters without spaces and lines in your text with a free online word counter.'],
+        '/percentage-calculator': ['Percentage Calculator - Calculate Percentages Online | ExamGati', 'Calculate a percentage of a number, find what percent one number is of another, and calculate percentage change.'],
+        '/gst-calculator': ['GST Calculator - Calculate GST Amount and Total | ExamGati', 'Calculate GST amounts, taxable value and total price. Add or remove GST using the available tax-rate options.'],
+        '/emi-calculator': ['EMI Calculator - Calculate Monthly Loan EMI | ExamGati', 'Calculate monthly loan EMI, total interest and total repayment using loan amount, annual interest rate and tenure.']
+      };
+      var data = pageMeta[path];
+      if (!data) return;
+      document.title = data[0];
+      var description = document.querySelector('meta[name="description"]');
+      if (description) description.content = data[1];
+      var ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle) ogTitle.content = data[0];
+      var ogDescription = document.querySelector('meta[property="og:description"]');
+      if (ogDescription) ogDescription.content = data[1];
+      var twitterTitle = document.querySelector('meta[name="twitter:title"]');
+      if (twitterTitle) twitterTitle.content = data[0];
+      var twitterDescription = document.querySelector('meta[name="twitter:description"]');
+      if (twitterDescription) twitterDescription.content = data[1];
     })();
   </script>
   <meta property="og:type" content="website" />
