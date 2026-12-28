@@ -2334,13 +2334,14 @@
         const blob=new Blob([bytes],{type:'application/pdf'});
         const delta=(1-blob.size/file.size)*100;
         if(blob.size>=file.size){
+          progressBar.style.width='100%';progressPercent.textContent='100%';progressLabel.textContent='Compression finished — no size reduction';
           status.textContent='No smaller file was produced. The generated PDF would be '+(blob.size/1024).toFixed(1)+' KB versus the original '+(file.size/1024).toFixed(1)+' KB. Your original was kept; try the Smaller file quality setting.';
           return;
         }
         downloadBlobTool(blob,'examgati-compressed.pdf');
         progressBar.style.width='100%';progressPercent.textContent='100%';progressLabel.textContent='Compression complete';
         status.textContent='Original '+(file.size/1024).toFixed(1)+' KB → Compressed '+(blob.size/1024).toFixed(1)+' KB · '+delta.toFixed(1)+'% smaller. Text is no longer selectable.';
-      }catch(e){status.textContent=e&&e.message==='This PDF is too large to safely compress in one operation. Split it into smaller PDFs and try again.'?e.message:'Could not compress this PDF. It may be encrypted, damaged or too large. Try splitting it first.';}
+      }catch(e){progressWrap.classList.add('hidden');status.textContent=e&&e.message==='This PDF is too large to safely compress in one operation. Split it into smaller PDFs and try again.'?e.message:'Could not compress this PDF. It may be encrypted, damaged or too large. Try splitting it first.';}
       finally{
         if(canvas){canvas.width=1;canvas.height=1;}
         if(pdf&&pdf.destroy){try{await pdf.destroy();}catch(e){}}
