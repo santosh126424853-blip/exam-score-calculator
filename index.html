@@ -1754,15 +1754,14 @@
       if (tpTimeLeft <= 0 || input.disabled) return;
       const cleaned = input.value.replace(/[\r\n]+/g, ' ').replace(/ {2,}/g, ' ');
       if (cleaned !== input.value) { const position = input.selectionStart; input.value = cleaned; input.setSelectionRange(Math.min(position, cleaned.length), Math.min(position, cleaned.length)); }
-      const words = input.value.split(' ');
-      if (words.length > activeTypingWords.length || (words.length === activeTypingWords.length && !input.value.endsWith(' ') && words[words.length - 1] !== activeTypingWords[words.length - 1])) {
-        const maxChars = activeTypingWords.join(' ').length;
+      const words = input.value.trim() ? input.value.trim().split(/\s+/) : [];
+      if (words.length > activeTypingWords.length) {
+        const maxChars = activeTypingWords.join(' ').length + 1;
         if (input.value.length > maxChars) input.value = input.value.slice(0, maxChars);
       }
       if (input.value.length) startTypingClock();
       renderTypingPassage(); updateTypingStats();
-      const committed = (input.value.match(/ /g) || []).length;
-      if (committed >= activeTypingWords.length - 1 && input.value.trim().split(/\s+/).length >= activeTypingWords.length && input.value.endsWith(' ')) {
+      if (input.value.endsWith(' ') && words.length >= activeTypingWords.length) {
         stopTypingTest('Passage completed.', 'Finished');
       }
     }
