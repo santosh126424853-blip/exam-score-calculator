@@ -1501,7 +1501,13 @@
       if(pdfMergeAddingFiles){status.textContent='Please wait for the current PDF selection to finish.';return;}
       const accepted=incoming.filter(f=>f.name.toLowerCase().endsWith('.pdf')&&(!f.type||f.type==='application/pdf'));
       const invalid=incoming.length-accepted.length;
-      const fresh=accepted.filter(f=>!pdfMergeQueue.some(x=>x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified));
+      const seen=new Set(pdfMergeQueue.map(f=>f.name+'|'+f.size+'|'+f.lastModified));
+      const fresh=[];
+      accepted.forEach(file=>{
+        const key=file.name+'|'+file.size+'|'+file.lastModified;
+        if(!seen.has(key)){seen.add(key);fresh.push(file);}
+      });
+      const duplicateCount=accepted.length-fresh.length;
       if(pdfMergeQueue.length+fresh.length>30){status.textContent='Maximum 30 PDF files allowed.';return;}
       if([...pdfMergeQueue,...fresh].reduce((n,f)=>n+f.size,0)>100*1024*1024){status.textContent='Total selected PDFs must be 100 MB or smaller.';return;}
       pdfMergeAddingFiles=true;
@@ -1517,7 +1523,7 @@
           }catch(error){failed++;releasePDFMergePreviewDocument(file);}
         }
         renderPDFMergePages();
-        const notes=[];if(invalid)notes.push(invalid+' non-PDF file(s) skipped');if(failed)notes.push(failed+' unreadable PDF(s) skipped');
+        const notes=[];if(invalid)notes.push(invalid+' non-PDF file(s) skipped');if(duplicateCount)notes.push(duplicateCount+' duplicate PDF file(s) skipped');if(failed)notes.push(failed+' unreadable PDF(s) skipped');
         status.textContent=pdfMergeQueue.length+' PDF file(s) ready.'+(notes.length?' '+notes.join('; ')+'.':'');
       }finally{pdfMergeAddingFiles=false;}
     }
