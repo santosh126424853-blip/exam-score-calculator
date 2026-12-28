@@ -366,7 +366,7 @@
   </script>
   <style id="pm-layout-style">
     .pm-page-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .pm-page-row{position:relative;display:flex;min-width:0;flex-direction:column;gap:9px;border:1px solid #e3e9f2;border-radius:15px;background:#fff;padding:10px;box-shadow:0 3px 12px rgba(22,43,77,.045);transition:border-color .16s,box-shadow .16s,transform .16s}
+    .pm-page-row{position:relative;display:flex;min-width:0;flex-direction:column;gap:9px;border:1px solid #e3e9f2;border-radius:15px;background:#fff;padding:10px 10px 12px;box-shadow:0 3px 12px rgba(22,43,77,.045);transition:border-color .16s,box-shadow .16s,transform .16s};
     .pm-page-row:hover{border-color:#b9c9ed;box-shadow:0 8px 20px rgba(22,43,77,.09)}
     .pm-page-row .pm-page-preview{height:150px;width:100%;background:#f6f8fc;border:1px solid #edf0f5;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
     .pm-page-row .pm-page-preview img{height:100%;width:100%;object-fit:contain}
@@ -691,7 +691,7 @@
       <input type="file" id="pm-files" accept="application/pdf,.pdf" multiple onchange="addPDFMergeFiles(this)" class="sr-only" />
       <p class="text-xs font-semibold text-slate-600">Drag any PDF card to change the merge order. The first PDF will appear first in the merged file.</p>
       <div id="pm-file-list" class="pm-page-grid"></div>
-      <div class="sticky bottom-2 z-20 rounded-2xl border border-indigo-100 bg-white/95 p-3 shadow-lg backdrop-blur"><button onclick="mergePDFs()" class="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700">Merge PDFs & Download</button><p id="pm-status" class="mt-2 text-center text-xs text-slate-600" aria-live="polite">Add at least two pages to get started.</p></div>
+      <div class="sticky bottom-2 z-20 rounded-2xl border border-indigo-100 bg-white/95 p-3 shadow-lg backdrop-blur"><button onclick="mergePDFs()" class="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700">Merge PDFs & Download</button><p id="pm-status" class="mt-2 text-center text-xs text-slate-600" aria-live="polite">Add at least two PDF files to get started.</p></div>
     </section>
 
     <!-- ==================== TOOL 4: IMAGE TO PDF ==================== -->
@@ -1207,90 +1207,34 @@
     let imagePdfInProgress = false;
 
     async function addPDFMergeFiles(input) {
-      const incoming = [...input.files];
-      input.value = '';
-      const status = document.getElementById('pm-status');
-      const isSupported = file => {
-        const type = (file.type || '').toLowerCase(), name = file.name.toLowerCase();
-        if (type === 'application/pdf') return name.endsWith('.pdf');
-        if (type === 'image/jpeg' || type === 'image/jpg') return /\.(jpe?g)$/i.test(name);
-        if (type === 'image/png') return name.endsWith('.png');
-        if (type) return false;
-        return /\.(pdf|jpe?g|png)$/i.test(name);
-      };
-      const accepted = incoming.filter(isSupported);
-      const invalidCount = incoming.length - accepted.length;
-      const fresh = accepted.filter(file => !pdfMergeQueue.some(x => x.name === file.name && x.size === file.size && x.lastModified === file.lastModified));
-      if (!fresh.length) {
-        status.textContent = invalidCount ? 'Only matching PDF, JPG and PNG files are supported. Unsupported files were skipped.' : 'These files are already in the list.';
-        return;
-      }
-      if (pdfMergeQueue.length + fresh.length > 30) {
-        status.textContent = 'Maximum 30 source files allowed. Remove a file before adding more.';
-        return;
-      }
-      const combinedBytes = [...pdfMergeQueue, ...fresh].reduce((sum, file) => sum + file.size, 0);
-      if (combinedBytes > 100 * 1024 * 1024) {
-        status.textContent = 'Total selected files must be 100 MB or smaller.';
-        return;
-      }
-      status.textContent = 'Preparing individual page previews…';
-      let added = 0, failed = 0;
-      for (const file of fresh) {
-        const name = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
-        if (type === 'application/pdf' || (!type && name.endsWith('.pdf'))) {
-          if (!window.pdfjsLib) { failed++; continue; }
-          try {
-            const doc = await getPDFMergePreviewDocument(file);
-            if (pdfMergePageQueue.length + doc.numPages > 200) {
-              failed++;
-              releasePDFMergePreviewDocument(file);
-              continue;
-            }
-            for (let p = 0; p < doc.numPages; p++) {
-              pdfMergePageQueue.push({ file, pageIndex: p, label: 'Page ' + (p + 1) });
-            }
-            pdfMergeQueue.push(file);
-            added++;
-          } catch (error) {
-            failed++;
-          }
-        } else {
-          if (pdfMergePageQueue.length >= 200) { failed++; continue; }
-          pdfMergePageQueue.push({ file, pageIndex: 0, label: 'Image page' });
+      const status=document.getElementById('pm-status'),incoming=[...input.files]; input.value='';
+      const accepted=incoming.filter(f=>f.name.toLowerCase().endsWith('.pdf')&&(!f.type||f.type==='application/pdf'));
+      const invalid=incoming.length-accepted.length;
+      const fresh=accepted.filter(f=>!pdfMergeQueue.some(x=>x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified));
+      if(pdfMergeQueue.length+fresh.length>30){status.textContent='Maximum 30 PDF files allowed.';return;}
+      if([...pdfMergeQueue,...fresh].reduce((n,f)=>n+f.size,0)>100*1024*1024){status.textContent='Total selected PDFs must be 100 MB or smaller.';return;}
+      let added=0,failed=0;
+      for(const file of fresh){
+        try{
+          if(!window.pdfjsLib)throw new Error('PDF preview service unavailable');
+          const doc=await getPDFMergePreviewDocument(file);
+          if(pdfMergePageQueue.length+doc.numPages>500)throw new Error('Page limit');
           pdfMergeQueue.push(file);
+          for(let p=0;p<doc.numPages;p++)pdfMergePageQueue.push({file,pageIndex:p,label:'Page '+(p+1)});
           added++;
-        }
+        }catch(error){failed++;releasePDFMergePreviewDocument(file);}
       }
       renderPDFMergePages();
-      const notes = [];
-      if (invalidCount) notes.push(invalidCount + ' unsupported file(s) skipped');
-      if (failed) notes.push(failed + ' file(s) could not be added (page limit or unreadable PDF)');
-      status.textContent = pdfMergePageQueue.length + ' pages ready. ' + (notes.length ? notes.join('; ') + '. ' : '') + 'Arrange individual pages below.';
+      const notes=[];if(invalid)notes.push(invalid+' non-PDF file(s) skipped');if(failed)notes.push(failed+' unreadable PDF(s) skipped');
+      status.textContent=pdfMergeQueue.length+' PDF file(s) ready.'+(notes.length?' '+notes.join('; ')+'.':'');
     }
-    function movePDFMergePage(index, direction) {
-      movePDFMergePageTo(index, index + direction);
-    }
-    function movePDFMergePageTo(fromIndex, toIndex) {
-      if (!Number.isInteger(fromIndex) || !Number.isInteger(toIndex) ||
-          fromIndex < 0 || fromIndex >= pdfMergePageQueue.length ||
-          toIndex < 0 || toIndex >= pdfMergePageQueue.length || fromIndex === toIndex) return;
-      const [moved] = pdfMergePageQueue.splice(fromIndex, 1);
-      pdfMergePageQueue.splice(toIndex, 0, moved);
+    function removePDFMergeFile(index){
+      if(index<0||index>=pdfMergeQueue.length)return;
+      const removed=pdfMergeQueue.splice(index,1)[0];
+      pdfMergePageQueue=pdfMergePageQueue.filter(item=>item.file!==removed);
+      releasePDFMergePreviewDocument(removed);
       renderPDFMergePages();
-      document.getElementById('pm-status').textContent = pdfMergePageQueue.length + ' pages ready. Page moved to position ' + (toIndex + 1) + '.';
-    }
-    function removePDFMergePage(index) {
-      if (index < 0 || index >= pdfMergePageQueue.length) return;
-      const removed = pdfMergePageQueue.splice(index, 1)[0];
-      if (removed && !pdfMergePageQueue.some(item => item.file === removed.file)) {
-        pdfMergeQueue = pdfMergeQueue.filter(file => file !== removed.file);
-        releasePDFMergePreviewDocument(removed.file);
-      }
-      renderPDFMergePages();
-      document.getElementById('pm-status').textContent = pdfMergePageQueue.length
-        ? pdfMergePageQueue.length + ' pages remaining.'
-        : 'All pages removed. Add PDF or JPG/PNG files to continue.';
+      document.getElementById('pm-status').textContent=pdfMergeQueue.length+' PDF file(s) remaining.';
     }
 
     // Keep explicit references so PDF.js documents can be destroyed when their last page is removed.
@@ -1343,60 +1287,46 @@
 
     let pmSortableInstance = null;
     function updatePDFMergeCount() {
-      const el = document.getElementById('pm-count');
-      if (el) el.textContent = pdfMergeQueue.length + ' files · ' + pdfMergePageQueue.length + ' pages';
+      const el=document.getElementById('pm-count');
+      if(el)el.textContent=pdfMergeQueue.length+' PDFs';
     }
     function sortPDFMergePagesByName() {
-      pdfMergePageQueue.sort((a,b) => a.file.name.localeCompare(b.file.name, undefined, {numeric:true,sensitivity:'base'}));
-      renderPDFMergePages();
-      document.getElementById('pm-status').textContent = 'Pages sorted by filename. Check the order before merging.';
+      pdfMergeQueue.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}));
+      Promise.all(pdfMergeQueue.map(async file=>{
+        const doc=await getPDFMergePreviewDocument(file);
+        return Array.from({length:doc.numPages},(_,p)=>({file,pageIndex:p,label:'Page '+(p+1)}));
+      })).then(groups=>{pdfMergePageQueue=groups.flat();renderPDFMergePages();});
+      document.getElementById('pm-status').textContent='PDF files sorted by name A–Z.';
     }
     function renderPDFMergePages() {
-      const container = document.getElementById('pm-file-list');
-      if (pmSortableInstance) { pmSortableInstance.destroy(); pmSortableInstance = null; }
+      const container=document.getElementById('pm-file-list');
+      if(pmSortableInstance){pmSortableInstance.destroy();pmSortableInstance=null;}
       container.replaceChildren();
-      const previewJobs = [];
-      pdfMergePageQueue.forEach((item,index) => {
-        const row=document.createElement('div');
-        row.className='pm-page-row';
-        row.style.cursor='grab';
-        const preview=document.createElement('div');
-        preview.className='pm-page-preview';preview.textContent='Loading preview…';
-        const meta=document.createElement('div');
-        const number=document.createElement('div');number.className='mb-1 text-[10px] font-extrabold uppercase tracking-wider text-indigo-600';number.textContent='PAGE '+(index+1);
-        const name=document.createElement('div');name.className='pm-page-name';name.textContent=item.file.name;
-        const sub=document.createElement('div');sub.className='mt-1 text-[10px] text-slate-500';sub.textContent=item.label;
-        const actions=document.createElement('div');actions.className='mt-2 flex items-center justify-between gap-1';
-        const up=document.createElement('button');up.type='button';up.textContent='↑';up.title='Move page '+(index+1)+' up';up.setAttribute('aria-label','Move page '+(index+1)+' ('+item.file.name+') up');up.disabled=index===0;up.className='rounded-md border px-3 py-1.5 text-xs font-bold disabled:opacity-30';up.onclick=()=>movePDFMergePage(index,-1);
-        const down=document.createElement('button');down.type='button';down.textContent='↓';down.title='Move page '+(index+1)+' down';down.setAttribute('aria-label','Move page '+(index+1)+' ('+item.file.name+') down');down.disabled=index===pdfMergePageQueue.length-1;down.className='rounded-md border px-3 py-1.5 text-xs font-bold disabled:opacity-30';down.onclick=()=>movePDFMergePage(index,1);
-        const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label','Remove page '+(index+1)+' from '+item.file.name);remove.className='rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[10px] font-bold text-rose-600';remove.onclick=()=>removePDFMergePage(index);
-        actions.append(up,down,remove);meta.append(number,name,sub,actions);row.append(preview,meta);container.append(row);
-        previewJobs.push({ item, preview, pageNumber: index + 1 });
+      const jobs=[];
+      pdfMergeQueue.forEach((file,index)=>{
+        const card=document.createElement('div');card.className='pm-page-row';card.style.cursor='grab';
+        const preview=document.createElement('div');preview.className='pm-page-preview';preview.textContent='Loading PDF preview…';
+        const meta=document.createElement('div'),name=document.createElement('div');
+        name.className='pm-page-name';name.textContent=file.name;
+        const detail=document.createElement('div');detail.className='mt-1 text-[10px] text-slate-500';detail.textContent=(file.size/1024).toFixed(1)+' KB';
+        const remove=document.createElement('button');remove.type='button';remove.textContent='×';
+        remove.title='Remove '+file.name;remove.setAttribute('aria-label','Remove '+file.name);
+        remove.className='absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-full border border-slate-200 bg-white/95 text-lg font-semibold text-slate-500 shadow-sm hover:bg-rose-50 hover:text-rose-600';
+        remove.onclick=event=>{event.stopPropagation();removePDFMergeFile(index);};
+        meta.append(name,detail);card.append(preview,meta,remove);container.append(card);jobs.push({file,preview});
       });
       updatePDFMergeCount();
-      // Render only a few page previews at a time to reduce memory and CPU pressure on phones.
-      let nextPreview = 0;
-      const previewWorker = async () => {
-        while (nextPreview < previewJobs.length) {
-          const job = previewJobs[nextPreview++];
-          const src = await createPDFPageThumbnail(job.item);
-          if (!job.preview.isConnected) continue;
-          if (!src) { job.preview.textContent = 'Preview unavailable'; continue; }
-          const img = document.createElement('img'); img.src = src; img.alt = 'Page preview ' + job.pageNumber;
-          job.preview.replaceChildren(img);
-        }
-      };
-      const workerCount = Math.min(3, previewJobs.length);
-      Promise.all(Array.from({ length: workerCount }, () => previewWorker())).catch(() => {});
-
-      if(window.Sortable&&pdfMergePageQueue.length>1){
-        pmSortableInstance=new Sortable(container,{animation:180,draggable:'.pm-page-row',filter:'button,input,textarea,select,a',preventOnFilter:false,ghostClass:'pm-sortable-ghost',chosenClass:'pm-sortable-chosen',fallbackOnBody:true,forceFallback:true,fallbackTolerance:5,delay:120,delayOnTouchOnly:true,touchStartThreshold:5,scroll:true,scrollSensitivity:70,scrollSpeed:12,onEnd:event=>{
-          const from = Number.isInteger(event.oldDraggableIndex) ? event.oldDraggableIndex : event.oldIndex;
-          const to = Number.isInteger(event.newDraggableIndex) ? event.newDraggableIndex : event.newIndex;
-          if(from==null||to==null||from===to||from<0||to<0||from>=pdfMergePageQueue.length||to>=pdfMergePageQueue.length)return;
-          const moved=pdfMergePageQueue.splice(from,1)[0];pdfMergePageQueue.splice(to,0,moved);
-          renderPDFMergePages();
-          document.getElementById('pm-status').textContent='Order updated. '+pdfMergePageQueue.length+' pages ready.';
+      let next=0;
+      const worker=async()=>{while(next<jobs.length){const job=jobs[next++];const src=await createPDFPageThumbnail({file:job.file,pageIndex:0,label:'Preview'});if(!job.preview.isConnected)continue;if(!src){job.preview.textContent='Preview unavailable';continue;}const img=document.createElement('img');img.src=src;img.alt='First page preview of '+job.file.name;job.preview.replaceChildren(img);}};
+      Promise.all(Array.from({length:Math.min(3,jobs.length)},()=>worker())).catch(()=>{});
+      if(window.Sortable&&pdfMergeQueue.length>1){
+        pmSortableInstance=new Sortable(container,{animation:180,draggable:'.pm-page-row',filter:'button,input,textarea,select,a',preventOnFilter:false,ghostClass:'pm-sortable-ghost',chosenClass:'pm-sortable-chosen',fallbackOnBody:true,forceFallback:true,fallbackTolerance:5,delay:120,delayOnTouchOnly:true,touchStartThreshold:5,scroll:true,scrollSensitivity:70,scrollSpeed:12,onEnd:async event=>{
+          const from=Number.isInteger(event.oldDraggableIndex)?event.oldDraggableIndex:event.oldIndex;
+          const to=Number.isInteger(event.newDraggableIndex)?event.newDraggableIndex:event.newIndex;
+          if(from==null||to==null||from===to||from<0||to<0||from>=pdfMergeQueue.length||to>=pdfMergeQueue.length)return;
+          const [moved]=pdfMergeQueue.splice(from,1);pdfMergeQueue.splice(to,0,moved);
+          const groups=await Promise.all(pdfMergeQueue.map(async file=>{const doc=await getPDFMergePreviewDocument(file);return Array.from({length:doc.numPages},(_,p)=>({file,pageIndex:p,label:'Page '+(p+1)}));}));
+          pdfMergePageQueue=groups.flat();renderPDFMergePages();document.getElementById('pm-status').textContent='PDF order updated.';
         }});
       }
     }
@@ -1465,55 +1395,30 @@
 
     let pdfMergeInProgress = false;
     async function mergePDFs() {
-      const pages = [...pdfMergePageQueue], status = document.getElementById('pm-status');
-      if (pdfMergeInProgress) return;
-      if (pages.length < 2) { status.textContent = 'Add at least 2 pages or images to merge.'; return; }
-      const totalBytes = pdfMergeQueue.reduce((sum, file) => sum + file.size, 0);
-      if (totalBytes > 100 * 1024 * 1024) { status.textContent = 'The selected files total more than 100 MB.'; return; }
-      if (!window.PDFLib) { status.textContent = 'PDF service did not load. Check your internet connection and retry.'; return; }
-      pdfMergeInProgress = true;
-      const mergeButton = document.querySelector('#tool-pdfmerge button[onclick="mergePDFs()"]');
-      if (mergeButton) { mergeButton.disabled = true; mergeButton.textContent = 'Merging…'; }
-      status.textContent = 'Merging ' + pages.length + ' pages in the arranged order…';
-      const loadedSources = new Map();
-      let totalImagePixels = 0;
-      try {
-        const mergedPdf = await PDFLib.PDFDocument.create();
-        for (const item of pages) {
-          const file = item.file, name = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
-          if (type === 'application/pdf' || name.endsWith('.pdf')) {
-            let source = loadedSources.get(file);
-            if (!source) { source = await PDFLib.PDFDocument.load(await file.arrayBuffer()); loadedSources.set(file, source); }
-            const [page] = await mergedPdf.copyPages(source, [item.pageIndex]); mergedPdf.addPage(page);
-          } else if (type === 'image/jpeg' || type === 'image/jpg' || name.endsWith('.jpg') || name.endsWith('.jpeg') || type === 'image/png' || name.endsWith('.png')) {
-            if (!('createImageBitmap' in window)) throw new Error('Image validation is not supported in this browser.');
-            const bitmap = await createImageBitmap(file);
-            const pixelCount = bitmap.width * bitmap.height;
-            bitmap.close();
-            if (!Number.isSafeInteger(pixelCount) || pixelCount > 16000000) throw new Error('An image is larger than the 16-megapixel safety limit.');
-            totalImagePixels += pixelCount;
-            if (totalImagePixels > 80000000) throw new Error('Images exceed the 80-megapixel total safety limit.');
-            const bytes = await file.arrayBuffer();
-            const isJpeg = type === 'image/jpeg' || type === 'image/jpg' || /\.jpe?g$/i.test(name);
-            const img = isJpeg ? await mergedPdf.embedJpg(bytes) : await mergedPdf.embedPng(bytes);
-            const page = mergedPdf.addPage([img.width, img.height]);
-            page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
-          } else throw new Error('Unsupported file type');
+      const files=[...pdfMergeQueue],status=document.getElementById('pm-status');
+      if(pdfMergeInProgress)return;
+      if(files.length<2){status.textContent='Add at least 2 PDF files to merge.';return;}
+      if(files.reduce((n,f)=>n+f.size,0)>100*1024*1024){status.textContent='The selected PDFs total more than 100 MB.';return;}
+      if(!window.PDFLib){status.textContent='PDF service did not load. Check your internet connection and retry.';return;}
+      pdfMergeInProgress=true;
+      const button=document.querySelector('#tool-pdfmerge button[onclick="mergePDFs()"]');
+      if(button){button.disabled=true;button.textContent='Merging…';}
+      status.textContent='Merging '+files.length+' PDF files in the arranged order…';
+      try{
+        const merged=await PDFLib.PDFDocument.create();
+        for(let i=0;i<files.length;i++){
+          status.textContent='Adding PDF '+(i+1)+' of '+files.length+'…';
+          const source=await PDFLib.PDFDocument.load(await files[i].arrayBuffer());
+          const pages=await merged.copyPages(source,source.getPageIndices());pages.forEach(page=>merged.addPage(page));
+          if(source.destroy)try{await source.destroy();}catch(e){}
         }
-        const blob = new Blob([await mergedPdf.save()], { type: 'application/pdf' });
-        downloadBlobTool(blob, 'examgati-merged.pdf');
-        status.textContent = 'Success! ' + pages.length + ' pages merged in the arranged order.';
-      } catch (error) {
-        status.textContent = error && error.message && /16-megapixel|80-megapixel|validation is not supported/i.test(error.message)
-          ? error.message
-          : 'Could not merge files. Check that PDFs are valid and not password-protected.';
-      } finally {
-        loadedSources.clear();
-        pdfMergeInProgress = false;
-        if (mergeButton) { mergeButton.disabled = false; mergeButton.textContent = 'Merge & Download PDF'; }
-      }
+        downloadBlobTool(new Blob([await merged.save()],{type:'application/pdf'}),'examgati-merged.pdf');
+        status.textContent='Success! '+files.length+' PDF files merged.';
+      }catch(error){status.textContent='Could not merge the PDFs. Check that they are valid and not password-protected.';}
+      finally{pdfMergeInProgress=false;if(button){button.disabled=false;button.textContent='Merge PDFs & Download';}}
     }
 
+    // Image to PDF
     // Image to PDF
     async function convertImagesToPDF() {
       const files = [...imagePdfQueue];
