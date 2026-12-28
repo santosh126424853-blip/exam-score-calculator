@@ -2412,6 +2412,8 @@
     function updateQRFields() {
       const type = document.getElementById('qr-type').value;
       document.querySelectorAll('[data-qr-fields]').forEach(panel => panel.classList.toggle('hidden', panel.dataset.qrFields !== type));
+      const output = document.getElementById('qr-output');
+      if (output) output.replaceChildren();
       updateQRWifiPassword();
     }
     function updateQRWifiPassword() {
