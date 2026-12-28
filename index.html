@@ -1254,10 +1254,18 @@
       const actionButton = document.querySelector('#spane-link button[onclick="fetchKeyFromLink()"]');
       if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Fetching…'; }
       setScStatus('Fetching link...');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
       try {
-        const res = await fetch(parsedUrl.href);
+        const res = await fetch(parsedUrl.href, { signal: controller.signal });
         if (!res.ok) throw new Error('Request failed');
-        const parsed = parseDigialmHtml(await res.text());
+        const contentType = (res.headers.get('content-type') || '').toLowerCase();
+        if (contentType && !/(text\/html|application\/xhtml\+xml|text\/plain|application\/octet-stream)/.test(contentType)) {
+          throw new Error('Unsupported answer-key response type');
+        }
+        const html = await res.text();
+        if (html.length > 15 * 1024 * 1024) throw new Error('Answer-key page is too large');
+        const parsed = parseDigialmHtml(html);
         if (parsed && parsed.rows.length > 0) {
           renderScoreResults(parsed.correct, parsed.wrong, parsed.skip, parsed.rows);
           return setScStatus(`Analyzed ${parsed.rows.length} questions.`, 'ok');
@@ -1266,6 +1274,7 @@
       } catch (e) {
         setScStatus(e && e.name === 'AbortError' ? 'The request timed out. Save the page as HTML/PDF and upload it instead.' : 'Direct fetch failed (often due to portal CORS/login restrictions). Open the link in your browser, save the page as HTML/PDF, then upload it.', 'error');
       } finally {
+        clearTimeout(timeoutId);
         scoreLinkBusy = false;
         if (actionButton) { actionButton.disabled = false; actionButton.textContent = 'Fetch & Calculate'; }
       }
