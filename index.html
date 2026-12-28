@@ -1497,6 +1497,7 @@
     let pdfMergeAddingFiles = false;
     async function addPDFMergeFiles(input) {
       const status=document.getElementById('pm-status'),incoming=[...input.files]; input.value='';
+      if(pdfMergeInProgress){status.textContent='Please wait until the current merge finishes.';return;}
       if(pdfMergeAddingFiles){status.textContent='Please wait for the current PDF selection to finish.';return;}
       const accepted=incoming.filter(f=>f.name.toLowerCase().endsWith('.pdf')&&(!f.type||f.type==='application/pdf'));
       const invalid=incoming.length-accepted.length;
@@ -1521,6 +1522,7 @@
       }finally{pdfMergeAddingFiles=false;}
     }
     function removePDFMergeFile(index){
+      if(pdfMergeInProgress||pdfMergeAddingFiles)return;
       if(index<0||index>=pdfMergeQueue.length)return;
       const removed=pdfMergeQueue.splice(index,1)[0];
       pdfMergePageQueue=pdfMergePageQueue.filter(item=>item.file!==removed);
@@ -1583,7 +1585,7 @@
       if(el)el.textContent=pdfMergeQueue.length+' PDFs';
     }
     function sortPDFMergePagesByName() {
-      if(pdfMergeAddingFiles)return;
+      if(pdfMergeInProgress||pdfMergeAddingFiles)return;
       pdfMergeQueue.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}));
       Promise.all(pdfMergeQueue.map(async file=>{
         const doc=await getPDFMergePreviewDocument(file);
@@ -1794,6 +1796,7 @@
       pdfMergeInProgress=true;
       const button=document.querySelector('#tool-pdfmerge button[onclick="mergePDFs()"]');
       if(button){button.disabled=true;button.textContent='Merging…';}
+      if(pmSortableInstance)pmSortableInstance.option('disabled',true);
       status.textContent='Merging '+files.length+' PDF files in the arranged order…';
       try{
         const merged=await PDFLib.PDFDocument.create();
@@ -1814,7 +1817,7 @@
         downloadBlobTool(new Blob([mergedBytes],{type:'application/pdf'}),'examgati-merged.pdf');
         status.textContent='Success! '+files.length+' PDF files merged.';
       }catch(error){status.textContent='Could not merge the PDFs. Check that they are valid and not password-protected.';}
-      finally{pdfMergeInProgress=false;if(button){button.disabled=false;button.textContent='Merge PDFs & Download';}}
+      finally{pdfMergeInProgress=false;if(pmSortableInstance)pmSortableInstance.option('disabled',false);if(button){button.disabled=false;button.textContent='Merge PDFs & Download';}}
     }
 
     // Image to PDF
