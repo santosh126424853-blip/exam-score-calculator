@@ -947,7 +947,7 @@
       if (!panel || !button || panel.classList.contains('hidden') || window.innerWidth < 768) return;
       const rect = button.getBoundingClientRect();
       const width = Math.min(920, window.innerWidth - 32);
-      const left = Math.max(16, Math.min(rect.left, window.innerWidth - width - 16));
+      const left = Math.max(16, Math.min(rect.right - width, window.innerWidth - width - 16));
       panel.style.width = width + 'px';
       panel.style.left = left + 'px';
       panel.style.transform = 'none';
@@ -2820,13 +2820,13 @@ body{background:var(--eg-page)!important;color:var(--eg-ink)}
 main{width:100%;max-width:78rem!important;padding:22px 20px 0!important;flex:0 0 auto}
 #home-view{gap:0!important}
 #tools-grid.eg-tools-unified-grid{display:grid!important;width:100%!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:row;align-items:stretch;gap:14px!important;margin:0!important}
-#tools-grid .tool-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-width:0;min-height:158px!important;height:100%;padding:17px!important;overflow:hidden;border:1px solid var(--eg-line)!important;border-radius:16px!important;background:#fff!important;box-shadow:0 3px 12px rgba(24,45,76,.045)!important;text-decoration:none;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease!important}
+#tools-grid .tool-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-width:0;min-height:180px!important;padding:17px!important;overflow:hidden;border:1px solid var(--eg-line)!important;border-radius:16px!important;background:#fff!important;box-shadow:0 3px 12px rgba(24,45,76,.045)!important;text-decoration:none;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease!important}
 #tools-grid .tool-card:after{display:none!important;content:none!important}
 #tools-grid .tool-card:hover{transform:translateY(-3px);border-color:#b9cbea!important;box-shadow:0 12px 26px rgba(27,64,115,.09)!important}
 #tools-grid .tool-card:focus-visible{outline:3px solid rgba(49,105,205,.35)!important;outline-offset:3px}
 #tools-grid .tool-card>div:first-child{flex:0 0 auto;width:42px!important;height:42px!important;margin:0 0 12px!important;border-radius:12px!important}
-#tools-grid .tool-card h2{width:100%;margin:0 0 6px!important;padding:0!important;color:#1c3555!important;font-size:.94rem!important;font-weight:800!important;line-height:1.35!important;letter-spacing:-.02em}
-#tools-grid .tool-card p{width:100%;max-width:none;margin:0!important;color:#687991!important;font-size:.74rem!important;line-height:1.55!important}
+#tools-grid .tool-card h2{width:100%;min-height:2.7em;margin:0 0 6px!important;padding:0!important;color:#1c3555!important;font-size:.94rem!important;font-weight:800!important;line-height:1.35!important;letter-spacing:-.02em}
+#tools-grid .tool-card p{width:100%;max-width:none;margin-top:auto!important;margin-bottom:0!important;color:#687991!important;font-size:.74rem!important;line-height:1.55!important}
 .eg-site-footer{margin-top:24px!important}
 .eg-footer-inner{padding-top:20px!important}
 .eg-tools-menu-panel{z-index:120;transform:none!important}
@@ -2839,9 +2839,9 @@ main{width:100%;max-width:78rem!important;padding:22px 20px 0!important;flex:0 0
 @media(max-width:767px){
  main{padding:16px 14px 0!important}
  #tools-grid.eg-tools-unified-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
- #tools-grid .tool-card{min-height:142px!important;padding:12px!important;border-radius:13px!important}
+ #tools-grid .tool-card{min-height:168px!important;padding:12px!important;border-radius:13px!important}
  #tools-grid .tool-card>div:first-child{width:36px!important;height:36px!important;margin-bottom:9px!important;font-size:1.05rem!important}
- #tools-grid .tool-card h2{font-size:.82rem!important;line-height:1.32!important}
+ #tools-grid .tool-card h2{min-height:2.64em;font-size:.82rem!important;line-height:1.32!important}
  #tools-grid .tool-card p{font-size:.69rem!important;line-height:1.48!important}
  .eg-header-inner{min-height:56px!important;padding:8px 14px!important;gap:8px!important}
  .eg-primary-nav{gap:6px!important}
