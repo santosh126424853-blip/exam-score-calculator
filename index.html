@@ -3,6 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function () {
+      var routes = {
+        '/score-calculator':'score','/age-calculator':'age','/typing-test':'typing',
+        '/photo-signature-resizer':'resizer','/image-compressor':'imgcompress',
+        '/pdf-merger':'pdfmerge','/image-to-pdf':'img2pdf','/pdf-compressor':'pdfcompress',
+        '/pdf-to-jpg':'pdftojpg','/split-pdf':'pdfsplit','/qr-code-generator':'qrcode',
+        '/word-counter':'wordcount','/percentage-calculator':'percentage',
+        '/gst-calculator':'gst','/emi-calculator':'emi'
+      };
+      var path = window.location.pathname || '/';
+      while (path.length > 1 && path.charAt(path.length - 1) === '/') path = path.slice(0, -1);
+      var id = routes[path];
+      if (id && !window.location.hash) {
+        window.history.replaceState({ examgatiRoute: id }, '', window.location.pathname + '#' + id);
+      }
+    })();
+  </script>
   <meta name="theme-color" content="#102746" />
   <meta property="og:title" content="ExamGati — Free Online Exam Tools" />
   <meta property="og:description" content="Free exam score, photo, PDF, QR, GST, EMI, age and typing tools." />
