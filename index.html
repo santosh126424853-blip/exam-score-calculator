@@ -20,7 +20,7 @@
         window.__examGatiCanonicalPath = path;
         var style = document.createElement('style');
         style.id = 'eg-direct-route-prepaint';
-        style.textContent = 'html.eg-direct-tool-route #home-view{display:none!important}html.eg-direct-tool-route #tool-' + id + '{display:block!important}html.eg-direct-tool-route #tool-backbar{display:block!important}';
+        style.textContent = 'html.eg-direct-tool-route body{visibility:hidden!important}html.eg-direct-tool-route #home-view{display:none!important}html.eg-direct-tool-route #tool-' + id + '{display:block!important}html.eg-direct-tool-route #tool-backbar{display:block!important}';
         document.documentElement.classList.add('eg-direct-tool-route');
         document.head.appendChild(style);
         if (!window.location.hash) {
@@ -1012,7 +1012,7 @@
         }
       }
       updateExamGatiMeta(id);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: fromRoute ? 'instant' : 'smooth' });
       if (id === 'typing' && !typingInitialized) initTypingTest();
       else if (id !== 'typing' && typingInitialized) initTypingTest();
     }
