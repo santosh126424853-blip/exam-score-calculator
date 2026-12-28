@@ -366,13 +366,13 @@
   </script>
   <style id="pm-layout-style">
     .pm-page-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .pm-page-row{position:relative;display:flex;min-width:0;flex-direction:column;gap:9px;border:1px solid #e3e9f2;border-radius:15px;background:#fff;padding:10px 10px 12px;box-shadow:0 3px 12px rgba(22,43,77,.045);transition:border-color .16s,box-shadow .16s,transform .16s};
+    .pm-page-row{position:relative;display:flex;min-width:0;flex-direction:column;gap:9px;border:1px solid #e3e9f2;border-radius:15px;background:#fff;padding:10px 10px 12px;box-shadow:0 3px 12px rgba(22,43,77,.045);transition:border-color .18s ease,box-shadow .18s ease;will-change:transform;touch-action:pan-y;-webkit-user-select:none;user-select:none;}
     .pm-page-row:hover{border-color:#b9c9ed;box-shadow:0 8px 20px rgba(22,43,77,.09)}
     .pm-page-row .pm-page-preview{height:150px;width:100%;background:#f6f8fc;border:1px solid #edf0f5;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
     .pm-page-row .pm-page-preview img{height:100%;width:100%;object-fit:contain}
     .pm-page-row .pm-drag-handle{position:absolute;top:16px;left:16px;z-index:2;width:38px;height:38px;border:1px solid #dbe3ef;border-radius:9px;background:rgba(255,255,255,.96);font-size:21px;line-height:1;touch-action:none;-webkit-user-select:none;user-select:none;box-shadow:0 2px 7px rgba(0,0,0,.08)}
     .pm-page-row .pm-page-name{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:34px;overflow-wrap:anywhere;font-size:12px;font-weight:700;color:#26364d}
-    .pm-sortable-ghost{opacity:.28;background:#eaf0ff}.pm-sortable-chosen{border-color:#6488e6;box-shadow:0 0 0 2px #dbe7ff}.pm-sortable-drag{opacity:1!important}
+    .pm-sortable-ghost{opacity:.22;background:#eaf0ff;border:2px dashed #91a9e8}.pm-sortable-chosen{border-color:#6488e6;box-shadow:0 8px 24px rgba(54,86,160,.16)}.pm-sortable-drag{opacity:.98!important;box-shadow:0 14px 30px rgba(22,43,77,.18)!important;cursor:grabbing!important}
     @media(min-width:700px){.pm-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pm-page-row{padding:13px}.pm-page-row .pm-page-preview{height:190px}}
     @media(min-width:1100px){.pm-page-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
     
@@ -1320,14 +1320,40 @@
       const worker=async()=>{while(next<jobs.length){const job=jobs[next++];const src=await createPDFPageThumbnail({file:job.file,pageIndex:0,label:'Preview'});if(!job.preview.isConnected)continue;if(!src){job.preview.textContent='Preview unavailable';continue;}const img=document.createElement('img');img.src=src;img.alt='First page preview of '+job.file.name;job.preview.replaceChildren(img);}};
       Promise.all(Array.from({length:Math.min(3,jobs.length)},()=>worker())).catch(()=>{});
       if(window.Sortable&&pdfMergeQueue.length>1){
-        pmSortableInstance=new Sortable(container,{animation:180,draggable:'.pm-page-row',filter:'button,input,textarea,select,a',preventOnFilter:false,ghostClass:'pm-sortable-ghost',chosenClass:'pm-sortable-chosen',fallbackOnBody:true,forceFallback:true,fallbackTolerance:5,delay:120,delayOnTouchOnly:true,touchStartThreshold:5,scroll:true,scrollSensitivity:70,scrollSpeed:12,onEnd:async event=>{
-          const from=Number.isInteger(event.oldDraggableIndex)?event.oldDraggableIndex:event.oldIndex;
-          const to=Number.isInteger(event.newDraggableIndex)?event.newDraggableIndex:event.newIndex;
-          if(from==null||to==null||from===to||from<0||to<0||from>=pdfMergeQueue.length||to>=pdfMergeQueue.length)return;
-          const [moved]=pdfMergeQueue.splice(from,1);pdfMergeQueue.splice(to,0,moved);
-          const groups=await Promise.all(pdfMergeQueue.map(async file=>{const doc=await getPDFMergePreviewDocument(file);return Array.from({length:doc.numPages},(_,p)=>({file,pageIndex:p,label:'Page '+(p+1)}));}));
-          pdfMergePageQueue=groups.flat();renderPDFMergePages();document.getElementById('pm-status').textContent='PDF order updated.';
-        }});
+        pmSortableInstance=new Sortable(container,{
+          animation:260,
+          easing:'cubic-bezier(0.2, 0, 0, 1)',
+          draggable:'.pm-page-row',
+          filter:'button,input,textarea,select,a',
+          preventOnFilter:false,
+          ghostClass:'pm-sortable-ghost',
+          chosenClass:'pm-sortable-chosen',
+          dragClass:'pm-sortable-drag',
+          fallbackOnBody:true,
+          forceFallback:false,
+          fallbackTolerance:3,
+          delay:100,
+          delayOnTouchOnly:true,
+          touchStartThreshold:3,
+          swapThreshold:0.65,
+          scroll:true,
+          scrollSensitivity:65,
+          scrollSpeed:10,
+          onEnd:async event=>{
+            const from=Number.isInteger(event.oldDraggableIndex)?event.oldDraggableIndex:event.oldIndex;
+            const to=Number.isInteger(event.newDraggableIndex)?event.newDraggableIndex:event.newIndex;
+            if(from==null||to==null||from===to||from<0||to<0||from>=pdfMergeQueue.length||to>=pdfMergeQueue.length)return;
+            const [moved]=pdfMergeQueue.splice(from,1);
+            pdfMergeQueue.splice(to,0,moved);
+            const groups=await Promise.all(pdfMergeQueue.map(async file=>{
+              const doc=await getPDFMergePreviewDocument(file);
+              return Array.from({length:doc.numPages},(_,p)=>({file,pageIndex:p,label:'Page '+(p+1)}));
+            }));
+            pdfMergePageQueue=groups.flat();
+            const status=document.getElementById('pm-status');
+            if(status)status.textContent='PDF order updated.';
+          }
+        });
       }
     }
 
