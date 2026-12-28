@@ -2318,6 +2318,19 @@
 }
 </style>
 
+
+<style id="eg-mobile-header-single-tools-button">
+/* Keep one All Tools control in the mobile header: use the shared navigation button. */
+@media(max-width:767px){
+  #tools-menu-mobile-button{display:none!important}
+  .eg-header-inner{flex-wrap:nowrap!important;justify-content:space-between!important}
+  .eg-header-inner>.eg-brand{order:0!important;margin:0!important;flex:0 0 auto}
+  .eg-header-inner>.eg-primary-nav{order:1!important;margin-left:auto!important;display:flex!important;flex:0 0 auto;gap:6px!important}
+  .eg-primary-nav #tools-menu-button{display:inline-flex!important}
+  .eg-primary-nav a{display:inline-flex!important}
+}
+</style>
+
 <style id="eg-center-intro-right-menu-fix">
 /* Keep the homepage intro truly centered, regardless of inherited flex rules. */
 #home-view .eg-compact-intro.eg-intro-plain{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:100%!important;text-align:center!important}
