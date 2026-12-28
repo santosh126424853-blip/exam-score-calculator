@@ -2122,7 +2122,8 @@
         else {
           if(!window.JSZip)throw new Error('ZIP library failed to load. Refresh and try again.');
           const zip=new JSZip();outputs.forEach(item=>zip.file(item.name,item.blob));
-          const zipBlob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+          // JPG and PDF entries are already compressed; STORE avoids costly recompression.
+          const zipBlob=await zip.generateAsync({type:'blob',compression:'STORE'});
           downloadBlobTool(zipBlob,baseName+'-jpg-pages.zip');
         }
         status.textContent='Done. Converted '+outputs.length+' page(s)'+(outputs.length>1?' into one ZIP file.':'.');
@@ -2366,7 +2367,8 @@
         else {
           if(!window.JSZip)throw new Error('ZIP library failed to load. Refresh and try again.');
           const zip=new JSZip();outputs.forEach(item=>zip.file(item.name,item.bytes));
-          const zipBlob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+          // JPG and PDF entries are already compressed; STORE avoids costly recompression.
+          const zipBlob=await zip.generateAsync({type:'blob',compression:'STORE'});
           downloadBlobTool(zipBlob,baseName+'-split-pages.zip');
         }
         status.textContent='Extracted '+outputs.length+' page(s)'+(outputs.length>1?' into one ZIP file.':'.');
