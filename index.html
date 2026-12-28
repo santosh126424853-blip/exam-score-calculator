@@ -1227,8 +1227,10 @@
         if (file.name.toLowerCase().endsWith('.html') || file.name.toLowerCase().endsWith('.htm')) {
           const parsed = parseDigialmHtml(raw);
           if (parsed && (parsed.correct + parsed.wrong + parsed.skip > 0)) {
-            renderScoreResults(parsed.correct, parsed.wrong, parsed.skip, parsed.rows);
-            return setScStatus(`Analyzed ${parsed.rows.length} questions.`, 'ok');
+            if (renderScoreResults(parsed.correct, parsed.wrong, parsed.skip, parsed.rows)) {
+              return setScStatus(`Analyzed ${parsed.rows.length} questions.`, 'ok');
+            }
+            return;
           }
         }
         const count = Object.keys(extractAnswerPairsFromText(raw)).length;
@@ -1295,8 +1297,10 @@
         }
         const parsed = parseDigialmHtml(html);
         if (parsed && parsed.rows.length > 0) {
-          renderScoreResults(parsed.correct, parsed.wrong, parsed.skip, parsed.rows);
-          return setScStatus(`Analyzed ${parsed.rows.length} questions.`, 'ok');
+          if (renderScoreResults(parsed.correct, parsed.wrong, parsed.skip, parsed.rows)) {
+            return setScStatus(`Analyzed ${parsed.rows.length} questions.`, 'ok');
+          }
+          return;
         }
         setScStatus('Format not recognized. Save page as HTML and upload in first tab.', 'error');
       } catch (e) {
@@ -1333,8 +1337,9 @@
           else { wrong++; status = 'Wrong'; }
           rows.push({ q: `Q${q}`, chosen, ans, status });
         });
-        renderScoreResults(correct, wrong, skip, rows);
-        setScStatus(`Compared ${qIds.length} official-key questions. Candidate answers not found are counted as skipped.`, 'ok');
+        if (renderScoreResults(correct, wrong, skip, rows)) {
+          setScStatus(`Compared ${qIds.length} official-key questions. Candidate answers not found are counted as skipped.`, 'ok');
+        }
       } catch (e) {
         setScStatus(e && e.message ? e.message : 'Error comparing files.', 'error');
       } finally {
