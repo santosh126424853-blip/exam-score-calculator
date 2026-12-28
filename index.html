@@ -744,23 +744,23 @@
 
     <!-- ==================== TOOL 6: TYPING TEST ==================== -->
     <section id="tool-typing" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-xl font-extrabold text-slate-900">⌨️ Typing Test</h2>
-        <select id="tp-duration" onchange="initTypingTest()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
-          <option value="60">1 Min</option>
-          <option value="120">2 Min</option>
-          <option value="300">5 Min</option>
-        </select>
+        <div class="flex flex-wrap gap-2">
+          <label class="text-xs font-semibold">Level<select id="tp-level" onchange="initTypingTest()" class="ml-1 border border-slate-300 rounded-lg px-2.5 py-1.5"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label>
+          <label class="text-xs font-semibold">Time<select id="tp-duration" onchange="initTypingTest()" class="ml-1 border border-slate-300 rounded-lg px-2.5 py-1.5"><option value="30">30 Sec</option><option value="60" selected>1 Min</option><option value="120">2 Min</option></select></label>
+        </div>
       </div>
       <div class="grid grid-cols-3 gap-2.5 text-center">
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">Time</div><div id="tp-time" class="text-lg font-extrabold text-indigo-600">60s</div></div>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">WPM</div><div id="tp-wpm" class="text-lg font-extrabold text-emerald-600">0</div></div>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">Accuracy</div><div id="tp-acc" class="text-lg font-extrabold text-amber-600">100%</div></div>
       </div>
-      <div id="tp-passage" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm leading-relaxed text-slate-700 select-none"></div>
-      <textarea id="tp-input" rows="3" oninput="handleTyping()" placeholder="Start typing here..." aria-label="Type the passage shown above" class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-      <p id="tp-status" class="text-xs text-slate-500" aria-live="polite">Start typing to begin the timer.</p>
-      <button onclick="initTypingTest()" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg">Reset</button>
+      <div id="tp-passage" class="min-h-28 bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm leading-8 text-slate-700 select-none" aria-label="Typing passage"></div>
+      <textarea id="tp-input" rows="3" oninput="handleTyping()" onkeydown="handleTypingKeydown(event)" placeholder="Start typing here. Press Space after each word..." aria-label="Type the passage shown above" class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <p id="tp-status" class="text-xs text-slate-500" aria-live="polite">Start typing to begin the timer. Press Space to move to the next word.</p>
+      <div id="tp-result" class="hidden rounded-xl border border-indigo-100 bg-indigo-50 p-4 text-sm" aria-live="polite"></div>
+      <button onclick="initTypingTest()" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg">Practice Again</button>
     </section>
 
     <!-- ==================== LEGAL PAGES (ADSENSE COMPLIANCE) ==================== -->
@@ -1662,71 +1662,118 @@
     }
 
     // Typing Test
+    const typingPassages = {
+      easy: [
+        'Good habits make learning simple and help us improve a little every day. Read carefully, practise often, and stay focused on your goal.',
+        'A healthy routine gives us more energy. Wake up on time, drink enough water, and make time for reading and regular practice.',
+        'Small steps can bring big changes. Keep your work simple, learn from mistakes, and never stop trying to do better.'
+      ],
+      medium: [
+        'Consistency and discipline are the true keys to cracking any competitive examination. Regular practice, revision, and a calm mind can improve your performance.',
+        'Successful preparation requires a clear timetable, reliable study material, and regular revision. Practice previous questions and review every mistake.',
+        'Time management is an important skill during examinations. Read each question carefully, avoid unnecessary delays, and use the final minutes wisely.'
+      ],
+      hard: [
+        'A well-structured preparation strategy combines conceptual clarity, analytical reasoning, disciplined revision, and consistent evaluation of performance.',
+        'Competitive examinations reward accuracy as much as speed; therefore, candidates should strengthen fundamentals, interpret instructions precisely, and practise under realistic conditions.',
+        'Effective problem-solving depends on logical reasoning, careful observation, and the ability to distinguish relevant information from unnecessary details.'
+      ]
+    };
+    let activeTypingPassage = '', activeTypingWords = [];
     function initTypingTest() {
-      typingInitialized = true;
-      clearInterval(tpTimer);
-      tpTimer = null;
-      tpStarted = false;
-      tpStartedAt = 0;
+      typingInitialized = true; clearInterval(tpTimer); tpTimer = null;
+      tpStarted = false; tpStartedAt = 0;
       tpTimeLeft = Number(document.getElementById('tp-duration').value);
-      if (![60, 120, 300].includes(tpTimeLeft)) tpTimeLeft = 60;
+      if (![30, 60, 120].includes(tpTimeLeft)) tpTimeLeft = 60;
+      const level = document.getElementById('tp-level').value;
+      const choices = typingPassages[level] || typingPassages.medium;
+      let passage = choices[Math.floor(Math.random() * choices.length)];
+      if (choices.length > 1 && passage === activeTypingPassage) passage = choices[(choices.indexOf(passage) + 1) % choices.length];
+      activeTypingPassage = passage; activeTypingWords = passage.split(/\s+/);
       document.getElementById('tp-time').textContent = tpTimeLeft + 's';
       document.getElementById('tp-wpm').textContent = '0';
       document.getElementById('tp-acc').textContent = '100%';
       document.getElementById('tp-input').value = '';
       document.getElementById('tp-input').disabled = false;
-      document.getElementById('tp-passage').textContent = samplePassage;
-      document.getElementById('tp-status').textContent = 'Start typing to begin the timer.';
+      document.getElementById('tp-result').classList.add('hidden');
+      document.getElementById('tp-result').replaceChildren();
+      document.getElementById('tp-status').textContent = 'Start typing to begin. Press Space after each word.';
+      renderTypingPassage();
     }
-
+    function renderTypingPassage() {
+      const box = document.getElementById('tp-passage'); box.replaceChildren();
+      const input = document.getElementById('tp-input').value;
+      const typedWords = input.length ? input.split(' ') : [];
+      const committed = (input.match(/ /g) || []).length;
+      activeTypingWords.forEach((word, index) => {
+        const span = document.createElement('span'); span.textContent = word;
+        if (index < committed) span.className = typedWords[index] === word ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold';
+        else if (index === committed && !document.getElementById('tp-input').disabled) span.className = 'border-b-2 border-indigo-600 font-extrabold text-indigo-800';
+        else span.className = 'text-slate-700';
+        box.appendChild(span);
+        if (index < activeTypingWords.length - 1) box.appendChild(document.createTextNode(' '));
+      });
+    }
+    function handleTypingKeydown(event) {
+      const input = event.target;
+      if (event.key === 'Backspace' && input.value.endsWith(' ') && input.selectionStart === input.value.length && input.selectionEnd === input.value.length) event.preventDefault();
+    }
+    function startTypingClock() {
+      if (tpStarted) return;
+      tpStarted = true; tpStartedAt = Date.now();
+      const duration = Number(document.getElementById('tp-duration').value);
+      tpTimer = setInterval(() => {
+        const elapsed = Math.min(duration, (Date.now() - tpStartedAt) / 1000);
+        tpTimeLeft = Math.max(0, duration - Math.floor(elapsed));
+        document.getElementById('tp-time').textContent = tpTimeLeft + 's';
+        updateTypingStats();
+        if (elapsed >= duration) { tpTimeLeft = 0; stopTypingTest('Time is up.', '0s'); }
+      }, 200);
+    }
+    function getTypingResult() {
+      const raw = document.getElementById('tp-input').value;
+      const typedWords = raw.trim() ? raw.trim().split(/\s+/) : [];
+      let correct = 0, wrong = 0;
+      typedWords.forEach((word, index) => { if (index < activeTypingWords.length) { if (word === activeTypingWords[index]) correct++; else wrong++; } });
+      const attempted = Math.min(typedWords.length, activeTypingWords.length);
+      return { correct, wrong, missed: activeTypingWords.length - attempted, total: activeTypingWords.length, attempted };
+    }
     function stopTypingTest(message, timeLabel) {
-      clearInterval(tpTimer);
-      tpTimer = null;
-      document.getElementById('tp-input').disabled = true;
+      clearInterval(tpTimer); tpTimer = null;
+      const input = document.getElementById('tp-input'); input.disabled = true;
       if (timeLabel) document.getElementById('tp-time').textContent = timeLabel;
       document.getElementById('tp-status').textContent = message;
-      updateTypingStats();
+      renderTypingPassage(); updateTypingStats();
+      const result = getTypingResult(), box = document.getElementById('tp-result');
+      box.innerHTML = '<div class="font-bold text-slate-900 mb-2">Test Result</div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">' +
+        [['Correct',result.correct],['Wrong',result.wrong],['Missed',result.missed],['Total',result.total]].map(([label,value]) => '<div class="rounded-lg bg-white p-2"><div class="text-xs text-slate-500">'+label+'</div><div class="text-lg font-extrabold text-slate-900">'+value+'</div></div>').join('') + '</div><p class="mt-3 text-sm font-semibold">WPM: '+document.getElementById('tp-wpm').textContent+' · Accuracy: '+document.getElementById('tp-acc').textContent+'</p>';
+      box.classList.remove('hidden');
     }
-
     function handleTyping() {
       const input = document.getElementById('tp-input');
-      const typed = input.value.slice(0, [...samplePassage].length);
-      if (input.value.length > [...samplePassage].length) input.value = typed;
       if (tpTimeLeft <= 0 || input.disabled) return;
-
-      if (!tpStarted && typed.length) {
-        tpStarted = true;
-        tpStartedAt = Date.now();
-        const duration = Number(document.getElementById('tp-duration').value);
-        tpTimer = setInterval(() => {
-          const elapsed = Math.min(duration, (Date.now() - tpStartedAt) / 1000);
-          tpTimeLeft = Math.max(0, duration - Math.floor(elapsed));
-          document.getElementById('tp-time').textContent = tpTimeLeft + 's';
-          updateTypingStats();
-          if (elapsed >= duration) {
-            tpTimeLeft = 0;
-            stopTypingTest('Time is up. Reset to try again.', '0s');
-          }
-        }, 250);
+      const cleaned = input.value.replace(/[\r\n]+/g, ' ').replace(/ {2,}/g, ' ');
+      if (cleaned !== input.value) { const position = input.selectionStart; input.value = cleaned; input.setSelectionRange(Math.min(position, cleaned.length), Math.min(position, cleaned.length)); }
+      const words = input.value.split(' ');
+      if (words.length > activeTypingWords.length || (words.length === activeTypingWords.length && !input.value.endsWith(' ') && words[words.length - 1] !== activeTypingWords[words.length - 1])) {
+        const maxChars = activeTypingWords.join(' ').length;
+        if (input.value.length > maxChars) input.value = input.value.slice(0, maxChars);
       }
-
-      updateTypingStats();
-      if ([...typed].length >= [...samplePassage].length) {
-        stopTypingTest('Passage completed. Reset to take another test.', 'Finished');
+      if (input.value.length) startTypingClock();
+      renderTypingPassage(); updateTypingStats();
+      const committed = (input.value.match(/ /g) || []).length;
+      if (committed >= activeTypingWords.length - 1 && input.value.trim().split(/\s+/).length >= activeTypingWords.length && input.value.endsWith(' ')) {
+        stopTypingTest('Passage completed.', 'Finished');
       }
     }
-
     function updateTypingStats() {
-      const typed = [...document.getElementById('tp-input').value.slice(0, [...samplePassage].length)];
-      const passage = [...samplePassage];
-      const correct = typed.filter((char, index) => char === passage[index]).length;
+      const result = getTypingResult();
       const duration = Number(document.getElementById('tp-duration').value);
-      const elapsedSeconds = tpStarted && tpStartedAt
-        ? Math.max(0.25, Math.min(duration, (Date.now() - tpStartedAt) / 1000))
-        : 0;
-      const wpm = elapsedSeconds > 0 ? Math.round((correct / 5) / (elapsedSeconds / 60)) : 0;
+      const elapsedSeconds = tpStarted && tpStartedAt ? Math.max(.25, Math.min(duration, (Date.now() - tpStartedAt) / 1000)) : 0;
+      const wpm = elapsedSeconds > 0 ? Math.round((result.correct / (elapsedSeconds / 60))) : 0;
+      const accuracy = result.attempted ? Math.round(result.correct / result.attempted * 100) : 100;
       document.getElementById('tp-wpm').textContent = String(wpm);
-      document.getElementById('tp-acc').textContent = (typed.length ? Math.round((correct / typed.length) * 100) : 100) + '%';
+      document.getElementById('tp-acc').textContent = accuracy + '%';
     }
 
         function downloadBlobTool(blob, filename) {
