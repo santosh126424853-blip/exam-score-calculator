@@ -1482,7 +1482,7 @@
         const remove=document.createElement('button');remove.type='button';remove.textContent='×';
         remove.title='Remove '+file.name;remove.setAttribute('aria-label','Remove '+file.name);
         remove.className='absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-full border border-slate-200 bg-white/95 text-lg font-semibold text-slate-500 shadow-sm hover:bg-rose-50 hover:text-rose-600';
-        remove.onclick=event=>{event.stopPropagation();removePDFMergeFile(index);};
+        remove.onclick=event=>{event.stopPropagation();const currentIndex=pdfMergeQueue.indexOf(file);if(currentIndex!==-1)removePDFMergeFile(currentIndex);};
         meta.append(name,detail);card.append(preview,meta,remove);container.append(card);jobs.push({file,preview});
       });
       updatePDFMergeCount();
