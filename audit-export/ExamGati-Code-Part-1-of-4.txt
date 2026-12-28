@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function () {
+      var routes = {
+        '/score-calculator':'score','/age-calculator':'age','/typing-test':'typing',
+        '/photo-signature-resizer':'resizer','/image-compressor':'imgcompress',
+        '/pdf-merger':'pdfmerge','/image-to-pdf':'img2pdf','/pdf-compressor':'pdfcompress',
+        '/pdf-to-jpg':'pdftojpg','/split-pdf':'pdfsplit','/qr-code-generator':'qrcode',
+        '/word-counter':'wordcount','/percentage-calculator':'percentage',
+        '/gst-calculator':'gst','/emi-calculator':'emi'
+      };
+      var path = window.location.pathname || '/';
+      while (path.length > 1 && path.charAt(path.length - 1) === '/') path = path.slice(0, -1);
+      var id = routes[path];
+      if (id) {
+        window.__examGatiCanonicalPath = path;
+        var style = document.createElement('style');
+        style.id = 'eg-direct-route-prepaint';
+        style.textContent = 'html.eg-direct-tool-route body{visibility:hidden!important}html.eg-direct-tool-route #home-view{display:none!important}html.eg-direct-tool-route #tool-' + id + '{display:block!important}html.eg-direct-tool-route #tool-backbar{display:block!important}';
+        document.documentElement.classList.add('eg-direct-tool-route');
+        document.head.appendChild(style);
+        if (!window.location.hash) {
+          window.history.replaceState({ examgatiRoute: id }, '', window.location.pathname + '#' + id);
+        }
+      }
+    })();
+  </script>
+  <meta name="theme-color" content="#102746" />
+  <meta property="og:title" content="ExamGati — Free Online Exam Tools" />
+  <meta property="og:description" content="Free exam score, photo, PDF, QR, GST, EMI, age and typing tools." />
+  <title>ExamGati — Free Exam Tools</title>
+  <meta name="description" content="Free online tools: exam score calculator, photo resizer, PDF merge, split and compression, image to PDF, QR code, GST, EMI, percentage, age and typing test." />
+  <link rel="canonical" href="https://examgati.pages.dev/" />
+  <script>
+    (function () {
+      var path = window.__examGatiCanonicalPath;
+      if (!path) return;
+      var canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical) canonical.href = 'https://examgati.pages.dev' + path;
+      var ogUrl = document.querySelector('meta[property="og:url"]');
+      if (ogUrl) ogUrl.content = 'https://examgati.pages.dev' + path;
+    })();
+  </script>
+  <meta property="og:url" content="https://examgati.pages.dev/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ExamGati — Free Online Exam Tools" />
+  <meta name="twitter:description" content="Free exam score, photo, PDF, QR, GST, EMI, age and typing tools." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='38' font-weight='800' fill='%23ffffff'%3EE%3C/text%3E%3C/svg%3E" />
+  <script defer src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+
+    body { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    /* Keep visibility-critical states working even if the Tailwind CDN is delayed or unavailable. */
+    .hidden { display: none !important; }
+    .tool-view { display: none; }
+    .tool-view.active { display: block; }
+  
+    /* ExamGati Phase 1 — visual layer only; existing tool logic is intentionally untouched. */
+    :root { color-scheme: light; }
+    body { background: #f5f7fc !important; color: #172033; }
+    header { background: rgba(255,255,255,.94) !important; box-shadow: 0 8px 28px rgba(23,32,51,.06); backdrop-filter: blur(14px); }
+    header > div { max-width: 76rem !important; min-height: 4.25rem; }
+    main { max-width: 76rem !important; padding-top: clamp(1.5rem,4vw,3.25rem) !important; }
+    #home-view > div:first-child { max-width: 58rem; margin-inline: auto; padding: clamp(1.5rem,4vw,3rem) clamp(1rem,4vw,2.5rem); border: 1px solid #e4e9f4; border-radius: 1.75rem; background: radial-gradient(circle at 12% 0%, rgba(99,102,241,.13), transparent 34%), linear-gradient(135deg,#fff 0%,#f7f8ff 100%); box-shadow: 0 18px 55px rgba(35,48,90,.07); }
+    #home-view h1 { font-size: clamp(1.85rem,4.4vw,3.15rem) !important; line-height: 1.12; letter-spacing: -.045em; }
+    #home-view > div:first-child p { font-size: clamp(.9rem,1.5vw,1.05rem) !important; line-height: 1.7; }
+    #tool-search { min-height: 3.25rem; border-radius: 1rem !important; border-color: #d9e0ee !important; box-shadow: 0 8px 24px rgba(30,41,59,.06) !important; }
+    .tool-card { min-height: 12.25rem; border-radius: 1.35rem !important; padding: 1.4rem !important; box-shadow: 0 4px 16px rgba(30,41,59,.035); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+     .tool-card:focus-visible { outline:3px solid rgba(39,103,216,.35);outline-offset:4px; }
+    .tool-card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(30,41,59,.09) !important; }
+    .tool-card h2 { font-size: 1rem !important; letter-spacing: -.015em; }
+    .tool-card p { font-size: .82rem !important; line-height: 1.6; }
+    .tool-view { border-radius: 1.5rem !important; box-shadow: 0 12px 38px rgba(30,41,59,.055) !important; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(99,102,241,.35); outline-offset: 2px; }
+    @media (max-width: 767px) {
+      header > div { min-height: 3.9rem; flex-wrap: wrap; }
+      #home-view > div:first-child { border-radius: 1.25rem; }
+      .tool-card { min-height: auto; }
+      .tool-view { padding: 1.15rem !important; }
+    }
+
+    /* ExamGati premium visual system — design layer only; tool logic remains unchanged. */
+    :root { --eg-navy:#102746; --eg-blue:#2457d6; --eg-teal:#0f9f9a; --eg-ink:#17263d; --eg-muted:#66758c; --eg-line:#e4eaf2; }
+    body { background:#f5f8fc !important; color:var(--eg-ink); }
+    header { background:rgba(255,255,255,.92) !important; border-bottom:1px solid rgba(218,227,239,.85) !important; box-shadow:0 8px 30px rgba(16,39,70,.055) !important; backdrop-filter:blur(16px); }
+    header > div { max-width:78rem !important; min-height:4.6rem; }
+    header button:first-child > div { width:2.45rem;height:2.45rem;border-radius:.85rem;background:linear-gradient(145deg,#174b9b,#2878ed) !important;box-shadow:0 7px 16px rgba(36,87,214,.24); }
+    header button:first-child > span { color:var(--eg-navy) !important;letter-spacing:-.045em; }
+    header nav button { transition:color .18s ease; }
+    header > div > a { background:linear-gradient(135deg,#2457d6,#1745aa) !important;box-shadow:0 7px 16px rgba(36,87,214,.18); }
+    main { max-width:78rem !important;padding-top:clamp(1.2rem,3vw,2.4rem) !important; }
+    .eg-hero { position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(250px,.85fr);align-items:center;gap:2rem;min-height:350px;padding:clamp(1.5rem,4vw,3.4rem);border:1px solid #dce6f3;border-radius:2rem;background:linear-gradient(115deg,#fff 0%,#f5f9ff 58%,#edf5ff 100%);box-shadow:0 22px 60px rgba(23,53,94,.075); }
+    .eg-hero-content { position:relative;z-index:2;max-width:640px; }
+    .eg-eyebrow,.eg-section-kicker { display:inline-flex;align-items:center;gap:.55rem;color:#2461b7;font-size:.66rem;font-weight:800;letter-spacing:.14em; }
+    .eg-live-dot { width:7px;height:7px;border-radius:50%;background:#13a89d;box-shadow:0 0 0 4px rgba(19,168,157,.12); }
+    .eg-hero h1 { margin:.95rem 0 .8rem;font-size:clamp(2.15rem,4.6vw,3.55rem) !important;line-height:1.07 !important;letter-spacing:-.065em !important;font-weight:800;color:#112a4b;max-width:650px; }
+    .eg-hero h1 span,.eg-about-copy h2 span { color:#2864d8;background:linear-gradient(90deg,#2457d6,#0d9f9a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent; }
+    .eg-hero-copy { max-width:560px;color:#62738b;font-size:clamp(.92rem,1.4vw,1.05rem) !important;line-height:1.75 !important; }
+    .eg-search-wrap { display:flex;align-items:center;gap:.7rem;max-width:530px;margin-top:1.45rem;padding:.38rem .55rem .38rem 1rem;border:1px solid #d7e1ef;border-radius:1rem;background:#fff;box-shadow:0 10px 28px rgba(28,58,99,.09); }
+    .eg-search-wrap > span { color:#54749e;font-size:1.55rem;line-height:1; }
+    .eg-search-wrap input { min-width:0;flex:1;border:0 !important;outline:0 !important;box-shadow:none !important;padding:.72rem .1rem !important;font-size:.85rem;background:transparent; }
+    .eg-search-wrap kbd { padding:.3rem .45rem;border:1px solid #e4eaf2;border-radius:.4rem;background:#f7f9fc;color:#8290a3;font-size:.62rem;white-space:nowrap; }
+    .eg-hero-points { display:flex;flex-wrap:wrap;gap:.65rem 1.2rem;margin-top:1.15rem;color:#617189;font-size:.69rem;font-weight:600; }
+    .eg-hero-points b { color:#0b9a86;margin-right:.25rem; }
+    .eg-hero-art { position:relative;display:grid;place-items:center;min-height:260px; }
+    .eg-hero-glow { position:absolute;z-index:-1;border-radius:50%;filter:blur(2px);pointer-events:none; }
+    .eg-glow-one { width:260px;height:260px;right:8%;top:-38%;background:radial-gradient(circle,rgba(70,132,237,.14),transparent 70%); }
+    .eg-glow-two { width:240px;height:240px;left:-8%;bottom:-45%;background:radial-gradient(circle,rgba(15,159,154,.12),transparent 70%); }
+    .eg-art-orbit { position:absolute;border:1px solid rgba(67,119,190,.18);border-radius:50%;transform:rotate(-22deg); }
+    .eg-orbit-a { width:270px;height:180px; }
+    .eg-orbit-b { width:220px;height:250px;transform:rotate(48deg); }
+    .eg-art-card { position:relative;z-index:1;border:1px solid rgba(220,231,244,.95);border-radius:1.35rem;background:rgba(255,255,255,.9);box-shadow:0 18px 48px rgba(24,61,108,.13);backdrop-filter:blur(12px); }
+    .eg-art-card-main { display:flex;flex-direction:column;align-items:flex-start;width:190px;padding:1.35rem;transform:rotate(-4deg); }
+    .eg-art-icon { display:grid;place-items:center;width:2.4rem;height:2.4rem;margin-bottom:.8rem;border-radius:.8rem;background:linear-gradient(145deg,#1d56bd,#3c87f2);color:#fff;font-size:1.25rem; }
+    .eg-art-card-main strong { color:#183657;font-size:1rem; }.eg-art-card-main small { margin-top:.18rem;color:#8190a3;font-size:.62rem; }
+    .eg-art-progress { width:100%;height:5px;margin-top:1rem;border-radius:10px;background:#eaf0f8;overflow:hidden; }.eg-art-progress i { display:block;width:72%;height:100%;border-radius:10px;background:linear-gradient(90deg,#2864d8,#14aaa0); }
+    .eg-art-card-float { position:absolute;display:flex;align-items:center;gap:.55rem;padding:.65rem .8rem; }
+    .eg-art-card-float > span { display:grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:.6rem;background:#e9f7f5;color:#0b9288;font-weight:800; }
+    .eg-art-card-float strong,.eg-art-card-float small { display:block; }.eg-art-card-float strong { color:#29415f;font-size:.64rem; }.eg-art-card-float small { margin-top:.1rem;color:#8290a3;font-size:.54rem; }
+    .eg-float-top { top:13%;right:-1%;transform:rotate(4deg); }.eg-float-bottom { bottom:12%;left:-2%;transform:rotate(-4deg); }
+    .eg-section-heading { display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin:2.7rem .15rem 1.1rem; }
+    .eg-section-heading h2 { margin:.35rem 0 .15rem;color:#152d4b;font-size:clamp(1.35rem,2.4vw,1.8rem);font-weight:800;letter-spacing:-.045em; }
+    .eg-section-heading p { color:#7a899d;font-size:.8rem; }
+    .eg-tool-count { display:flex;align-items:center;gap:.45rem;padding:.55rem .8rem;border:1px solid #e1e9f3;border-radius:.75rem;background:#fff;color:#8090a4;font-size:.58rem;font-weight:800;letter-spacing:.1em;white-space:nowrap; }
+    .eg-tool-count b { color:#2864d8;font-size:.95rem;letter-spacing:0; }
+    /* Native grid fallback: the tool layout must not depend on Tailwind CDN timing. */
+    #tools-grid { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.05rem !important; }
+    @media(max-width:1023px) { #tools-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:639px) { #tools-grid { grid-template-columns:minmax(0,1fr); } }
+    .tool-card { position:relative;min-height:190px !important;padding:1.5rem !important;border:1px solid #e3eaf3 !important;border-radius:1.25rem !important;background:linear-gradient(150deg,#fff,#fcfdff) !important;box-shadow:0 5px 18px rgba(28,53,88,.035) !important;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease !important; }
+    .tool-card:after { content:'↗';position:absolute;top:1.35rem;right:1.4rem;color:#a3b1c4;font-size:1rem;transition:transform .2s ease,color .2s ease; }
+    .tool-card:hover { transform:translateY(-5px);border-color:#a9c5f3 !important;box-shadow:0 18px 38px rgba(35,76,133,.105) !important; }
+    .tool-card:hover:after { color:#2864d8;transform:translate(2px,-2px); }
+    .tool-card > div:first-child { width:2.9rem;height:2.9rem;border-radius:.95rem;box-shadow:inset 0 0 0 1px rgba(36,87,214,.045); }
+    .tool-card h2 { margin-top:.15rem;font-size:1rem !important;color:#1b3556 !important;letter-spacing:-.025em; }
+    .tool-card p { max-width:270px;color:#718097 !important;font-size:.76rem !important;line-height:1.65 !important; }
+    .eg-trust-strip { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1.5rem 0 3rem;padding:1rem;border:1px solid #e4ebf4;border-radius:1.1rem;background:rgba(255,255,255,.72); }
+    .eg-trust-strip > div { display:grid;grid-template-columns:2.2rem 1fr;column-gap:.65rem;align-items:center;padding:.4rem .55rem; }
+    .eg-trust-strip > div > span { grid-row:span 2;display:grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:.7rem;background:#edf4ff;font-size:1rem; }
+    .eg-trust-strip strong { color:#2b4260;font-size:.72rem; }.eg-trust-strip small { color:#8491a3;font-size:.62rem; }
+    .eg-about-section { display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,5vw,4rem);align-items:center;margin:0 0 2rem;padding:clamp(1.5rem,4vw,2.6rem);border:1px solid #e3eaf3;border-radius:1.5rem;background:linear-gradient(125deg,#fff,#f6faff); }
+    .eg-about-copy h2 { margin:.65rem 0;color:#172f4f;font-size:clamp(1.45rem,2.6vw,2rem);font-weight:800;line-height:1.15;letter-spacing:-.05em; }
+    .eg-about-copy p { max-width:480px;color:#6c7d94;font-size:.82rem;line-height:1.8; }
+    .eg-about-list { display:grid;gap:.7rem; }.eg-about-list > div { display:flex;align-items:center;gap:.85rem;padding:.8rem;border:1px solid #e7edf5;border-radius:.9rem;background:#fff; }
+    .eg-about-list > div > span { color:#2b68d8;font-size:.72rem;font-weight:800;letter-spacing:.04em; }.eg-about-list p { margin:0; }.eg-about-list strong,.eg-about-list small { display:block; }.eg-about-list strong { color:#2b4260;font-size:.75rem; }.eg-about-list small { margin-top:.12rem;color:#8995a7;font-size:.65rem; }
+    .tool-view,#legal-view { border:1px solid #e2eaf3 !important;border-radius:1.35rem !important;box-shadow:0 16px 42px rgba(24,54,91,.065) !important; }
+    .tool-view h2,#legal-view h2 { letter-spacing:-.035em; }
+    button,a,input,select,textarea { -webkit-tap-highlight-color:transparent; }
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid rgba(39,103,216,.28);outline-offset:2px; }
+    @media(max-width:767px) {
+      header > div { min-height:3.8rem;flex-wrap:wrap;gap:.5rem !important;padding-top:.65rem;padding-bottom:.55rem; }
+      header > div > button:first-child { order:1; }
+      header #mobile-menu-button { order:2; }
+      header > div > a { order:3; }
+      header #mobile-menu { order:4; flex:0 0 100%; width:100%; min-width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); padding-top:.55rem; padding-bottom:.35rem; }
+      .eg-hero { grid-template-columns:1fr;gap:.5rem;min-height:0;padding:1.55rem 1.2rem;border-radius:1.35rem; }
+      .eg-hero h1 { max-width:560px;font-size:clamp(2rem,9vw,2.8rem) !important; }
+      .eg-hero-art { min-height:205px;margin-top:.15rem; }
+      .eg-art-card-main { transform:scale(.88) rotate(-4deg); }
+      .eg-float-top { right:0;top:5%; }.eg-float-bottom { left:0;bottom:3%; }
+      .eg-search-wrap { gap:.45rem;padding-left:.7rem; }.eg-search-wrap kbd { display:none; }
+      .eg-hero-points { gap:.55rem .85rem;font-size:.62rem; }
+      .eg-section-heading { align-items:flex-start;margin-top:2rem; }
+      .eg-tool-count { margin-top:.35rem;padding:.45rem .55rem;font-size:.5rem; }
+      .tool-card { min-height:160px !important;padding:1.2rem !important; }
+      .eg-trust-strip { grid-template-columns:1fr;gap:.2rem;margin-bottom:2rem;padding:.65rem; }
+      .eg-trust-strip > div { padding:.5rem; }
+      .eg-about-section { grid-template-columns:1fr;gap:1.2rem;padding:1.3rem;border-radius:1.2rem; }
+      .tool-view { padding:1.15rem !important; }
+    }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important;transition:none !important; } }
+
+  
+    /* Phase 3 visual polish: vibrant modern-mix finish with restrained shine. */
+    :root {
+      --eg-violet:#7457e8;
+      --eg-cyan:#13b8c5;
+      --eg-coral:#ff826e;
+      --eg-gold:#f3b94f;
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 8% 5%, rgba(116,87,232,.075), transparent 27rem),
+        radial-gradient(ellipse at 92% 18%, rgba(19,184,197,.07), transparent 25rem),
+        #f4f7fc !important;
+    }
+    header {
+      background:rgba(255,255,255,.86) !important;
+      border-bottom-color:rgba(210,222,240,.9) !important;
+      box-shadow:0 10px 34px rgba(28,48,91,.075) !important;
+    }
+    header button:first-child > div {
+      position:relative;overflow:hidden;
+      background:linear-gradient(135deg,#234fc3 0%,#6c55e8 55%,#14aeb4 100%) !important;
+      box-shadow:0 8px 20px rgba(83,87,205,.3),inset 0 1px 0 rgba(255,255,255,.35);
+    }
+    header button:first-child > div:after {
+      content:"";position:absolute;inset:-70% auto -70% -35%;width:42%;
+      transform:rotate(28deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+      animation:eg-logo-shine 5.5s ease-in-out infinite;
+    }
+    header button:first-child > span { background:linear-gradient(90deg,#142e55,#315fc1 60%,#0b9e9a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent; }
+    .eg-hero {
+      border:1px solid rgba(192,210,239,.9);
+      background:
+        radial-gradient(circle at 88% 12%,rgba(19,184,197,.16),transparent 30%),
+        radial-gradient(circle at 7% 100%,rgba(116,87,232,.13),transparent 34%),
+        linear-gradient(118deg,#fff 0%,#f5f7ff 52%,#edfaff 100%);
+      box-shadow:0 25px 65px rgba(38,62,117,.105),inset 0 1px 0 rgba(255,255,255,.95);
+    }
+    .eg-hero:before {
+      content:"";position:absolute;z-index:0;top:-55%;left:-35%;width:28%;height:210%;
+      transform:rotate(24deg);pointer-events:none;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.68),transparent);
+      animation:eg-hero-shine 9s ease-in-out infinite;
+    }
+    .eg-hero-content,.eg-hero-art { z-index:1; }
+    .eg-eyebrow { color:#4f51b8; }
+    .eg-live-dot { background:#11b7a5;box-shadow:0 0 0 4px rgba(17,183,165,.13),0 0 15px rgba(17,183,165,.45); }
+    .eg-hero h1 span,.eg-about-copy h2 span {
+      background:linear-gradient(100deg,#365fd2 0%,#7956e8 48%,#0da9a5 100%);
+      -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    }
+    .eg-search-wrap {
+      border-color:#d4def1;
+      box-shadow:0 12px 30px rgba(50,76,145,.11),inset 0 1px 0 #fff;
+    }
+    .eg-search-wrap:focus-within { border-color:#8c8de7;box-shadow:0 0 0 4px rgba(116,87,232,.1),0 12px 30px rgba(50,76,145,.1); }
+    .eg-art-card-main {
+      border-color:rgba(198,215,241,.95);
+      background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(242,248,255,.93));
+      box-shadow:0 22px 55px rgba(39,73,139,.17),inset 0 1px 0 #fff;
+    }
+    .eg-art-icon { background:linear-gradient(145deg,#315fd4,#7a59e8 62%,#12aeb4);box-shadow:0 7px 17px rgba(91,88,207,.25); }
+    .eg-art-card-float { border:1px solid rgba(210,223,241,.9);background:rgba(255,255,255,.96);box-shadow:0 12px 30px rgba(39,73,139,.12); }
+    .eg-art-card-float > span { background:linear-gradient(145deg,#e7f9f6,#eaf0ff);color:#2878ad; }
+    .eg-tool-count { background:linear-gradient(135deg,#fff,#f2f6ff);border-color:#dce5f4;box-shadow:0 5px 15px rgba(40,66,116,.04); }
+    .eg-tool-count b { color:#6658d8; }
+    .tool-card {
+      overflow:hidden;
+      background:linear-gradient(145deg,#fff 0%,#fbfcff 68%,#f5f8ff 100%) !important;
+      border-color:#e0e7f3 !important;
+      box-shadow:0 7px 22px rgba(32,57,101,.055),inset 0 1px 0 #fff !important;
+    }
+    .tool-card:before {
+      content:"";position:absolute;left:0;top:0;bottom:0;width:3px;opacity:.72;
+      background:linear-gradient(180deg,#416cdb,#8a62e8,#18b5b0);
+      transition:width .2s ease,opacity .2s ease;
+    }
+    .tool-card:hover:before { width:5px;opacity:1; }
+    .tool-card:nth-child(6n+1) > div:first-child { background:linear-gradient(145deg,#e8efff,#dce7ff) !important;color:#315fd1 !important; }
+    .tool-card:nth-child(6n+2) > div:first-child { background:linear-gradient(145deg,#e6f9f6,#d6f3ef) !important;color:#0b9b8d !important; }
+    .tool-card:nth-child(6n+3) > div:first-child { background:linear-gradient(145deg,#fff2e7,#ffe4d8) !important;color:#dc7951 !important; }
+    .tool-card:nth-child(6n+4) > div:first-child { background:linear-gradient(145deg,#f0eaff,#e6ddff) !important;color:#7654d7 !important; }
+    .tool-card:nth-child(6n+5) > div:first-child { background:linear-gradient(145deg,#fff7df,#ffedbd) !important;color:#bd861d !important; }
+    .tool-card:nth-child(6n) > div:first-child { background:linear-gradient(145deg,#e4f4ff,#d8ebff) !important;color:#287eae !important; }
+     .tool-card:focus-visible { outline:3px solid rgba(39,103,216,.4);outline-offset:4px; }
+    .tool-card:hover { box-shadow:0 19px 42px rgba(50,76,145,.13) !important;border-color:#b9c8ed !important; }
+    .eg-trust-strip { background:linear-gradient(110deg,rgba(255,255,255,.95),rgba(246,249,255,.9));box-shadow:0 10px 30px rgba(35,62,108,.045); }
+    .eg-trust-strip > div > span { background:linear-gradient(145deg,#eaf0ff,#e6f8f6);box-shadow:inset 0 0 0 1px rgba(89,111,190,.06); }
+    .eg-about-section {
+      background:
+        radial-gradient(circle at 100% 0%,rgba(19,184,197,.075),transparent 35%),
+        linear-gradient(125deg,#fff,#f4f7ff);
+      box-shadow:0 12px 34px rgba(35,62,108,.055),inset 0 1px 0 #fff;
+    }
+    .eg-about-list > div { box-shadow:0 4px 14px rgba(35,62,108,.035);transition:transform .18s ease,border-color .18s ease; }
+    .eg-about-list > div:hover { transform:translateX(3px);border-color:#c9d6f0; }
+    .tool-view,#legal-view { background:linear-gradient(145deg,#fff,#fcfdff) !important; }
+    @keyframes eg-hero-shine { 0%,18% { left:-40%;opacity:0; } 28% { opacity:.8; } 55%,100% { left:125%;opacity:0; } }
+    @keyframes eg-logo-shine { 0%,25% { left:-45%;opacity:0; } 38% { opacity:.8; } 65%,100% { left:130%;opacity:0; } }
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation:none !important;transition:none !important;scroll-behavior:auto !important; }
+      .eg-hero:before,header button:first-child > div:after { animation:none !important; }
+    }
+
+  
+    /* Phase 3.1 — stronger, unmistakable colour treatment */
+    body.bg-slate-50 { background:#eef2fb !important; }
+    header.bg-white { background:linear-gradient(100deg,#ffffff 0%,#f0f4ff 58%,#e7fbfa 100%) !important; }
+    header button:first-child > div {
+      background:linear-gradient(135deg,#1745b5 0%,#6847d8 52%,#079eaa 100%) !important;
+      color:#fff !important;
+      box-shadow:0 8px 22px rgba(75,73,195,.38) !important;
+    }
+    header button:first-child > span { color:#18376b !important; }
+    .eg-hero {
+      background:
+        radial-gradient(circle at 88% 16%,rgba(255,255,255,.2),transparent 25%),
+        linear-gradient(120deg,#142f69 0%,#3158bd 48%,#654bc2 76%,#087f91 120%) !important;
+      border:1px solid #294a9b !important;
+      box-shadow:0 24px 60px rgba(34,57,132,.25) !important;
+    }
+    .eg-hero h1,.eg-hero h1 span { color:#fff !important;-webkit-text-fill-color:#fff !important;background:none !important; }
+    .eg-hero-copy { color:#e5edff !important; }
+    .eg-eyebrow { color:#c6fff5 !important; }
+    .eg-live-dot { background:#72f4d8 !important;box-shadow:0 0 0 5px rgba(114,244,216,.2),0 0 18px rgba(114,244,216,.8) !important; }
+    .eg-hero-points { color:#f1f5ff !important; }
+    .eg-hero-points b { color:#7af0d8 !important; }
+    .eg-search-wrap { border:2px solid rgba(255,255,255,.7) !important;box-shadow:0 12px 32px rgba(7,18,59,.24) !important; }
+    .eg-search-wrap > span { color:#3158bd !important; }
+    .eg-art-card-main { background:linear-gradient(145deg,#fff 0%,#e8f4ff 100%) !important;border:1px solid #c9dcff !important; }
+    .eg-art-icon { background:linear-gradient(135deg,#ffad45,#f36b72 55%,#8c58df) !important; }
+    .eg-art-card-float { background:#fff !important;border:1px solid #b8d7ef !important; }
+    .eg-art-card-float > span { background:linear-gradient(135deg,#0aa99c,#38c9b0) !important;color:#fff !important; }
+    .eg-section-heading h2 { color:#152e61 !important; }
+    .eg-section-kicker { color:#5b49c8 !important; }
+    .eg-tool-count { background:linear-gradient(120deg,#e8edff,#e0fbf7) !important;border-color:#c9d7f4 !important; }
+    #tools-grid > .tool-card:nth-child(6n+1) { background:linear-gradient(145deg,#fff 0%,#edf2ff 100%) !important;border-color:#cbd8ff !important; }
+    #tools-grid > .tool-card:nth-child(6n+2) { background:linear-gradient(145deg,#fff 0%,#e8fbf5 100%) !important;border-color:#bce9dc !important; }
+    #tools-grid > .tool-card:nth-child(6n+3) { background:linear-gradient(145deg,#fff 0%,#fff0e8 100%) !important;border-color:#f4d1bd !important; }
+    #tools-grid > .tool-card:nth-child(6n+4) { background:linear-gradient(145deg,#fff 0%,#eaf6ff 100%) !important;border-color:#c6e3f6 !important; }
+    #tools-grid > .tool-card:nth-child(6n+5) { background:linear-gradient(145deg,#fff 0%,#fff8e5 100%) !important;border-color:#f1dfae !important; }
+    #tools-grid > .tool-card:nth-child(6n) { background:linear-gradient(145deg,#fff 0%,#f4eefe 100%) !important;border-color:#ddcafa !important; }
+    #tools-grid > .tool-card:nth-child(6n+1) > div:first-child { background:#315ed0 !important;color:#fff !important; }
+    #tools-grid > .tool-card:nth-child(6n+2) > div:first-child { background:#079b88 !important;color:#fff !important; }
+    #tools-grid > .tool-card:nth-child(6n+3) > div:first-child { background:#e77a42 !important;color:#fff !important; }
+    #tools-grid > .tool-card:nth-child(6n+4) > div:first-child { background:#2387c2 !important;color:#fff !important; }
+    #tools-grid > .tool-card:nth-child(6n+5) > div:first-child { background:#c18a16 !important;color:#fff !important; }
+    #tools-grid > .tool-card:nth-child(6n) > div:first-child { background:#7950c8 !important;color:#fff !important; }
+    #tools-grid > .tool-card h2 { color:#1b3156 !important; }
+    #tools-grid > .tool-card p { color:#586b88 !important; }
+    .eg-trust-strip { background:linear-gradient(105deg,#e7efff,#e3f8f4) !important;border-color:#cbdcf1 !important; }
+    .eg-trust-strip > div > span { background:linear-gradient(135deg,#315ed0,#0b9d95) !important;color:#fff !important; }
+    .eg-about-section { background:linear-gradient(120deg,#eaf0ff 0%,#fff 48%,#e4f8f5 100%) !important;border-color:#d2def1 !important; }
+    .eg-about-list > div { background:#fff !important;border-color:#d6e1f0 !important; }
+    @media(max-width:767px) {
+      .eg-hero { background:linear-gradient(145deg,#142f69 0%,#3158bd 55%,#087f91 120%) !important; }
+    }
+
+    /* Shared usability baseline across all tool panels */
+    .tool-view { min-width:0; overflow-wrap:anywhere; }
+    .tool-view input:not([type="radio"]):not([type="checkbox"]),
+    .tool-view select,
+    .tool-view textarea { min-height:44px; max-width:100%; }
+    .tool-view button { min-height:40px; }
+    .tool-view input[type="file"] { min-height:44px; width:100%; }
+    .tool-view img, .tool-view canvas { max-width:100%; }
+    @media (max-width: 640px) {
+      #tool-resizer .grid.grid-cols-3 { grid-template-columns:minmax(0,1fr) !important; }
+      #tool-gst .grid.grid-cols-2,
+      #tool-percentage .grid.grid-cols-2 { grid-template-columns:minmax(0,1fr) !important; }
+    }
+
+    /* Final small-screen layout refinements */
+    @media (max-width: 640px) {
+      main { padding-left: 1rem !important; padding-right: 1rem !important; padding-top: 1.25rem !important; }
+      #tools-grid { grid-template-columns: minmax(0,1fr) !important; gap: .85rem !important; }
+      #tools-grid > .tool-card { min-height: 0 !important; padding: 1.1rem !important; }
+      #tools-grid > .tool-card p { max-width: none; font-size: .82rem !important; }
+      .eg-hero { padding: 1.65rem 1.2rem !important; border-radius: 1.25rem !important; }
+      .eg-trust-strip { grid-template-columns: 1fr !important; gap: .65rem !important; }
+      .eg-about-section { grid-template-columns: 1fr !important; gap: 1rem !important; padding: 1.2rem !important; }
+      footer { gap: .75rem !important; }
+    }
+    @media (max-width: 767px) {
+      header #mobile-menu { display:none; }
+      header #mobile-menu.open { display:grid !important; }
+      header #mobile-menu button { min-height:2.7rem; }
+      header #mobile-menu-button { margin-left:auto; }
+    }
+
+    /* Stable first-paint layout: do not depend on the deferred Tailwind CDN for page centering. */
+    *,*::before,*::after { box-sizing:border-box; }
+    body { display:flex; flex-direction:column; min-height:100vh; margin:0; }
+    header > div { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; width:100%; max-width:64rem; margin-inline:auto; padding:.75rem 1rem; }
+    main { display:block; width:100%; max-width:64rem; margin-inline:auto; padding:2rem 1rem; flex:1 0 auto; }
+    #home-view { width:100%; }
+    @media(min-width:768px) {
+      header nav[aria-label="Main navigation"] { display:flex !important; align-items:center; }
+      #mobile-menu-button,#mobile-menu { display:none !important; }
+    }
+    @media(max-width:767px) {
+      header nav[aria-label="Main navigation"] { display:none !important; }
+      #mobile-menu-button { display:inline-flex !important; }
+      #mobile-menu.open { display:grid !important; }
+      main { padding:1.35rem 1rem; }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "ExamGati",
+    "url": "https://examgati.pages.dev/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web",
+    "description": "Free browser-based exam preparation tools including score calculation, photo resizing, PDF tools, QR generation and calculators.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+  }
+  </script>
+  <style id="image-pdf-preview-style">
+    .i2p-thumb{width:76px;height:82px;flex:0 0 76px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #e8edf4;border-radius:9px;background:#f7f9fc;color:#94a3b8;font-size:10px}
+    .i2p-thumb img{width:100%;height:100%;object-fit:contain}
+    .i2p-action{width:32px;height:32px;border:1px solid #dce3ed;border-radius:8px;background:#fff;color:#475569;font-size:18px;line-height:1}
+    .i2p-action:hover{background:#eef2ff;border-color:#aab9eb;color:#3730a3}
+    .i2p-sortable-ghost{opacity:.25;border:2px dashed #8ba4e8}
+    .i2p-sortable-chosen{box-shadow:0 8px 22px rgba(40,65,120,.13);border-color:#8ba4e8}
+    @media(max-width:480px){.i2p-thumb{width:62px;height:72px;flex-basis:62px}.i2p-action{width:29px;height:29px}}
+  </style>
+  <style id="pm-layout-style">
+    .pm-page-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .pm-page-row{position:relative;display:flex;min-width:0;flex-direction:column;gap:9px;border:1px solid #e3e9f2;border-radius:15px;background:#fff;padding:10px 10px 12px;box-shadow:0 3px 12px rgba(22,43,77,.045);transition:border-color .18s ease,box-shadow .18s ease;will-change:transform;touch-action:pan-y;-webkit-user-select:none;user-select:none;}
+    .pm-page-row:hover{border-color:#b9c9ed;box-shadow:0 8px 20px rgba(22,43,77,.09)}
+    .pm-page-row .pm-page-preview{height:150px;width:100%;background:#f6f8fc;border:1px solid #edf0f5;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .pm-page-row .pm-page-preview img{height:100%;width:100%;object-fit:contain}
+    .pm-page-row .pm-drag-handle{position:absolute;top:16px;left:16px;z-index:2;width:38px;height:38px;border:1px solid #dbe3ef;border-radius:9px;background:rgba(255,255,255,.96);font-size:21px;line-height:1;touch-action:none;-webkit-user-select:none;user-select:none;box-shadow:0 2px 7px rgba(0,0,0,.08)}
+    .pm-page-row .pm-page-name{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:34px;overflow-wrap:anywhere;font-size:12px;font-weight:700;color:#26364d}
+    .pm-sortable-ghost{opacity:.22;background:#eaf0ff;border:2px dashed #91a9e8}.pm-sortable-chosen{border-color:#6488e6;box-shadow:0 8px 24px rgba(54,86,160,.16)}.pm-sortable-drag{opacity:.98!important;box-shadow:0 14px 30px rgba(22,43,77,.18)!important;cursor:grabbing!important}
+    @media(min-width:700px){.pm-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pm-page-row{padding:13px}.pm-page-row .pm-page-preview{height:190px}}
+    @media(min-width:1100px){.pm-page-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    
+    /* Center the main hero banner content on all screen sizes. */
+    .eg-hero-content { margin-inline:auto !important;text-align:center !important; }
+    .eg-hero-content .eg-eyebrow { justify-content:center; }
+    .eg-hero-content h1,.eg-hero-content .eg-hero-copy { margin-left:auto !important;margin-right:auto !important;text-align:center !important; }
+    .eg-hero-content .eg-search-wrap { margin-left:auto !important;margin-right:auto !important; }
+    .eg-hero-content .eg-hero-points { justify-content:center !important; }
+    /* ExamGati refresh: compact hero, category mega-menu and colourful responsive tool cards. */
+    .eg-hero { display:block !important; min-height:0 !important; max-width:920px; margin-inline:auto; padding:clamp(1.35rem,3vw,2.25rem) !important; border-radius:1.55rem !important; }
+    .eg-hero-content { max-width:780px !important; }
+    .eg-hero h1 { font-size:clamp(1.9rem,4vw,2.85rem) !important; margin:.65rem 0 .55rem !important; }
+    .eg-hero-copy { max-width:690px !important; }
+    .eg-hero-points { margin-top:.9rem !important; }
+    #tools-menu-mobile-button { display:none; }
+    @media(max-width:767px) {
+      #tools-menu-mobile-button { order:2; display:inline-flex; align-items:center; gap:8px; margin-left:auto; padding:.62rem .8rem; border:1px solid #dfe6f2; border-radius:.75rem; background:linear-gradient(135deg,#fff,#f5f7ff); color:#263d61; font-size:.8rem; font-weight:700; }
+      .eg-header-inner { flex-wrap:nowrap !important; justify-content:space-between !important; }
+      .eg-header-inner > .eg-brand { order:1 !important; margin-left:0 !important; margin-right:auto !important; }
+    }
+    .eg-tools-menu-trigger { padding:.7rem .95rem; border:1px solid #dfe6f2; border-radius:.8rem; background:linear-gradient(135deg,#fff,#f5f7ff); color:#263d61; box-shadow:0 4px 12px rgba(40,61,100,.05); }
+    .eg-tools-menu-trigger:hover { border-color:#aebff0; color:#5146c8; }
+    .eg-tools-menu-panel { position:fixed; top:100px; left:16px; transform:none; z-index:1000; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8rem; width:min(920px,calc(100vw - 32px)); max-height:calc(100vh - 120px); overflow-y:auto; padding:1rem; border:1px solid #dfe6f2; border-radius:1.35rem; background:rgba(255,255,255,.99); box-shadow:0 24px 65px rgba(22,42,79,.18); backdrop-filter:blur(16px); }
+    .eg-tools-menu-panel.hidden { display:none !important; }
+
+    .eg-menu-category,.eg-mobile-category { min-width:0; padding:.85rem; border:1px solid transparent; border-radius:1rem; }
+    .eg-menu-category h3,.eg-mobile-category h3 { display:flex; align-items:center; gap:.5rem; margin:0 0 .55rem; color:#203858; font-size:.78rem; font-weight:850; letter-spacing:-.01em; }
+    .eg-menu-category h3 span { display:grid; place-items:center; width:1.8rem; height:1.8rem; border-radius:.6rem; background:rgba(255,255,255,.8); font-size:1rem; }
+    .eg-menu-category button,.eg-mobile-category button { display:block; width:100%; padding:.48rem .55rem; border:0; border-radius:.55rem; background:transparent; color:#52637b; text-align:left; font-size:.72rem; line-height:1.35; cursor:pointer; }
+    .eg-menu-category button:hover,.eg-mobile-category button:hover { background:rgba(255,255,255,.82); color:#1d3d6b; }
+    .eg-menu-exam { background:linear-gradient(145deg,#edf3ff,#f7f9ff); border-color:#dce7ff; }
+    .eg-menu-image { background:linear-gradient(145deg,#f4edff,#fbf8ff); border-color:#eadfff; }
+    .eg-menu-pdf { background:linear-gradient(145deg,#eaf8f4,#f6fcfa); border-color:#d8eee7; }
+    .eg-menu-utility { background:linear-gradient(145deg,#fff3e8,#fffaf4); border-color:#f6e4d1; }
+    #mobile-menu { display:none; }
+    #mobile-menu.open { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+    .eg-mobile-home { grid-column:1/-1; padding:.65rem .8rem; border:1px solid #dfe6f2; border-radius:.75rem; background:#f7f9fd; color:#344b6b; text-align:left; font-size:.8rem; font-weight:750; }
+    .eg-mobile-category { padding:.7rem; }
+    .eg-mobile-category h3 { font-size:.72rem; min-height:2rem; }
+    .eg-mobile-category button { padding:.5rem .35rem; font-size:.68rem; overflow-wrap:anywhere; }
+    #tools-grid { display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:1rem !important; align-items:stretch; }
+    .tool-card { display:flex; flex-direction:column; align-items:flex-start; min-width:0; min-height:196px !important; padding:1.25rem !important; border-radius:1.2rem !important; overflow:hidden; isolation:isolate; }
+    .tool-card:before { content:""; position:absolute; z-index:-1; inset:0 0 auto; height:4px; background:var(--card-accent,#4775d8); opacity:.9; }
+    .tool-card:after { top:1.15rem; right:1.15rem; width:1.8rem; height:1.8rem; display:grid; place-items:center; border-radius:.6rem; background:var(--card-icon-bg,#edf3ff); color:var(--card-accent,#4775d8); font-size:.95rem; }
+    .tool-card > div:first-child { width:3.15rem !important; height:3.15rem !important; display:grid; place-items:center; margin-bottom:1rem !important; border-radius:1rem !important; background:var(--card-icon-bg,#edf3ff) !important; color:var(--card-accent,#4775d8) !important; font-size:1.45rem !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 5px 14px rgba(36,58,98,.06); }
+    .tool-card h2 { width:100%; min-height:2.65em; margin:.1rem 0 .35rem !important; padding-right:.2rem; color:#203653 !important; font-size:.94rem !important; line-height:1.35 !important; font-weight:800 !important; }
+    .tool-card p { margin-top:auto; max-width:none !important; color:#718097 !important; font-size:.75rem !important; line-height:1.55 !important; }
+    .tool-card:nth-child(1),.tool-card:nth-child(5),.tool-card:nth-child(6) { --card-accent:#3769d6;--card-icon-bg:#eaf0ff; background:linear-gradient(150deg,#fff,#f7f9ff) !important; }
+    .tool-card:nth-child(2),.tool-card:nth-child(7) { --card-accent:#8651c8;--card-icon-bg:#f2eaff; background:linear-gradient(150deg,#fff,#fcf8ff) !important; }
+    .tool-card:nth-child(3),.tool-card:nth-child(4),.tool-card:nth-child(8),.tool-card:nth-child(9),.tool-card:nth-child(10) { --card-accent:#159477;--card-icon-bg:#e5f6f0; background:linear-gradient(150deg,#fff,#f6fcf9) !important; }
+    .tool-card:nth-child(n+11) { --card-accent:#cf7b32;--card-icon-bg:#fff0df; background:linear-gradient(150deg,#fff,#fffbf6) !important; }
+    .tool-card:hover { transform:translateY(-4px); border-color:color-mix(in srgb,var(--card-accent) 35%,white) !important; box-shadow:0 17px 35px rgba(31,55,91,.11) !important; }
+    .tool-card:focus-visible { outline:3px solid color-mix(in srgb,var(--card-accent) 35%,white); outline-offset:3px; }
+    @media(max-width:1150px) { #tools-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; } .eg-tools-menu-panel { grid-template-columns:repeat(2,minmax(0,1fr)); width:min(760px,calc(100vw - 32px)); } }
+    @media(max-width:767px) {
+      .eg-hero { margin-inline:0; padding:1.35rem 1.15rem !important; }
+      .eg-hero-art { display:none !important; }
+      #tools-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:.75rem !important; }
+      .tool-card { min-height:182px !important; padding:1rem !important; border-radius:1rem !important; }
+      .tool-card h2 { font-size:.86rem !important; }
+      .tool-card p { font-size:.7rem !important; }
+      #mobile-menu { max-height:min(75vh,680px); overflow-y:auto; }
+      header > div { align-items:center; }
+    }
+    @media(max-width:390px) { #tools-grid { grid-template-columns:minmax(0,1fr) !important; } }
+    @media(prefers-reduced-motion:reduce) { .tool-card,.tool-card:after { transition:none !important; } }
+
+  </style>
+<style id="eg-responsive-redesign">
+.eg-site-header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.97);border-bottom:1px solid #e2e9f2;box-shadow:0 4px 18px rgba(22,45,78,.055);backdrop-filter:blur(12px)}.eg-header-inner{width:100%;max-width:78rem;min-height:64px;margin:auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}.eg-brand{display:inline-flex;align-items:center;gap:10px;border:0;background:transparent;color:#142b4b;font-size:1.22rem;font-weight:850;letter-spacing:-.045em;cursor:pointer}.eg-brand>span:last-child>span,.eg-footer-brand strong span{color:#2864d8}.eg-brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#2457d6,#0b9f9a);color:#fff;font-size:1.15rem;box-shadow:0 5px 14px rgba(36,87,214,.2)}.eg-primary-nav{display:flex;align-items:center;gap:10px}.eg-primary-nav button,.eg-primary-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid #dfe7f2;border-radius:10px;background:#fff;color:#28415f;font-size:.84rem;font-weight:750;text-decoration:none;cursor:pointer}.eg-primary-nav a{border-color:#2457d6;background:#2457d6;color:#fff}
+#home-view{display:flex;flex-direction:column;gap:22px}.eg-compact-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 20px;border:1px solid #dfe8f4;border-radius:15px;background:linear-gradient(110deg,#f2f6ff,#f4fbfa)}.eg-intro-kicker{color:#3263b9;font-size:.62rem;font-weight:850;letter-spacing:.11em}.eg-compact-intro h1{margin:4px 0 3px;color:#172f4f;font-size:clamp(1.25rem,2.5vw,1.8rem);font-weight:850;line-height:1.2;letter-spacing:-.04em}.eg-compact-intro p{margin:0;color:#64758d;font-size:.78rem;line-height:1.5}.eg-intro-trust{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.eg-intro-trust span{padding:6px 9px;border:1px solid #dce8e9;border-radius:999px;background:#fff;color:#38736d;font-size:.65rem;font-weight:700;white-space:nowrap}
+.eg-section-heading{margin:0 .1rem !important;align-items:flex-end}.eg-category-list{display:grid;gap:26px;width:100%;scroll-margin-top:82px}.eg-tool-category{min-width:0}.eg-category-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 11px}.eg-category-heading h2{margin:0;color:#1b3556;font-size:1.02rem;font-weight:850}.eg-category-heading p{margin:3px 0 0;color:#77869a;font-size:.72rem}.eg-category-heading>span{padding:5px 9px;border-radius:999px;background:#edf2fa;color:#60738e;font-size:.63rem;font-weight:750}.eg-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;align-items:stretch}.tool-card{position:relative;min-width:0;min-height:158px !important;padding:15px !important;border-radius:14px !important;box-shadow:0 3px 12px rgba(28,52,88,.045) !important;transition:transform .18s,box-shadow .18s}.tool-card:after{display:none !important;content:none !important}.tool-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(31,55,91,.1) !important}.tool-card>div:first-child{width:42px !important;height:42px !important;margin-bottom:10px !important;border-radius:12px !important}.tool-card h2{min-height:0 !important;margin:0 0 5px !important;padding:0 !important;font-size:.88rem !important;line-height:1.3 !important}.tool-card p{margin:0 !important;font-size:.69rem !important;line-height:1.45 !important}
+.eg-category-exam .tool-card{--card-accent:#3769d6;--card-icon-bg:#eaf0ff;background:linear-gradient(150deg,#fff,#f7f9ff) !important}.eg-category-image .tool-card{--card-accent:#8651c8;--card-icon-bg:#f2eaff;background:linear-gradient(150deg,#fff,#fcf8ff) !important}.eg-category-pdf .tool-card{--card-accent:#159477;--card-icon-bg:#e5f6f0;background:linear-gradient(150deg,#fff,#f6fcf9) !important}.eg-category-utility .tool-card{--card-accent:#cf7b32;--card-icon-bg:#fff0df;background:linear-gradient(150deg,#fff,#fffbf6) !important}.tool-card:before{height:3px !important}
+.eg-site-footer{margin-top:42px;background:#fff;border-top:1px solid #e2e9f2}.eg-footer-inner{max-width:78rem;margin:auto;padding:24px 20px 16px;display:grid;grid-template-columns:minmax(190px,1fr) 2fr;gap:18px 28px;align-items:center}.eg-footer-brand strong{color:#173353;font-size:1.05rem;font-weight:850}.eg-footer-brand p{margin:4px 0 0;color:#8491a3;font-size:.7rem}.eg-footer-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 17px}.eg-footer-links button,.eg-footer-links a{padding:4px 0;border:0;background:transparent;color:#64758d;font-size:.72rem;font-weight:650;text-decoration:none;cursor:pointer}.eg-footer-bottom{grid-column:1/-1;padding-top:13px;border-top:1px solid #edf0f5;color:#8793a4;font-size:.67rem}
+@media(max-width:1050px){.eg-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:767px){.eg-header-inner{min-height:56px;padding:8px 14px;gap:8px}.eg-brand{font-size:1.08rem;gap:8px}.eg-brand-mark{width:34px;height:34px}.eg-primary-nav{gap:7px}.eg-primary-nav button,.eg-primary-nav a{min-height:36px;padding:0 11px;font-size:.74rem}.eg-compact-intro{display:block;padding:13px 14px}.eg-intro-kicker{font-size:.56rem}.eg-compact-intro h1{font-size:1.25rem}.eg-compact-intro p{font-size:.7rem}.eg-intro-trust{justify-content:flex-start;margin-top:9px;gap:5px}.eg-intro-trust span{padding:5px 7px;font-size:.59rem}.eg-category-list{gap:21px}.eg-category-heading{margin-bottom:9px}.eg-category-heading h2{font-size:.94rem}.eg-category-heading p{font-size:.65rem}.eg-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tool-card{min-height:132px !important;padding:11px !important;border-radius:12px !important}.tool-card>div:first-child{width:36px !important;height:36px !important;margin-bottom:8px !important;font-size:1.1rem !important}.tool-card h2{font-size:.76rem !important;line-height:1.28 !important}.tool-card p{font-size:.62rem !important;line-height:1.38 !important}.eg-footer-inner{grid-template-columns:1fr;gap:12px;padding:19px 15px 13px}.eg-footer-links{justify-content:flex-start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.eg-footer-links button,.eg-footer-links a{text-align:left;font-size:.7rem}.eg-footer-bottom{grid-column:auto;padding-top:10px}}@media(max-width:359px){.eg-primary-nav button,.eg-primary-nav a{padding:0 8px;font-size:.68rem}.eg-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tool-card{padding:9px !important}.tool-card h2{font-size:.71rem !important}.tool-card p{font-size:.59rem !important}}@media(min-width:768px) and (max-width:1050px){.eg-footer-inner{grid-template-columns:1fr}.eg-footer-links{justify-content:flex-start}}@media(prefers-reduced-motion:reduce){.tool-card{transition:none !important}}
+</style></head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Responsive header --><header class="eg-site-header"><div class="eg-header-inner"><button onclick="goHome()" class="eg-brand" aria-label="ExamGati home"><span class="eg-brand-mark">E</span><span>Exam<span>Gati</span></span></button><button id="tools-menu-mobile-button" type="button" aria-expanded="false" aria-controls="tools-menu-panel" onclick="toggleToolsMenu()">All Tools <span aria-hidden="true">⌄</span></button><nav class="eg-primary-nav" aria-label="Main navigation"><button id="tools-menu-button" type="button" aria-expanded="false" aria-controls="tools-menu-panel" onclick="toggleToolsMenu()">All Tools <span aria-hidden="true">⌄</span></button><a href="https://t.me/examgati" target="_blank" rel="noopener">Telegram</a></nav></div><div id="tools-menu-panel" class="eg-tools-menu-panel hidden" role="region" aria-label="Tool categories">
+      <section class="eg-menu-category eg-menu-exam"><h3><span>🎯</span> Exam Tools</h3><button type="button" onclick="openTool('score')">Score Calculator</button><button type="button" onclick="openTool('age')">Age Calculator</button><button type="button" onclick="openTool('typing')">Typing Test</button></section>
+      <section class="eg-menu-category eg-menu-image"><h3><span>🖼️</span> Photo Tools</h3><button type="button" onclick="openTool('resizer')">Photo &amp; Signature Resizer</button><button type="button" onclick="openTool('imgcompress')">Image Compressor</button></section>
+      <section class="eg-menu-category eg-menu-pdf"><h3><span>📄</span> PDF Tools</h3><button type="button" onclick="openTool('pdfmerge')">PDF Merger</button><button type="button" onclick="openTool('img2pdf')">Image to PDF</button><button type="button" onclick="openTool('pdfcompress')">PDF Compressor</button><button type="button" onclick="openTool('pdftojpg')">PDF to JPG</button><button type="button" onclick="openTool('pdfsplit')">Split PDF</button></section>
+      <section class="eg-menu-category eg-menu-utility"><h3><span>🧮</span> Everyday Tools</h3><button type="button" onclick="openTool('qrcode')">QR Code Generator</button><button type="button" onclick="openTool('wordcount')">Word &amp; Character Counter</button><button type="button" onclick="openTool('percentage')">Percentage Calculator</button><button type="button" onclick="openTool('gst')">GST Calculator</button><button type="button" onclick="openTool('emi')">EMI Calculator</button></section>
+    </div></header>
+
+  <!-- ==================== MAIN ==================== -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-8 flex-1">
+
+    <!-- Back Button -->
+    <div id="tool-backbar" class="hidden mb-5">
+      <button onclick="goHome()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600 bg-white border border-slate-200 px-3.5 py-2 rounded-lg">
+        ← Back
+      </button>
+    </div>
+
+    <!-- ==================== HOME VIEW (COMPACT & ZERO CLUTTER) ==================== -->
+    <section id="home-view" class="space-y-8">
+      <!-- Centered compact intro; tool cards begin immediately below. -->
+      <div class="eg-compact-intro eg-intro-plain"><div><h1>Free Tools for Photos, PDFs &amp; More</h1><p>Resize photos, manage PDFs, calculate scores and more — all free.</p></div></div>
+
+      <!-- All tools remain together in one grid. -->
+      <div id="tools-grid" class="eg-tools-unified-grid">
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('score');}" onclick="openTool('score')" data-name="score calculator answer key pdf link compare marks" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-exam" data-category="exam">
+          <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-indigo-600 group-hover:text-white transition">📊</div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">Score Calculator</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Check marks via Answer Key Link, PDF/HTML file, or 2-Key comparison.</p>
+        </div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('resizer');}" onclick="openTool('resizer')" data-name="photo signature resizer kb px ssc rrb mpesb" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-image" data-category="image">
+          <div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-violet-600 group-hover:text-white transition">📸</div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">Photo & Signature Resizer</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Resize image width, height & exact KB with SSC & RRB presets.</p>
+        </div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdfmerge');}" onclick="openTool('pdfmerge')" data-name="pdf merger combine join files" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-pdf" data-category="pdf">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-emerald-600 group-hover:text-white transition">📑</div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">PDF Merger</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Combine multiple PDF documents into a single file offline.</p>
+        </div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('age');}" onclick="openTool('age')" data-name="age calculator dob cutoff date ssc rrb upsc" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-exam" data-category="exam">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-amber-600 group-hover:text-white transition">🎂</div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">Age Calculator</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Find exact Years, Months & Days on any exam cut-off date.</p>
+        </div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('img2pdf');}" onclick="openTool('img2pdf')" data-name="image to pdf jpg png converter marksheet" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-pdf" data-category="pdf">
+          <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-sky-600 group-hover:text-white transition">📄</div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">Image to PDF</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Convert JPG & PNG certificates or marksheets into one PDF.</p>
+        </div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdfcompress');}" onclick="openTool('pdfcompress')" data-name="pdf compressor reduce pdf file size" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-pdf" data-category="pdf"><div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-blue-600 group-hover:text-white transition">📉</div><h2 class="text-base font-bold text-slate-900 mb-1">PDF Compressor</h2><p class="text-xs text-slate-500 leading-relaxed">Create a lower-size, image-based PDF.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdftojpg');}" onclick="openTool('pdftojpg')" data-name="pdf to jpg convert pdf page to image jpeg" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-pdf" data-category="pdf"><div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">🖼️</div><h2 class="text-base font-bold text-slate-900 mb-1">PDF to JPG</h2><p class="text-xs text-slate-500 leading-relaxed">Convert any selected PDF page into a JPG image.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('pdfsplit');}" onclick="openTool('pdfsplit')" data-name="split pdf extract pages" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-pdf" data-category="pdf"><div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-orange-600 group-hover:text-white transition">✂️</div><h2 class="text-base font-bold text-slate-900 mb-1">Split PDF</h2><p class="text-xs text-slate-500 leading-relaxed">Extract selected pages from a PDF.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('typing');}" onclick="openTool('typing')" data-name="typing speed test wpm accuracy ssc cpct" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-exam" data-category="exam">
+          <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">⌨️</div>
+          <h2 class="text-base font-bold text-slate-900 mb-1">Typing Test</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Practice 1, 2 & 5-minute typing drills with live WPM & accuracy.</p>
+        </div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('imgcompress');}" onclick="openTool('imgcompress')" data-name="image compressor compress jpg png webp photo size" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-image" data-category="image"><div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-cyan-600 group-hover:text-white transition">🗜️</div><h2 class="text-base font-bold text-slate-900 mb-1">Image Compressor</h2><p class="text-xs text-slate-500 leading-relaxed">Reduce image file size in your browser.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('qrcode');}" onclick="openTool('qrcode')" data-name="qr code generator url text wifi" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-utility" data-category="utility"><div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-violet-600 group-hover:text-white transition">▦</div><h2 class="text-base font-bold text-slate-900 mb-1">QR Code Generator</h2><p class="text-xs text-slate-500 leading-relaxed">Make a QR code from text or a link.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('wordcount');}" onclick="openTool('wordcount')" data-name="word character counter count text lines" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-utility" data-category="utility"><div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-rose-600 group-hover:text-white transition">📝</div><h2 class="text-base font-bold text-slate-900 mb-1">Word & Character Counter</h2><p class="text-xs text-slate-500 leading-relaxed">Count words, characters and lines instantly.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('percentage');}" onclick="openTool('percentage')" data-name="percentage calculator marks percentage increase decrease" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-utility" data-category="utility"><div class="w-11 h-11 rounded-xl bg-pink-50 text-pink-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-pink-600 group-hover:text-white transition">％</div><h2 class="text-base font-bold text-slate-900 mb-1">Percentage Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Calculate percentages and percentage change.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('gst');}" onclick="openTool('gst')" data-name="gst calculator add remove tax cgst sgst igst" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-utility" data-category="utility"><div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-emerald-600 group-hover:text-white transition">🧾</div><h2 class="text-base font-bold text-slate-900 mb-1">GST Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Calculate GST-inclusive and exclusive amounts.</p></div>
+<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTool('emi');}" onclick="openTool('emi')" data-name="emi calculator loan monthly installment" class="tool-card cursor-pointer bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl p-5 transition group eg-category-utility" data-category="utility"><div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-xl mb-3.5 group-hover:bg-amber-600 group-hover:text-white transition">🏦</div><h2 class="text-base font-bold text-slate-900 mb-1">EMI Calculator</h2><p class="text-xs text-slate-500 leading-relaxed">Estimate monthly loan instalments.</p></div>
+
+      </div>
+
+      <section class="eg-about-section eg-about-combined" aria-label="About ExamGati">
+        <div class="eg-about-copy">
+          <h2>Useful tools for everyday needs.</h2>
+          <p>ExamGati makes everyday tasks easier — from checking scores to preparing photos and PDFs.</p>
+        </div>
+        <div class="eg-trust-strip" aria-label="Why use ExamGati">
+          <div><span>⚡</span><strong>Fast &amp; Easy</strong></div>
+          <div><span>📱</span><strong>Mobile Friendly</strong></div>
+          <div><span>🔒</span><strong>Privacy-minded</strong></div>
+        </div>
+        <div class="eg-how-row" aria-label="How to use ExamGati">
+          <strong>How to use</strong>
+          <span><b>01</b> Choose a tool</span><i>→</i>
+          <span><b>02</b> Enter details</span><i>→</i>
+          <span><b>03</b> Get results</span>
+        </div>
+      </section>
+
+    </section>
+
+    <!-- ==================== NEW EVERYDAY TOOLS ==================== -->
+    <section id="tool-imgcompress" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm w-full max-w-6xl mx-auto space-y-5">
+      <h2 class="text-xl font-extrabold">🗜️ Image Compressor</h2><p class="text-sm text-slate-600">Compress an image in your browser. Output is JPG; transparent areas become white.</p>
+      <input id="ic-file" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-sm border rounded-xl p-3"/>
+      <div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">Max width (px)<input id="ic-width" type="number" min="1" max="10000" value="1600" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">JPG quality (%)<input id="ic-quality" type="number" min="10" max="95" value="75" class="block w-full border rounded-lg p-2 mt-1"/></label></div>
+      <button onclick="compressImageTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Compress image</button><p id="ic-status" class="text-sm text-slate-600" aria-live="polite"></p>
+    </section>
+    <section id="tool-pdfcompress" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">📉 PDF Compressor</h2><p class="text-sm text-slate-600">Creates a smaller, image-based PDF locally by rendering pages as JPEG. This can reduce image-heavy files, but selectable/searchable text, forms, links and vector quality may be lost. Keep your original file.</p>
+      <input id="pc-file" type="file" accept="application/pdf,.pdf" class="w-full text-sm border rounded-xl p-3"/>
+      <div class="space-y-2"><span class="block text-xs font-semibold text-slate-600">Choose image quality</span><div class="grid grid-cols-3 gap-2" role="group" aria-label="PDF compression quality"><button type="button" onclick="selectPDFCompressQuality('0.45',this)" aria-pressed="false" class="pc-quality-option rounded-xl border border-slate-200 bg-white px-2 py-3 text-center text-xs font-semibold text-slate-700"><span class="block">Smaller</span><span class="mt-1 block text-[11px] font-normal text-slate-500">45%</span></button><button type="button" onclick="selectPDFCompressQuality('0.60',this)" aria-pressed="true" class="pc-quality-option rounded-xl border-2 border-indigo-600 bg-indigo-50 px-2 py-3 text-center text-xs font-semibold text-indigo-800"><span class="block">Balanced</span><span class="mt-1 block text-[11px] font-normal text-indigo-600">60%</span></button><button type="button" onclick="selectPDFCompressQuality('0.75',this)" aria-pressed="false" class="pc-quality-option rounded-xl border border-slate-200 bg-white px-2 py-3 text-center text-xs font-semibold text-slate-700"><span class="block">Better quality</span><span class="mt-1 block text-[11px] font-normal text-slate-500">75%</span></button></div><select id="pc-quality" class="hidden" aria-hidden="true" tabindex="-1"><option value="0.45">Smaller</option><option value="0.60" selected>Balanced</option><option value="0.75">Better quality</option></select></div>
+      <button onclick="basicCompressPDF()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Compress & Download</button>
+      <div id="pc-progress-wrap" class="hidden space-y-1" aria-live="polite"><div class="flex items-center justify-between text-xs font-semibold text-slate-600"><span id="pc-progress-label">Preparing…</span><span id="pc-progress-percent" class="tabular-nums">0%</span></div><div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-200"><div id="pc-progress-bar" class="h-full rounded-full bg-indigo-600 transition-[width] duration-200" style="width:0%"></div></div></div>
+      <p id="pc-status" class="text-sm text-slate-600" aria-live="polite"></p>
+    </section>
+     <section id="tool-pdftojpg" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+       <h2 class="text-xl font-extrabold">🖼️ PDF to JPG</h2>
+       <p class="text-sm text-slate-600">Convert selected PDF pages into JPG images. Use commas and ranges, for example 1,3-5. Processing happens in your browser.</p>
+       <input id="pj-file" type="file" accept="application/pdf,.pdf" class="w-full text-sm border rounded-xl p-3"/>
+       <label class="block text-xs font-semibold text-slate-600">Pages to convert<input id="pj-page" type="text" value="1" placeholder="e.g. 1,3-5,8" class="mt-1 block w-full border rounded-lg p-2"/></label>
+       <label class="block text-xs font-semibold text-slate-600">Image quality<select id="pj-quality" class="mt-1 block w-full border rounded-lg p-2"><option value="0.65">Smaller file (65%)</option><option value="0.82" selected>Balanced (82%)</option><option value="0.95">High quality (95%)</option></select></label>
+       <button onclick="convertPDFPageToJPG()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Convert & Download</button>
+       <p id="pj-status" class="text-sm text-slate-600" aria-live="polite"></p>
+     </section>
+    <section id="tool-pdfsplit" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">✂️ Split PDF</h2><p class="text-sm text-slate-600">Choose pages to extract as separate PDF files. Use commas and ranges, for example 1,3-5,8. Multiple files are packed into one ZIP.</p>
+      <input id="ps-file" type="file" accept="application/pdf,.pdf" onchange="inspectSplitPDFFile(this)" class="w-full text-sm border rounded-xl p-3"/>
+      <div id="ps-preview-wrap" class="hidden space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2"><span class="text-sm font-bold text-slate-800">PDF page preview</span><span id="ps-selected-count" class="text-xs text-slate-500">1 page selected</span></div>
+        <p class="text-xs text-slate-500">Tap a page to select or deselect it. Selected pages will be extracted.</p>
+        <div id="ps-preview-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+      </div>
+      <label class="block text-xs font-semibold">Pages to extract (you can also type page numbers)<input id="ps-pages" type="text" value="1" placeholder="e.g. 1,3-5,8" oninput="syncSplitPreviewSelection()" class="block w-full border rounded-lg p-2 mt-1"/></label>
+      <button onclick="splitPDFTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Split & Download</button><p id="ps-status" class="text-sm text-slate-600" aria-live="polite"></p>
+    </section>
+    <section id="tool-qrcode" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">▦ QR Code Generator</h2>
+      <p class="text-sm text-slate-600">Create QR codes for websites, WhatsApp, UPI payments, Wi-Fi, contacts and email. Check the details before sharing.</p>
+      <label class="block text-sm font-semibold">QR type
+        <select id="qr-type" onchange="updateQRFields()" class="mt-1 block w-full rounded-xl border border-slate-300 p-3">
+          <option value="website">Website URL</option><option value="whatsapp">WhatsApp Chat</option><option value="upi">UPI Payment</option><option value="wifi">Wi-Fi</option><option value="contact">Contact</option><option value="email">Email</option>
+        </select>
+      </label>
+      <div id="qr-fields" class="space-y-3">
+        <div data-qr-fields="website" class="space-y-3"><label class="block text-sm font-medium">Website URL<input id="qr-website" type="url" placeholder="https://example.com" class="mt-1 block w-full rounded-xl border p-3"/></label><p class="text-xs text-slate-500">Enter the full website address, including https://.</p></div>
+        <div data-qr-fields="whatsapp" class="hidden space-y-3"><label class="block text-sm font-medium">WhatsApp number (with country code)<input id="qr-wa-phone" type="tel" inputmode="tel" placeholder="919876543210" class="mt-1 block w-full rounded-xl border p-3"/></label><label class="block text-sm font-medium">Pre-filled message (optional)<textarea id="qr-wa-message" rows="2" placeholder="Hello!" class="mt-1 block w-full rounded-xl border p-3"></textarea></label><p class="text-xs text-slate-500">Use country code, without +, spaces or leading zero. Example: 919876543210.</p></div>
+        <div data-qr-fields="upi" class="hidden space-y-3"><label class="block text-sm font-medium">UPI ID<input id="qr-upi-id" type="text" placeholder="name@bank" class="mt-1 block w-full rounded-xl border p-3"/></label><label class="block text-sm font-medium">Payee name<input id="qr-upi-name" type="text" placeholder="Your name" class="mt-1 block w-full rounded-xl border p-3"/></label><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="block text-sm font-medium">Amount (optional, ₹)<input id="qr-upi-amount" type="number" min="0.01" step="0.01" placeholder="e.g. 250" class="mt-1 block w-full rounded-xl border p-3"/></label><label class="block text-sm font-medium">Payment note (optional)<input id="qr-upi-note" type="text" maxlength="80" placeholder="Payment for…" class="mt-1 block w-full rounded-xl border p-3"/></label></div><p class="text-xs text-slate-500">This creates a UPI payment link. It does not process or verify payments.</p></div>
+        <div data-qr-fields="wifi" class="hidden space-y-3"><label class="block text-sm font-medium">Wi-Fi network name (SSID)<input id="qr-wifi-ssid" type="text" placeholder="Network name" class="mt-1 block w-full rounded-xl border p-3"/></label><label class="block text-sm font-medium">Security<select id="qr-wifi-security" class="mt-1 block w-full rounded-xl border p-3"><option value="WPA">WPA / WPA2</option><option value="WEP">WEP</option><option value="nopass">No password</option></select></label><label id="qr-wifi-password-wrap" class="block text-sm font-medium">Wi-Fi password<input id="qr-wifi-password" type="password" autocomplete="new-password" class="mt-1 block w-full rounded-xl border p-3"/></label></div>
+        <div data-qr-fields="contact" class="hidden space-y-3"><label class="block text-sm font-medium">Full name<input id="qr-contact-name" type="text" placeholder="Name" class="mt-1 block w-full rounded-xl border p-3"/></label><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="block text-sm font-medium">Phone (optional)<input id="qr-contact-phone" type="tel" class="mt-1 block w-full rounded-xl border p-3"/></label><label class="block text-sm font-medium">Email (optional)<input id="qr-contact-email" type="email" class="mt-1 block w-full rounded-xl border p-3"/></label></div><label class="block text-sm font-medium">Organisation (optional)<input id="qr-contact-org" type="text" class="mt-1 block w-full rounded-xl border p-3"/></label></div>
+        <div data-qr-fields="email" class="hidden space-y-3"><label class="block text-sm font-medium">Email address<input id="qr-email-to" type="email" placeholder="name@example.com" class="mt-1 block w-full rounded-xl border p-3"/></label><label class="block text-sm font-medium">Subject (optional)<input id="qr-email-subject" type="text" class="mt-1 block w-full rounded-xl border p-3"/></label><label class="block text-sm font-medium">Message (optional)<textarea id="qr-email-body" rows="2" class="mt-1 block w-full rounded-xl border p-3"></textarea></label></div>
+      </div>
+      <label class="block text-sm font-medium">PNG image size<select id="qr-size" class="mt-1 block w-full rounded-xl border p-3"><option value="1000">1000 × 1000 px</option><option value="1500">1500 × 1500 px</option></select></label>
