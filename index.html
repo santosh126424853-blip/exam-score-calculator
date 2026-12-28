@@ -1359,9 +1359,7 @@
       pdfMergePageQueue.forEach((item,index) => {
         const row=document.createElement('div');
         row.className='pm-page-row';
-        const handle=document.createElement('button');
-        handle.type='button';handle.className='pm-drag-handle';handle.textContent='⠿';
-        handle.title='Press and hold, then drag to reorder';handle.setAttribute('aria-label','Drag handle for page '+(index+1)+' from '+item.file.name+'. Use the Move up and Move down buttons if dragging is unavailable.');
+        row.style.cursor='grab';
         const preview=document.createElement('div');
         preview.className='pm-page-preview';preview.textContent='Loading preview…';
         const meta=document.createElement('div');
@@ -1372,7 +1370,7 @@
         const up=document.createElement('button');up.type='button';up.textContent='↑';up.title='Move page '+(index+1)+' up';up.setAttribute('aria-label','Move page '+(index+1)+' ('+item.file.name+') up');up.disabled=index===0;up.className='rounded-md border px-3 py-1.5 text-xs font-bold disabled:opacity-30';up.onclick=()=>movePDFMergePage(index,-1);
         const down=document.createElement('button');down.type='button';down.textContent='↓';down.title='Move page '+(index+1)+' down';down.setAttribute('aria-label','Move page '+(index+1)+' ('+item.file.name+') down');down.disabled=index===pdfMergePageQueue.length-1;down.className='rounded-md border px-3 py-1.5 text-xs font-bold disabled:opacity-30';down.onclick=()=>movePDFMergePage(index,1);
         const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label','Remove page '+(index+1)+' from '+item.file.name);remove.className='rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[10px] font-bold text-rose-600';remove.onclick=()=>removePDFMergePage(index);
-        actions.append(up,down,remove);meta.append(number,name,sub,actions);row.append(handle,preview,meta);container.append(row);
+        actions.append(up,down,remove);meta.append(number,name,sub,actions);row.append(preview,meta);container.append(row);
         previewJobs.push({ item, preview, pageNumber: index + 1 });
       });
       updatePDFMergeCount();
@@ -1392,7 +1390,7 @@
       Promise.all(Array.from({ length: workerCount }, () => previewWorker())).catch(() => {});
 
       if(window.Sortable&&pdfMergePageQueue.length>1){
-        pmSortableInstance=new Sortable(container,{animation:180,handle:'.pm-drag-handle',draggable:'.pm-page-row',ghostClass:'pm-sortable-ghost',chosenClass:'pm-sortable-chosen',fallbackOnBody:true,forceFallback:true,fallbackTolerance:5,delay:120,delayOnTouchOnly:true,touchStartThreshold:5,scroll:true,scrollSensitivity:70,scrollSpeed:12,onEnd:event=>{
+        pmSortableInstance=new Sortable(container,{animation:180,draggable:'.pm-page-row',filter:'button,input,textarea,select,a',preventOnFilter:false,ghostClass:'pm-sortable-ghost',chosenClass:'pm-sortable-chosen',fallbackOnBody:true,forceFallback:true,fallbackTolerance:5,delay:120,delayOnTouchOnly:true,touchStartThreshold:5,scroll:true,scrollSensitivity:70,scrollSpeed:12,onEnd:event=>{
           const from = Number.isInteger(event.oldDraggableIndex) ? event.oldDraggableIndex : event.oldIndex;
           const to = Number.isInteger(event.newDraggableIndex) ? event.newDraggableIndex : event.newIndex;
           if(from==null||to==null||from===to||from<0||to<0||from>=pdfMergePageQueue.length||to>=pdfMergePageQueue.length)return;
