@@ -867,8 +867,11 @@
     window.addEventListener('scroll', positionToolsMenu, { passive:true });
     document.addEventListener('click', event => {
       const panel = document.getElementById('tools-menu-panel');
-      const button = document.getElementById('tools-menu-button');
-      if (panel && button && !panel.contains(event.target) && !button.contains(event.target)) closeToolsMenu();
+      const desktopButton = document.getElementById('tools-menu-button');
+      const mobileButton = document.getElementById('tools-menu-mobile-button');
+      const clickedTrigger = (desktopButton && desktopButton.contains(event.target)) ||
+        (mobileButton && mobileButton.contains(event.target));
+      if (panel && !panel.contains(event.target) && !clickedTrigger) closeToolsMenu();
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
