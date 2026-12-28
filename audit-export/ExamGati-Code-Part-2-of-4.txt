@@ -1,0 +1,637 @@
+      <button onclick="generateQRTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Generate QR Code</button>
+      <div id="qr-output" class="flex flex-col items-center gap-3" aria-live="polite" aria-atomic="true"></div>
+    </section>
+    <section id="tool-gst" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">🧾 GST Calculator</h2><p class="text-sm text-slate-600">Estimate GST. Select whether the entered amount is before or after tax.</p>
+      <div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">Amount (₹)<input id="gst-amount" type="number" inputmode="decimal" min="0" step="0.01" value="1000" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">GST rate<select id="gst-rate" class="block w-full border rounded-lg p-2 mt-1"><option>5</option><option>12</option><option selected>18</option><option>28</option></select></label></div>
+      <div class="flex gap-4 text-sm"><label><input type="radio" name="gst-mode" value="add" checked/> Add GST</label><label><input type="radio" name="gst-mode" value="remove"/> Remove GST</label></div><button onclick="calculateGSTTool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Calculate GST</button><div id="gst-result" class="text-sm bg-slate-50 rounded-xl p-4" aria-live="polite"></div>
+    </section>
+    <section id="tool-emi" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">🏦 EMI Calculator</h2><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><label class="text-xs font-semibold">Loan amount (₹)<input id="emi-principal" type="number" inputmode="decimal" min="0" value="500000" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">Annual interest (%)<input id="emi-rate" type="number" min="0" step="0.01" value="9" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">Tenure (months)<input id="emi-months" type="number" inputmode="numeric" min="1" step="1" value="60" class="block w-full border rounded-lg p-2 mt-1"/></label></div><button onclick="calculateEMITool()" class="bg-indigo-600 text-white rounded-xl px-4 py-2.5 font-semibold">Calculate EMI</button><div id="emi-result" class="text-sm bg-slate-50 rounded-xl p-4" aria-live="polite"></div><p class="text-xs text-slate-500">Estimate only. Actual lender charges, fees and rounding may differ.</p>
+    </section>
+    <section id="tool-percentage" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">％ Percentage Calculator</h2><div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold">Value A<input id="pct-a" type="number" value="25" class="block w-full border rounded-lg p-2 mt-1"/></label><label class="text-xs font-semibold">Value B<input id="pct-b" type="number" value="200" class="block w-full border rounded-lg p-2 mt-1"/></label></div><div class="flex flex-wrap gap-2"><button onclick="percentageTool('of')" class="bg-indigo-600 text-white rounded-lg px-3 py-2 text-sm">A% of B</button><button onclick="percentageTool('is')" class="bg-indigo-600 text-white rounded-lg px-3 py-2 text-sm">A is what % of B?</button><button onclick="percentageTool('change')" class="bg-indigo-600 text-white rounded-lg px-3 py-2 text-sm">% change A → B</button></div><div id="pct-result" class="text-sm bg-slate-50 rounded-xl p-4" aria-live="polite"></div>
+    </section>
+    <section id="tool-wordcount" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold">📝 Word & Character Counter</h2><textarea id="wc-text" rows="8" oninput="updateWordCountTool()" placeholder="Type or paste your text here..." class="w-full border rounded-xl p-3 text-sm"></textarea><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"><div class="bg-indigo-50 rounded-xl p-3"><b id="wc-words">0</b><small class="block text-slate-500">Words</small></div><div class="bg-indigo-50 rounded-xl p-3"><b id="wc-chars">0</b><small class="block text-slate-500">Characters</small></div><div class="bg-indigo-50 rounded-xl p-3"><b id="wc-no-space">0</b><small class="block text-slate-500">No spaces</small></div><div class="bg-indigo-50 rounded-xl p-3"><b id="wc-lines">0</b><small class="block text-slate-500">Lines</small></div></div>
+    </section>
+
+    <!-- ==================== TOOL 1: SCORE CALCULATOR ==================== -->
+    <section id="tool-score" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-3xl mx-auto space-y-5">
+      <div>
+        <h2 class="text-xl font-extrabold text-slate-900">📊 Score Calculator</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Upload a text-based PDF/HTML response sheet, paste a supported portal link, or compare Candidate vs Official Key. Scanned PDFs without selectable text are not supported (OCR is not included).</p>
+      </div>
+
+      <!-- Marking Scheme -->
+      <div class="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Right Answer (+)</label>
+          <input type="number" step="0.25" id="sc-pos" value="1" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Negative Marking (−)</label>
+          <select id="sc-neg" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-sm font-semibold">
+            <option value="0">0 (None)</option>
+            <option value="0.25">0.25 (1/4)</option>
+            <option value="0.3333" selected>0.33 (1/3)</option>
+            <option value="0.5">0.50 (1/2)</option>
+            <option value="1">1.00</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- URL first: primary score-checking method -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        <button onclick="switchScoreTab('link')" id="stab-link" class="score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Answer Key Link</button>
+        <button onclick="switchScoreTab('pdf')" id="stab-pdf" class="score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Upload PDF / HTML</button>
+        <button onclick="switchScoreTab('compare')" id="stab-compare" class="score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Compare 2 Keys</button>
+      </div>
+
+      <!-- Tab 1: Link -->
+      <div id="spane-link" class="score-pane space-y-3">
+        <input type="url" id="sc-url" placeholder="https://rrb.digialm.com/.../..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <button onclick="fetchKeyFromLink()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Fetch & Calculate</button>
+        <p class="text-[11px] text-slate-500">Note: If portal blocks direct link fetch, open link in browser → Save Page (HTML/PDF) → upload in the second tab.</p>
+      </div>
+
+      <!-- Tab 2: Upload PDF / HTML -->
+      <div id="spane-pdf" class="score-pane hidden space-y-3">
+        <input type="file" id="sc-single-file" accept=".html,.htm,.pdf,.txt" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-3 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:font-semibold" />
+        <button onclick="parseSingleKeyFile()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Calculate Score</button>
+      </div>
+
+      <!-- Tab 3: Compare 2 Keys -->
+      <div id="spane-compare" class="score-pane hidden space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <div class="text-xs font-bold text-slate-700">1. Candidate / Employee Key</div>
+            <input type="file" id="sc-cand-file" accept=".html,.htm,.pdf,.txt" class="block w-full text-xs text-slate-600" />
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <div class="text-xs font-bold text-slate-700">2. Official / Department Key</div>
+            <input type="file" id="sc-off-file" accept=".html,.htm,.pdf,.txt" class="block w-full text-xs text-slate-600" />
+          </div>
+        </div>
+        <button onclick="compareTwoKeys()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Compare & Calculate</button>
+      </div>
+
+      <p class="text-[11px] text-slate-500">PDF answer extraction works only when the PDF contains selectable text. The parser currently supports recognized answer-key layouts; unsupported layouts must be checked manually.</p>
+      <div id="sc-status" class="hidden text-xs font-medium rounded-xl px-4 py-2.5 text-center" aria-live="polite"></div>
+
+      <!-- Score Output -->
+      <div id="sc-result" class="hidden space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">Total</div><div id="res-total" class="text-lg font-extrabold">0</div></div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5"><div class="text-[11px] text-emerald-700">Right</div><div id="res-correct" class="text-lg font-extrabold text-emerald-700">0</div></div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5"><div class="text-[11px] text-rose-700">Wrong</div><div id="res-wrong" class="text-lg font-extrabold text-rose-700">0</div></div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5"><div class="text-[11px] text-amber-700">Skipped</div><div id="res-skip" class="text-lg font-extrabold text-amber-700">0</div></div>
+          <div class="bg-indigo-600 text-white rounded-xl p-2.5 col-span-2 sm:col-span-1"><div class="text-[11px] text-indigo-100">Score</div><div id="res-score" class="text-lg font-extrabold">0.00</div></div>
+        </div>
+        <div id="res-table-wrap" class="hidden max-h-64 overflow-y-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-100 sticky top-0 text-slate-600">
+              <tr><th class="px-3 py-2">Q.No</th><th class="px-3 py-2">Your Ans</th><th class="px-3 py-2">Key</th><th class="px-3 py-2">Result</th></tr>
+            </thead>
+            <tbody id="res-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TOOL 2: PHOTO RESIZER ==================== -->
+    <section id="tool-resizer" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold text-slate-900">📸 Photo & Signature Resizer</h2>
+      <div class="flex flex-wrap gap-2 text-xs font-semibold">
+        <button onclick="applyPreset(200,230,45)" class="bg-slate-100 hover:bg-indigo-50 text-slate-700 px-3 py-1.5 rounded-lg">SSC Photo (200×230, 45KB)</button>
+        <button onclick="applyPreset(140,60,18)" class="bg-slate-100 hover:bg-indigo-50 text-slate-700 px-3 py-1.5 rounded-lg">SSC Sig (140×60, 18KB)</button>
+        <button onclick="applyPreset(350,450,50)" class="bg-slate-100 hover:bg-indigo-50 text-slate-700 px-3 py-1.5 rounded-lg">RRB Photo (350×450, 50KB)</button>
+      </div>
+      <label for="rz-file" class="block text-xs font-semibold text-slate-600">Choose photo or signature</label>
+      <input type="file" id="rz-file" accept="image/jpeg,image/png,image/webp" onchange="document.getElementById('rz-result').classList.add('hidden');document.getElementById('rz-status').textContent=''" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2.5" />
+      <p class="text-xs text-slate-500">Supported formats: JPG, PNG and WebP. Output is downloaded as JPG.</p>
+      <p id="rz-status" class="text-xs text-rose-600" aria-live="polite"></p>
+      <div class="grid grid-cols-3 gap-3 text-sm">
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Width (px)</label><input type="number" id="rz-w" value="200" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" /></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Height (px)</label><input type="number" id="rz-h" value="230" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" /></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Max KB</label><input type="number" id="rz-kb" value="50" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" /></div>
+      </div>
+      <button onclick="resizeImage()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Resize Image</button>
+      <div id="rz-result" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 text-center space-y-2.5">
+        <img id="rz-preview" class="mx-auto max-h-48 rounded-lg border border-slate-300" alt="Preview" />
+        <p id="rz-info" class="text-xs font-semibold text-slate-700"></p>
+        <a id="rz-download" download="examgati-photo.jpg" class="inline-block bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-lg">Download JPG</a>
+      </div>
+    </section>
+
+    <!-- ==================== TOOL 3: PDF MERGER ==================== -->
+    <section id="tool-pdfmerge" class="tool-view bg-white border border-slate-200 rounded-2xl p-4 sm:p-7 shadow-sm max-w-6xl mx-auto space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl font-extrabold text-slate-900">📑 PDF Merger</h2><p class="mt-1 text-xs text-slate-500">Combine PDF files in the order you choose.</p></div><span id="pm-count" class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700">0 PDFs</span></div>
+      <label for="pm-files" class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/60 px-4 py-5 text-center transition hover:border-indigo-400 hover:bg-indigo-50"><span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-2xl font-bold text-indigo-600 shadow-sm">＋</span><span class="text-sm font-bold text-indigo-800">Add PDF files</span><span class="text-xs text-slate-500">Select multiple PDF files at once</span></label>
+      <input type="file" id="pm-files" accept="application/pdf,.pdf" multiple onchange="addPDFMergeFiles(this)" class="sr-only" />
+      <p class="text-xs font-semibold text-slate-600">Drag any PDF card to change the merge order. The first PDF will appear first in the merged file.</p>
+      <div id="pm-file-list" class="pm-page-grid"></div>
+      <div class="sticky bottom-2 z-20 rounded-2xl border border-indigo-100 bg-white/95 p-3 shadow-lg backdrop-blur"><button onclick="mergePDFs()" class="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700">Merge PDFs & Download</button><p id="pm-status" class="mt-2 text-center text-xs text-slate-600" aria-live="polite">Add at least two PDF files to get started.</p></div>
+    </section>
+
+    <!-- ==================== TOOL 4: IMAGE TO PDF ==================== -->
+    <section id="tool-img2pdf" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold text-slate-900">📄 Image to PDF</h2>
+      <input type="file" id="i2p-files" accept="image/jpeg,image/png" multiple onchange="addImagePDFFiles(this)" class="block w-full text-xs text-slate-600 border border-slate-300 rounded-xl p-2.5" />
+      <p class="text-xs text-slate-500">Preview your photos, rotate them, and drag cards to arrange their order in the PDF.</p>
+      <div id="i2p-file-list" class="space-y-2"></div>
+      <button onclick="convertImagesToPDF()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Convert & Download PDF</button>
+      <p id="i2p-status" class="text-xs text-slate-600 text-center" aria-live="polite" aria-atomic="true"></p>
+    </section>
+
+    <!-- ==================== TOOL 5: AGE CALCULATOR ==================== -->
+    <section id="tool-age" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm max-w-xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold text-slate-900">🎂 Age Calculator</h2>
+      <p class="text-xs text-slate-500">Date format: DD/MM/YYYY (दिन/महीना/साल)</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Date of Birth</label><input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" id="age-dob" autocomplete="bday" aria-label="Date of birth in day month year format" oninput="formatAgeDateInput(this)" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Cut-Off Date</label><input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" id="age-cutoff" aria-label="Cut-off date in day month year format" oninput="formatAgeDateInput(this)" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
+      </div>
+      <button onclick="calculateAge()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-xl">Calculate Age</button>
+      <div id="age-result" class="hidden bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-xl p-4 text-center" aria-live="polite"></div>
+    </section>
+
+    <!-- ==================== TOOL 6: TYPING TEST ==================== -->
+    <section id="tool-typing" class="tool-view bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm w-full max-w-6xl mx-auto space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-xl font-extrabold text-slate-900">⌨️ Typing Test</h2>
+        <div class="flex flex-wrap gap-2">
+          <label class="text-xs font-semibold">Level<select id="tp-level" onchange="initTypingTest()" class="ml-1 border border-slate-300 rounded-lg px-2.5 py-1.5"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label>
+          <label class="text-xs font-semibold">Time<select id="tp-duration" onchange="initTypingTest()" class="ml-1 border border-slate-300 rounded-lg px-2.5 py-1.5"><option value="120" selected>2 Minutes</option><option value="300">5 Minutes</option><option value="600">10 Minutes</option></select></label>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">Time</div><div id="tp-time" class="text-lg font-extrabold text-indigo-600">120s</div></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">WPM</div><div id="tp-wpm" class="text-lg font-extrabold text-emerald-600">0</div></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-[11px] text-slate-500">Accuracy</div><div id="tp-acc" class="text-lg font-extrabold text-amber-600">100%</div></div>
+      </div>
+      <div id="tp-passage" class="h-72 overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-6 text-base leading-9 text-slate-700 select-none scroll-smooth" aria-label="Typing passage"></div>
+      <textarea id="tp-input" rows="4" oninput="handleTyping()" onkeydown="handleTypingKeydown(event)" placeholder="Start typing here. Press Space after each word..." aria-label="Type the passage shown above" class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <p id="tp-status" class="text-xs text-slate-500" aria-live="polite">Start typing to begin the timer. Press Space to move to the next word.</p>
+      <div id="tp-result" class="hidden rounded-xl border border-indigo-100 bg-indigo-50 p-4 text-sm" aria-live="polite"></div>
+      <button onclick="initTypingTest()" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg">Practice Again</button>
+    </section>
+
+    <!-- ==================== LEGAL PAGES (ADSENSE COMPLIANCE) ==================== -->
+    <section id="legal-view" class="hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm max-w-3xl mx-auto">
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 mb-5">
+        <button onclick="openLegal('about')" id="tab-about" class="legal-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">About Us</button>
+        <button onclick="openLegal('privacy')" id="tab-privacy" class="legal-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Privacy Policy</button>
+        <button onclick="openLegal('disclaimer')" id="tab-disclaimer" class="legal-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Disclaimer</button>
+        <button onclick="openLegal('contact')" id="tab-contact" class="legal-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Contact Us</button>
+        <button onclick="openLegal('terms')" id="tab-terms" class="legal-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Terms</button>
+      </div>
+
+      <div id="legal-about" class="legal-content space-y-3 text-sm text-slate-700 leading-relaxed">
+        <h2 class="text-xl font-extrabold text-slate-900">About ExamGati</h2>
+        <p><strong>ExamGati</strong> is an independent website offering free, easy-to-use browser tools for students, job aspirants and everyday tasks. Our tools include Photo &amp; Signature Resizer, Image Compressor, PDF Merger, PDF Compressor, Image to PDF, PDF to JPG, Split PDF, Score Calculator, Age Calculator, Typing Test, QR Code Generator, GST Calculator, EMI Calculator, Word &amp; Character Counter and Percentage Calculator.</p>
+        <p>ExamGati is designed to work without an account or sign-up. Files selected from your device for image and PDF tools are processed in your browser; they are not uploaded to ExamGati's servers. Some features, such as checking an answer key from a URL, need your browser to contact the external website hosting that URL.</p>
+        <p>ExamGati is an independent project and is not affiliated with any examination authority or government department. We aim to make useful tools accessible on mobile and desktop devices. For feedback or support, use our <a href="https://t.me/examgati" target="_blank" rel="noopener" class="text-indigo-600 underline">Telegram channel</a>.</p>
+      </div>
+
+      <div id="legal-privacy" class="legal-content hidden space-y-3 text-sm text-slate-700 leading-relaxed">
+        <h2 class="text-xl font-extrabold text-slate-900">Privacy Policy</h2>
+        <p class="text-xs text-slate-500">Last Updated: 28 December 2026</p>
+        <p>This policy explains how ExamGati handles information when you visit and use this website. ExamGati does not currently require an account or ask you to register to use its tools.</p>
+        <p><strong>1. Files and browser-based tools:</strong> Photos, signatures, PDFs and other files that you select for the image and PDF tools are processed locally in your browser. ExamGati does not intentionally upload these selected files to its own servers, and we do not operate a server-side file storage service for these tools. Keep your original files and avoid using a shared device for private documents.</p>
+        <p><strong>2. Answer Key URL:</strong> If you choose the URL option in Score Calculator, your browser sends a request directly to the external website address you provide to retrieve the answer-key file. That external website may receive technical information such as your IP address and browser details and is governed by its own privacy policy. Use only URLs from sources you trust. This is different from selecting a file stored on your device.</p>
+        <p><strong>3. Hosting and external libraries:</strong> ExamGati is hosted using Cloudflare Pages. The website also loads technical libraries from third-party content delivery networks (including cdnjs.cloudflare.com and unpkg.com) to provide PDF, image, sorting and QR-code features. When your browser requests these resources, the hosting or CDN provider may receive technical request information, such as your IP address, browser and device information, and the requested resource. These providers handle such information under their own privacy policies.</p>
+        <p><strong>4. Cookies and advertising:</strong> If Google AdSense or other advertising services are enabled and ads are displayed, Google and other third-party vendors may use cookies, web beacons, IP addresses or similar identifiers to serve, measure and limit ads. Depending on your settings and applicable rules, advertising may be personalised based on your visits to this website or other websites. Third parties may place and read cookies in your browser, or use web beacons and IP addresses, when ads are served. Learn <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener" class="text-indigo-600 underline">how Google uses information on partner sites</a>.</p>
+        <p><strong>5. Advertising choices:</strong> You can manage Google's personalised advertising preferences in <a href="https://myadcenter.google.com/" target="_blank" rel="noopener" class="text-indigo-600 underline">Google My Ad Center</a>. You can also learn about opting out of some third-party interest-based advertising at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener" class="text-indigo-600 underline">YourAdChoices</a>. These choices do not necessarily stop all ads from appearing.</p>
+        <p><strong>6. Consent and regional requirements:</strong> Where required by applicable law or Google publisher policies, consent will be requested for the use of cookies and personal data for advertising. Visitors in regions with additional consent requirements may see a consent message before applicable advertising technologies are used.</p>
+        <p><strong>7. Data security and retention:</strong> We do not ask you to submit files or personal details to use the local tools. Information handled by external websites, hosting providers, CDNs or advertising partners is subject to their own retention and security practices. No method of internet transmission or electronic storage can be guaranteed to be completely secure.</p>
+        <p><strong>8. Changes and contact:</strong> This policy may be updated when the website, its tools or its services change. The latest version will be published here. For privacy questions, contact us through <a href="https://t.me/examgati" target="_blank" rel="noopener" class="text-indigo-600 underline">ExamGati on Telegram</a>.</p>
+      </div>
+
+      <div id="legal-disclaimer" class="legal-content hidden space-y-3 text-sm text-slate-700 leading-relaxed">
+        <h2 class="text-xl font-extrabold text-slate-900">Disclaimer</h2>
+        <p><strong>ExamGati</strong> is an independent utility website and is not affiliated with SSC, RRB, UPSC, NTA, or any government body. Always verify official notifications for final exam specifications and normalized results.</p>
+      </div>
+
+      <div id="legal-contact" class="legal-content hidden space-y-3 text-sm text-slate-700 leading-relaxed">
+        <h2 class="text-xl font-extrabold text-slate-900">Contact Us</h2>
+        <p>For feedback, questions, or new tool requests, contact the ExamGati team through our Telegram channel: <a href="https://t.me/examgati" target="_blank" rel="noopener" class="text-indigo-600 font-semibold underline">https://t.me/examgati</a>.</p>
+      </div>
+
+      <div id="legal-terms" class="legal-content hidden space-y-3 text-sm text-slate-700 leading-relaxed">
+        <h2 class="text-xl font-extrabold text-slate-900">Terms &amp; Conditions</h2>
+        <p class="text-xs text-slate-500">Last Updated: December 2026</p>
+        <p>By accessing or using ExamGati, you agree to these terms. If you do not agree, please do not use the website.</p>
+        <p><strong>1. Purpose:</strong> ExamGati provides free online utilities for general information and convenience. Tools and results are not a substitute for official examination instructions, professional advice, or decisions by an examination authority.</p>
+        <p><strong>2. Accuracy:</strong> We aim to keep tools useful and accurate, but we do not guarantee that every result will be error-free, complete, or suitable for every purpose. Check important calculations and always verify exam-related information with the relevant official source.</p>
+        <p><strong>3. Your responsibility:</strong> You are responsible for the files, links, and information you choose to use with the tools, and for keeping your own copies of important originals. Do not use the website for unlawful activity or to infringe another person's rights.</p>
+        <p><strong>4. Availability and changes:</strong> Tools may be updated, limited, suspended, or discontinued without notice. We may change these terms when needed; the updated version will be published on this page.</p>
+        <p><strong>5. Third-party services:</strong> The website may rely on third-party libraries, hosting, or external websites. Their services and policies are governed by their own terms and privacy notices.</p>
+        <p><strong>6. Limitation:</strong> To the extent permitted by applicable law, ExamGati is provided on an “as is” and “as available” basis. We are not responsible for indirect loss arising from reliance on tool outputs or temporary unavailability.</p>
+        <p><strong>7. Contact:</strong> For questions about these terms, contact us through <a href="https://t.me/examgati" target="_blank" rel="noopener" class="text-indigo-600 underline">ExamGati on Telegram</a>.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Responsive footer --><footer class="eg-site-footer"><div class="eg-footer-inner"><div class="eg-footer-brand"><strong>Exam<span>Gati</span></strong></div><nav class="eg-footer-links" aria-label="Footer navigation"><button onclick="openLegal('about')">About</button><button onclick="openLegal('privacy')">Privacy Policy</button><button onclick="openLegal('disclaimer')">Disclaimer</button><button onclick="openLegal('contact')">Contact</button><button onclick="openLegal('terms')">Terms</button><a href="https://t.me/examgati" target="_blank" rel="noopener">Telegram</a></nav><div class="eg-footer-bottom">© 2026 ExamGati <span>•</span> All rights reserved</div></div></footer>
+  <!-- ==================== SCRIPTS ==================== -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+    }, { once: true });
+
+    let typingInitialized = false, tpTimer = null, tpTimeLeft = 120, tpStarted = false, tpStartedAt = 0;
+    const samplePassage = "Consistency and discipline are the true keys to cracking any competitive examination in India. Regular practice, revising previous year questions, and keeping your mind calm during the exam hall will always give you an edge over others.";
+
+    function positionToolsMenu() {
+      const panel = document.getElementById('tools-menu-panel');
+      const button = document.getElementById('tools-menu-button');
+      if (!panel || !button || panel.classList.contains('hidden') || window.innerWidth < 768) return;
+      const rect = button.getBoundingClientRect();
+      const width = Math.min(920, window.innerWidth - 32);
+      const left = Math.max(16, Math.min(rect.right - width, window.innerWidth - width - 16));
+      panel.style.width = width + 'px';
+      panel.style.left = left + 'px';
+      panel.style.transform = 'none';
+      panel.style.top = Math.min(rect.bottom + 10, Math.max(12, window.innerHeight - 180)) + 'px';
+      panel.style.maxHeight = Math.max(180, window.innerHeight - rect.bottom - 24) + 'px';
+    }
+    function toggleToolsMenu() {
+      const panel = document.getElementById('tools-menu-panel');
+      const desktopButton = document.getElementById('tools-menu-button');
+      const mobileButton = document.getElementById('tools-menu-mobile-button');
+      if (!panel) return;
+      const isOpen = panel.classList.toggle('hidden') === false;
+      [desktopButton, mobileButton].forEach(button => {
+        if (button) button.setAttribute('aria-expanded', String(isOpen));
+      });
+      if (isOpen) positionToolsMenu();
+    }
+    function closeToolsMenu() {
+      const panel = document.getElementById('tools-menu-panel');
+      const desktopButton = document.getElementById('tools-menu-button');
+      const mobileButton = document.getElementById('tools-menu-mobile-button');
+      if (panel) panel.classList.add('hidden');
+      [desktopButton, mobileButton].forEach(button => {
+        if (button) button.setAttribute('aria-expanded', 'false');
+      });
+    }
+    window.addEventListener('resize', positionToolsMenu, { passive:true });
+    window.addEventListener('scroll', positionToolsMenu, { passive:true });
+    document.addEventListener('click', event => {
+      const panel = document.getElementById('tools-menu-panel');
+      const desktopButton = document.getElementById('tools-menu-button');
+      const mobileButton = document.getElementById('tools-menu-mobile-button');
+      const clickedTrigger = (desktopButton && desktopButton.contains(event.target)) ||
+        (mobileButton && mobileButton.contains(event.target));
+      if (panel && !panel.contains(event.target) && !clickedTrigger) closeToolsMenu();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        closeToolsMenu();
+        closeMobileMenu();
+      }
+    });
+
+    function toggleMobileMenu() {
+      const menu=document.getElementById('mobile-menu');
+      const button=document.getElementById('mobile-menu-button');
+      // The current header uses the Tools menu; older mobile-menu markup may be absent.
+      if (!menu || !button) return;
+      const isOpen=menu.classList.toggle('open');
+      menu.classList.toggle('hidden',!isOpen);
+      button.setAttribute('aria-expanded',String(isOpen));
+      button.setAttribute('aria-label',isOpen?'Close navigation menu':'Open navigation menu');
+      const icon=button.querySelector('span');
+      if (icon) icon.textContent=isOpen?'×':'☰';
+    }
+    function closeMobileMenu() {
+      const menu=document.getElementById('mobile-menu');
+      const button=document.getElementById('mobile-menu-button');
+      // Safe when the legacy mobile menu is not present in the current layout.
+      if (menu) {
+        menu.classList.remove('open');
+        menu.classList.add('hidden');
+      }
+      if (button) {
+        button.setAttribute('aria-expanded','false');
+        button.setAttribute('aria-label','Open navigation menu');
+        const icon=button.querySelector('span');
+        if (icon) icon.textContent='☰';
+      }
+    }
+
+    const EXAMGATI_TOOL_ROUTES = {
+      score: { path: '/score-calculator', title: 'Score Calculator', description: 'Calculate your exam score using an answer key, response sheet or answer key PDF.' },
+      age: { path: '/age-calculator', title: 'Age Calculator', description: 'Calculate your exact age in years, months and days from your date of birth.' },
+      typing: { path: '/typing-test', title: 'Typing Test', description: 'Practice typing and check your typing speed, WPM and accuracy.' },
+      resizer: { path: '/photo-signature-resizer', title: 'Photo & Signature Resizer', description: 'Resize photos and signatures to the required dimensions and file size.' },
+      imgcompress: { path: '/image-compressor', title: 'Image Compressor', description: 'Compress JPG, PNG and WebP images to reduce file size in your browser.' },
+      pdfmerge: { path: '/pdf-merger', title: 'PDF Merger', description: 'Combine multiple PDF files into one PDF document.' },
+      img2pdf: { path: '/image-to-pdf', title: 'Image to PDF', description: 'Convert JPG and PNG images into a PDF file.' },
+      pdfcompress: { path: '/pdf-compressor', title: 'PDF Compressor', description: 'Reduce PDF file size directly in your browser.' },
+      pdftojpg: { path: '/pdf-to-jpg', title: 'PDF to JPG', description: 'Convert PDF pages into JPG images.' },
+      pdfsplit: { path: '/split-pdf', title: 'Split PDF', description: 'Extract selected pages or split a PDF into separate files.' },
+      qrcode: { path: '/qr-code-generator', title: 'QR Code Generator', description: 'Create QR codes for websites, WhatsApp, UPI, Wi-Fi, contacts and email.' },
+      wordcount: { path: '/word-counter', title: 'Word & Character Counter', description: 'Count words, characters, sentences and lines in your text.' },
+      percentage: { path: '/percentage-calculator', title: 'Percentage Calculator', description: 'Calculate percentages, percentage increase and percentage decrease.' },
+      gst: { path: '/gst-calculator', title: 'GST Calculator', description: 'Calculate GST, add tax or remove GST from an amount.' },
+      emi: { path: '/emi-calculator', title: 'EMI Calculator', description: 'Calculate monthly loan EMI, interest and total repayment.' }
+    };
+
+    function updateExamGatiMeta(id) {
+      const route = EXAMGATI_TOOL_ROUTES[id];
+      const canonical = document.querySelector('link[rel="canonical"]');
+      const ogUrl = document.querySelector('meta[property="og:url"]');
+      const description = document.querySelector('meta[name="description"]');
+      if (route) {
+        document.title = route.title + ' — Free Online Tool | ExamGati';
+        if (description) description.setAttribute('content', route.description + ' Free, simple and browser-based on ExamGati.');
+        if (canonical) canonical.setAttribute('href', window.location.origin + route.path);
+        if (ogUrl) ogUrl.setAttribute('content', window.location.origin + route.path);
+      } else {
+        document.title = 'ExamGati — Free Exam Tools';
+        if (description) description.setAttribute('content', 'Free online tools: exam score calculator, photo resizer, PDF merge, split and compression, image to PDF, QR code, GST, EMI, percentage, age and typing test.');
+        if (canonical) canonical.setAttribute('href', window.location.origin + '/');
+        if (ogUrl) ogUrl.setAttribute('content', window.location.origin + '/');
+      }
+    }
+
+    function clearExamGatiPrepaintRoute() {
+      document.documentElement.classList.remove('eg-direct-tool-route');
+      const prepaintStyle = document.getElementById('eg-direct-route-prepaint');
+      if (prepaintStyle) prepaintStyle.remove();
+    }
+
+    function openTool(id, fromRoute = false) {
+      const route = EXAMGATI_TOOL_ROUTES[id];
+      if (!route) return;
+      closeToolsMenu();
+      closeMobileMenu();
+      document.getElementById('home-view').style.display = 'none';
+      document.getElementById('legal-view').classList.add('hidden');
+      document.getElementById('tool-backbar').classList.remove('hidden');
+      document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('tool-' + id);
+      if (target) target.classList.add('active');
+      clearExamGatiPrepaintRoute();
+      if (target && !fromRoute && window.history && window.history.pushState) {
+        if (window.location.pathname !== route.path || window.location.hash) {
+          window.history.pushState({ examgatiRoute: id }, '', route.path);
+        }
+      }
+      updateExamGatiMeta(id);
+      window.scrollTo({ top: 0, behavior: fromRoute ? 'instant' : 'smooth' });
+      if (id === 'typing' && !typingInitialized) initTypingTest();
+      else if (id !== 'typing' && typingInitialized) initTypingTest();
+    }
+
+    function openLegal(section) {
+      closeMobileMenu();
+      document.getElementById('home-view').style.display = 'none';
+      document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('tool-backbar').classList.remove('hidden');
+      document.getElementById('legal-view').classList.remove('hidden');
+      document.querySelectorAll('.legal-content').forEach(c => c.classList.add('hidden'));
+      document.getElementById('legal-' + section).classList.remove('hidden');
+      document.querySelectorAll('.legal-tab').forEach(t => {
+        t.className = 'legal-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700';
+      });
+      const activeTab = document.getElementById('tab-' + section);
+      if (activeTab) activeTab.className = 'legal-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome(fromRoute = false) {
+      clearExamGatiPrepaintRoute();
+      closeToolsMenu();
+      closeMobileMenu();
+      if (typingInitialized) initTypingTest();
+      document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('legal-view').classList.add('hidden');
+      document.getElementById('tool-backbar').classList.add('hidden');
+      document.getElementById('home-view').style.display = 'block';
+      if (!fromRoute && window.history && window.history.pushState &&
+          (window.location.pathname !== '/' || window.location.hash)) {
+        window.history.pushState({ examgatiRoute: 'home' }, '', '/');
+      }
+      updateExamGatiMeta(null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Restore canonical tool paths and continue supporting older #tool links.
+    function restoreExamGatiRoute() {
+      const hashId = decodeURIComponent((window.location.hash || '').slice(1));
+      if (EXAMGATI_TOOL_ROUTES[hashId]) {
+        const route = EXAMGATI_TOOL_ROUTES[hashId];
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({ examgatiRoute: hashId }, '', route.path);
+        }
+        openTool(hashId, true);
+        return;
+      }
+      let path = window.location.pathname || '/';
+      while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
+      const match = Object.keys(EXAMGATI_TOOL_ROUTES).find(id => EXAMGATI_TOOL_ROUTES[id].path === path);
+      if (match) {
+        openTool(match, true);
+      } else {
+        goHome(true);
+      }
+    }
+    window.addEventListener('popstate', restoreExamGatiRoute);
+    window.addEventListener('hashchange', restoreExamGatiRoute);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', restoreExamGatiRoute, { once: true });
+    } else {
+      restoreExamGatiRoute();
+    }
+
+    // Score Calculator
+    function switchScoreTab(tab) {
+      document.querySelectorAll('.score-tab').forEach(t => t.className = 'score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700');
+      document.getElementById('stab-' + tab).className = 'score-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white';
+      document.querySelectorAll('.score-pane').forEach(p => p.classList.add('hidden'));
+      document.getElementById('spane-' + tab).classList.remove('hidden');
+      document.getElementById('sc-status').classList.add('hidden');
+    }
+
+    function setScStatus(msg, type = 'info') {
+      const el = document.getElementById('sc-status');
+      el.textContent = msg;
+      el.className = 'text-xs font-medium rounded-xl px-4 py-2.5 text-center ' +
+        (type === 'error' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
+         type === 'ok' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+         'bg-indigo-50 text-indigo-700 border border-indigo-200');
+    }
+
+    function renderScoreResults(correct, wrong, skip, rows = []) {
+      const pos = Number(document.getElementById('sc-pos').value);
+      const neg = Number(document.getElementById('sc-neg').value);
+      if (!Number.isFinite(pos) || pos < 0 || !Number.isFinite(neg) || neg < 0) {
+        setScStatus('Enter valid positive and negative marking values.', 'error');
+        return false;
+      }
+      const total = correct + wrong + skip;
+      const finalScore = (correct * pos) - (wrong * neg);
+      document.getElementById('res-total').textContent = total;
+      document.getElementById('res-correct').textContent = correct;
+      document.getElementById('res-wrong').textContent = wrong;
+      document.getElementById('res-skip').textContent = skip;
+      document.getElementById('res-score').textContent = finalScore.toFixed(2);
+      document.getElementById('sc-result').classList.remove('hidden');
+
+      const wrap = document.getElementById('res-table-wrap');
+      const tbody = document.getElementById('res-tbody');
+      tbody.replaceChildren();
+      rows.slice(0, 500).forEach(r => {
+        const tr = document.createElement('tr');
+        [r.q, r.chosen, r.ans, r.status].forEach((value, index) => {
+          const td = document.createElement('td');
+          td.className = 'px-3 py-2 ' + (index === 0 ? 'font-medium ' : '') +
+            (index === 3 ? 'font-semibold ' + (r.status === 'Correct' ? 'text-emerald-600' : r.status === 'Wrong' ? 'text-rose-600' : 'text-amber-600') : '');
+          td.textContent = String(value ?? '--');
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      wrap.classList.toggle('hidden', rows.length === 0);
+      return true;
+    }
+
+    async function readFileAsText(file) {
+      const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
+      if (isPdf) {
+        if (!window.pdfjsLib) throw new Error('PDF reader library did not load.');
+        if (file.size > 50 * 1024 * 1024) throw new Error('PDF is larger than 50 MB.');
+        const buf = await file.arrayBuffer();
+        let pdf = null;
+        try {
+          pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          if (pdf.numPages > 200) throw new Error('PDF has more than 200 pages.');
+          let fullText = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const tc = await page.getTextContent();
+            fullText += tc.items.map(it => it.str).join(' ') + '\n';
+            if (page.cleanup) page.cleanup();
+          }
+          return fullText;
+        } finally {
+          if (pdf && pdf.destroy) { try { await pdf.destroy(); } catch (error) {} }
+        }
+      }
+      if (file.size > 20 * 1024 * 1024) throw new Error('File is larger than 20 MB.');
+      return await file.text();
+    }
+
+    function parseDigialmHtml(rawHtml) {
+      const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+      const panels = doc.querySelectorAll('.question-pnl');
+      if (!panels.length) return null;
+      let correct = 0, wrong = 0, skip = 0;
+      const rows = [];
+      panels.forEach((pnl, idx) => {
+        const text = pnl.innerText || pnl.textContent || '';
+        const chosenMatch = text.match(/Chosen Option\s*:\s*([A-D1-4]|--)/i);
+        const chosen = chosenMatch ? chosenMatch[1].toUpperCase() : '--';
+        let rightAns = '--';
+        pnl.querySelectorAll('td.rightAns').forEach(td => {
+          const m = (td.textContent || '').trim().match(/^([A-D1-4])[\.\)]/);
+          if (m) rightAns = m[1].toUpperCase();
+        });
+        if (rightAns === '--') {
+          const ansMatch = text.match(/(?:Correct|Right)\s*(?:Answer|Option)\s*[:\-]?\s*([A-D1-4])/i);
+          if (ansMatch) rightAns = ansMatch[1].toUpperCase();
+        }
+        let status = 'Skipped';
+        if (chosen === '--' || rightAns === '--') skip++;
+        else if (chosen === rightAns) { correct++; status = 'Correct'; }
+        else { wrong++; status = 'Wrong'; }
+        rows.push({ q: `Q${idx + 1}`, chosen, ans: rightAns, status });
+      });
+      return { correct, wrong, skip, rows };
+    }
+
+    function extractAnswerPairsFromText(text) {
+      const map = {};
+      const regex = /(?:Q(?:uestion)?\s*(?:No|ID)?\.?\s*[:\-]?\s*(\d{1,12}))\s*[^A-D1-4\n]{0,18}?([A-D1-4])\b/gi;
+      let m;
+      while ((m = regex.exec(text)) !== null) map[m[1]] = m[2].toUpperCase();
+      if (Object.keys(map).length === 0) {
+        const simple = /\b(\d{1,3})\s*[.\-):]\s*([A-D1-4])\b/gi;
+        while ((m = simple.exec(text)) !== null) map[m[1]] = m[2].toUpperCase();
+      }
+      return map;
+    }
+
+    let scoreFileBusy = false;
+    async function parseSingleKeyFile() {
+      if (scoreFileBusy) return;
+      const file = document.getElementById('sc-single-file').files[0];
+      if (!file) return setScStatus('Select an HTML or PDF file first.', 'error');
+      const isHtml = /\.html?$/i.test(file.name);
+      if (isHtml && file.type && !['text/html','application/xhtml+xml','application/octet-stream'].includes(file.type.toLowerCase())) {
+        return setScStatus('This file does not appear to be an HTML document.', 'error');
+      }
+      if (!isHtml && file.type && file.type !== 'application/pdf' && file.type !== 'text/plain') {
+        return setScStatus('Choose an HTML, PDF or plain-text answer key file.', 'error');
+      }
+      scoreFileBusy = true;
+      const actionButton = document.querySelector('#spane-pdf button[onclick="parseSingleKeyFile()"]');
+      if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Reading…'; }
+      setScStatus('Reading file...');
+      try {
+        const raw = await readFileAsText(file);
+        if (file.name.toLowerCase().endsWith('.html') || file.name.toLowerCase().endsWith('.htm')) {
+          const parsed = parseDigialmHtml(raw);
+          if (parsed && (parsed.correct + parsed.wrong + parsed.skip > 0)) {
+            renderScoreResults(parsed.correct, parsed.wrong, parsed.skip, parsed.rows);
+            return setScStatus(`Analyzed ${parsed.rows.length} questions.`, 'ok');
+          }
+        }
+        const count = Object.keys(extractAnswerPairsFromText(raw)).length;
+        if (count > 0) setScStatus(`Detected ${count} answer pairs. Upload both files in "Compare 2 Keys" to match against Official Key.`, 'info');
+        else setScStatus('Format not detected. Save original response page as HTML or use "Compare 2 Keys".', 'error');
+      } catch (e) {
+        setScStatus(e && e.message ? e.message : 'Unable to read file.', 'error');
+      } finally {
+        scoreFileBusy = false;
+        if (actionButton) { actionButton.disabled = false; actionButton.textContent = 'Calculate Score'; }
+      }
+    }
+
+    let scoreLinkBusy = false;
+    async function fetchKeyFromLink() {
+      if (scoreLinkBusy) return;
+      const url = document.getElementById('sc-url').value.trim();
+      if (!url) return setScStatus('Paste an answer key URL first.', 'error');
+      let parsedUrl;
+      try { parsedUrl = new URL(url); } catch { return setScStatus('Enter a valid full URL starting with https://', 'error'); }
+      if (!['http:', 'https:'].includes(parsedUrl.protocol)) return setScStatus('Only HTTP or HTTPS links are supported.', 'error');
+      scoreLinkBusy = true;
+      const actionButton = document.querySelector('#spane-link button[onclick="fetchKeyFromLink()"]');
+      if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Fetching…'; }
+      setScStatus('Fetching link...');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      try {
+        const res = await fetch(parsedUrl.href, { signal: controller.signal });
+        if (!res.ok) throw new Error('Request failed');
+        const contentType = (res.headers.get('content-type') || '').toLowerCase();
+        if (contentType && !/(text\/html|application\/xhtml\+xml|text\/plain|application\/octet-stream)/.test(contentType)) {
+          throw new Error('Unsupported answer-key response type');
+        }
+        const html = await res.text();
+        if (html.length > 15 * 1024 * 1024) throw new Error('Answer-key page is too large');
+        const parsed = parseDigialmHtml(html);
+        if (parsed && parsed.rows.length > 0) {
+          renderScoreResults(parsed.correct, parsed.wrong, parsed.skip, parsed.rows);
+          return setScStatus(`Analyzed ${parsed.rows.length} questions.`, 'ok');
+        }
+        setScStatus('Format not recognized. Save page as HTML and upload in first tab.', 'error');
+      } catch (e) {
