@@ -2862,5 +2862,68 @@ main{width:100%;max-width:78rem!important;padding:22px 20px 0!important;flex:0 0
  #tools-grid .tool-card{transition:none!important}
 }
 </style>
+
+<style id="eg-phase2-final-polish">
+/* Phase 2: remove legacy hero-card styling accidentally applied to the tool grid. */
+#home-view > #tools-grid,
+#tools-grid.eg-tools-unified-grid{
+  display:grid!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+#tools-grid.eg-tools-unified-grid{
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:14px!important;
+}
+#tools-grid .tool-card{
+  min-width:0!important;
+  min-height:176px!important;
+  padding:17px!important;
+  border-radius:15px!important;
+}
+#tools-grid .tool-card h2{
+  min-height:2.45em!important;
+  font-size:.94rem!important;
+  line-height:1.36!important;
+}
+#tools-grid .tool-card p{
+  font-size:.77rem!important;
+  line-height:1.55!important;
+}
+#tools-grid .tool-card:after{display:none!important;content:none!important}
+.eg-site-footer{margin-top:22px!important}
+.eg-footer-inner{padding-top:18px!important}
+@media(max-width:1100px){
+  #tools-grid.eg-tools-unified-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:850px){
+  #tools-grid.eg-tools-unified-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:767px){
+  main{padding:16px 14px 0!important}
+  #tools-grid.eg-tools-unified-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+  #tools-grid .tool-card{min-height:160px!important;padding:12px!important}
+  #tools-grid .tool-card h2{min-height:2.5em!important;font-size:.86rem!important}
+  #tools-grid .tool-card p{font-size:.73rem!important;line-height:1.5!important}
+}
+@media(max-width:359px){
+  main{padding-inline:10px!important}
+  #tools-grid.eg-tools-unified-grid{gap:8px!important}
+  #tools-grid .tool-card{min-height:148px!important;padding:10px!important}
+  #tools-grid .tool-card h2{font-size:.81rem!important}
+  #tools-grid .tool-card p{font-size:.69rem!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #tools-grid .tool-card{transition:none!important}
+}
+</style>
+
 </body>
 </html>
