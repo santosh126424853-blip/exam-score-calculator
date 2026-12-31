@@ -88,9 +88,10 @@ export function mountPdfMerger(container){
  const actions=document.createElement("div");actions.className="pdf-merge-actions";
  const merge=document.createElement("button");merge.type="button";merge.className="primary-button";merge.textContent="Merge PDFs";merge.disabled=true;
  const download=document.createElement("button");download.type="button";download.className="secondary-button";download.textContent="Download merged PDF";download.disabled=true;
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary-button";cancel.textContent="Cancel merge";cancel.hidden=true;
  const status=document.createElement("p");status.className="pdf-merge-status";status.setAttribute("role","status");
  const error=document.createElement("p");error.className="pdf-merge-error";error.setAttribute("role","alert");
- actions.append(merge,download);root.append(drop,list,previewTitle,previews,actions,status,error);container.replaceChildren(root);
+ actions.append(merge,cancel,download);root.append(drop,list,previewTitle,previews,actions,status,error);container.replaceChildren(root);
  let files=[],result=null,dragIndex=-1,controller=null,previewController=null,revision=0;
  function clearResult(){result=null;download.disabled=true}
  function drawList(){
@@ -130,11 +131,12 @@ export function mountPdfMerger(container){
  for(const type of ["dragleave","drop"]){drop.addEventListener(type,event=>{event.preventDefault();drop.classList.remove("is-over")})}
  drop.addEventListener("drop",event=>acceptSelection(event.dataTransfer.files));
  drop.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();picker.click()}});
+ cancel.addEventListener("click",()=>{controller?.abort();cancel.hidden=true;status.textContent="Cancelling merge…"});
  merge.addEventListener("click",async()=>{
-  controller?.abort();controller=new AbortController();clearResult();merge.disabled=true;error.textContent="";status.textContent="Merging PDFs…";
+  controller?.abort();controller=new AbortController();clearResult();merge.disabled=true;cancel.hidden=false;error.textContent="";status.textContent="Merging PDFs…";
   try{result=await mergePdfFiles(files,{signal:controller.signal});status.textContent="Merged successfully · "+formatBytes(result.size);download.disabled=false}
   catch(e){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}
-  finally{merge.disabled=files.length<2}
+  finally{cancel.hidden=true;merge.disabled=files.length<2}
  });
  download.addEventListener("click",()=>{if(result)downloadBlob(result,"examgati-merged.pdf")});
  const cleanup=()=>{controller?.abort();previewController?.abort();revision++;clearResult();files=[]};
