@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { calculateScore, parseAnswerPairs } from "../tools/score-calculator.js";
+
+test("parses direct numbered answers",()=>{
+ const parsed=parseAnswerPairs("1. A\n2. C\n3. D");
+ assert.equal(parsed.answers.get(1),"A");
+ assert.equal(parsed.answers.get(2),"C");
+ assert.equal(parsed.answers.get(3),"D");
+ assert.deepEqual(parsed.conflicts,[]);
+});
+
+test("parses Digialm-style correct answer labels",()=>{
+ const parsed=parseAnswerPairs("Question No: 1 Correct Answer: B\nQuestion No: 2 Right Answer: D");
+ assert.equal(parsed.answers.get(1),"B");
+ assert.equal(parsed.answers.get(2),"D");
+});
+
+test("detects conflicting duplicate answers",()=>{
+ const parsed=parseAnswerPairs("1. A\n1. B");
+ assert.deepEqual(parsed.conflicts,[1]);
+ assert.equal(parsed.answers.has(1),false);
+});
+
+test("calculates correct, wrong, skipped and negative marks",()=>{
+ const candidate=new Map([[1,"A"],[2,"D"],[4,"C"]]);
+ const official=new Map([[1,"A"],[2,"B"],[3,"C"],[4,"C"]]);
+ const result=calculateScore(candidate,official,2,0.5);
+ assert.equal(result.correct,2);
+ assert.equal(result.wrong,1);
+ assert.equal(result.skipped,1);
+ assert.equal(result.score,3.5);
+});
+
+test("rejects invalid marking values",()=>{
+ assert.throws(()=>calculateScore(new Map(),new Map(),-1,0.25),/non-negative/);
+});
