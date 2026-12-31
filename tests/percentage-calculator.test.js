@@ -11,3 +11,4 @@ test("rejects division by zero",()=>assert.throws(()=>calculatePercentage("is-wh
 test("rejects percentage change from zero",()=>assert.throws(()=>calculatePercentage("change",0,4),/zero/));
 test("rejects invalid, infinite and oversized values",()=>{for(const v of ["", "abc", Infinity, 1e16])assert.throws(()=>calculatePercentage("of",v,10))});
 test("rejects unknown calculation modes",()=>assert.throws(()=>calculatePercentage("unknown",1,2),/valid calculation/));
+test("rejects calculations that overflow the supported numeric range",()=>assert.throws(()=>calculatePercentage("of",1e15,1e15),/supported range/));
