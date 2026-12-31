@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {buildQRPayload} from "../tools/qr-generator.js";
+test("website accepts only valid HTTP(S) URLs",()=>{assert.equal(buildQRPayload("website",{url:"https://example.com"}),"https://example.com/");assert.throws(()=>buildQRPayload("website",{url:"javascript:alert(1)"}),/HTTP and HTTPS/)});
+test("WhatsApp payload encodes message and normalizes phone",()=>assert.equal(buildQRPayload("whatsapp",{phone:"+91 98765-43210",message:"Hello ExamGati"}),"https://wa.me/919876543210?text=Hello%20ExamGati"));
+test("UPI validates payee and amount",()=>{assert.match(buildQRPayload("upi",{payeeAddress:"demo@upi",amount:"25"}),/^upi:\/\/pay\?/);assert.throws(()=>buildQRPayload("upi",{payeeAddress:"demo@upi",amount:"0"}),/greater than zero/)});
+test("Wi-Fi escapes delimiters and requires password for protected networks",()=>{assert.match(buildQRPayload("wifi",{ssid:"Home;Net",password:"p;ass"}),/S:Home\\;Net;P:p\\;ass/);assert.throws(()=>buildQRPayload("wifi",{ssid:"Home",password:""}),/password is required/)});
+test("contact creates a vCard payload",()=>assert.match(buildQRPayload("contact",{name:"Asha",phone:"123"}),/BEGIN:VCARD[\s\S]*FN:Asha[\s\S]*END:VCARD/));
+test("email validates address and encodes subject",()=>assert.equal(buildQRPayload("email",{email:"a@example.com",subject:"Exam update"}),"mailto:a@example.com?subject=Exam+update"));
+test("rejects unsupported types and payloads over 2,000 characters",()=>{assert.throws(()=>buildQRPayload("text",{text:"hello"}),/supported QR type/);assert.throws(()=>buildQRPayload("website",{url:"https://example.com/"+ "a".repeat(2100)}),/2,000/)});
