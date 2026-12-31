@@ -61,7 +61,8 @@ async function renderSplitPagePreviews(file,host,signal){
  const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
  const task=getDocument({data:await file.arrayBuffer()});
- const doc=await task.promise;
+ let doc;
+ try{doc=await task.promise}catch(error){try{await task.destroy()}catch{}throw error}
  let activeRender=null;
  const cancelRender=()=>activeRender?.cancel?.();
  signal.addEventListener("abort",cancelRender);
