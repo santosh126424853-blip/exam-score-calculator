@@ -121,7 +121,9 @@ async function openMergePageZoom(file,pageNumber){
  await activeMergeZoom?.();
  const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
- const doc=await getDocument({data:await file.arrayBuffer()}).promise;
+ const loadingTask=getDocument({data:await file.arrayBuffer()});
+ let doc;
+ try{doc=await loadingTask.promise}catch(error){try{await loadingTask.destroy()}catch{}throw new Error("This PDF page could not be opened for zoom preview.")}
  let zoom=1.35,renderTask=null,closed=false,disposePromise=null;
  const redrawQueue=createSerialTaskQueue();
  const returnFocus=document.activeElement;
