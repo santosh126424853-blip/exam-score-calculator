@@ -1,7 +1,7 @@
 const MAX_VALUE=1e15;
 function finiteNumber(value,label){
  const n=Number(value);
- if(value===""||value===null||!Number.isFinite(n)||Math.abs(n)>MAX_VALUE)throw new Error(label+" must be a valid number.");
+ if(value===null||value===undefined||String(value).trim()===""||!Number.isFinite(n)||Math.abs(n)>MAX_VALUE)throw new Error(label+" must be a valid number.");
  return n;
 }
 export function calculatePercentage(mode,firstValue,secondValue){
@@ -17,7 +17,7 @@ export function calculatePercentage(mode,firstValue,secondValue){
   value=(second-first)/Math.abs(first)*100;label="Percentage change";
  }else throw new Error("Choose a valid calculation.");
  if(!Number.isFinite(value)||Math.abs(value)>MAX_VALUE)throw new Error("The result is outside the supported range.");
- return {value,label};
+ return {value:Object.is(value,-0)?0:value,label};
 }
 export function mountPercentageCalculator(container){
  const wrap=document.createElement("form");wrap.className="percentage-tool";wrap.noValidate=true;
