@@ -40,7 +40,7 @@ export function parseAnswerPairs(source) {
 
 export function calculateScore(candidate, official, positive = 1, negative = 0.25) {
   if (!(candidate instanceof Map) || !(official instanceof Map)) throw new TypeError("Candidate and official answers must be maps.");
-  if (!Number.isFinite(positive) || positive < 0 || !Number.isFinite(negative) || negative < 0) throw new Error("Marks must be valid non-negative numbers.");
+  if (!Number.isFinite(positive) || positive <= 0 || !Number.isFinite(negative) || negative < 0) throw new Error("Positive marks must be greater than zero and negative marks cannot be below zero.");
   const questionNumbers = [...official.keys()].sort((a,b)=>a-b);
   let correct = 0, wrong = 0, skipped = 0, correctMarks = 0, negativeMarks = 0;
   const details = [];
@@ -151,7 +151,7 @@ export function mountScoreCalculator(root) {
     run.disabled=true; run.textContent="Calculating…"; status.textContent=""; status.classList.remove("is-error"); output.replaceChildren();
     try {
       const pos=Number(positive.value), neg=Number(negative.value);
-      if(!Number.isFinite(pos)||!Number.isFinite(neg)||pos<0||neg<0) throw new Error("Enter valid non-negative marks.");
+      if(!Number.isFinite(pos)||!Number.isFinite(neg)||pos<=0||neg<0) throw new Error("Positive marks must be greater than zero; negative marks cannot be below zero.");
       let candidate, official;
       if(activeMode==="url") {
         if(!url.value.trim()) throw new Error("Enter the answer-key URL.");
