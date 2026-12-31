@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile,access} from "node:fs/promises";
+import {tools} from "../tools/catalog.js";
+
+const moduleById={
+ "score-calculator":"score-calculator.js",
+ "photo-signature-resizer":"photo-resizer.js",
+ "pdf-merger":"pdf-merger.js",
+ "pdf-compressor":"pdf-compressor.js",
+ "image-to-pdf":"image-to-pdf.js",
+ "pdf-to-jpg":"pdf-to-jpg.js",
+ "split-pdf":"split-pdf.js",
+ "image-compressor":"image-compressor.js",
+ "age-calculator":"age-calculator.js",
+ "typing-test":"typing-test.js",
+ "qr-code-generator":"qr-generator-ui.js",
+ "gst-calculator":"gst-calculator.js",
+ "emi-calculator":"emi-calculator.js",
+ "percentage-calculator":"percentage-calculator.js",
+ "word-counter":"word-counter.js"
+};
+
+test("every catalog route has a lazy-loaded tool module",async()=>{
+ const app=await readFile(new URL("../app.js",import.meta.url),"utf8");
+ for(const tool of tools){
+  assert.ok(moduleById[tool.id],"Missing module mapping for "+tool.id);
+  assert.ok(app.includes('tool.id==="'+tool.id+'"'),"Missing route handler for "+tool.id);
+  await access(new URL("../tools/"+moduleById[tool.id],import.meta.url));
+ }
+ assert.equal(Object.keys(moduleById).length,tools.length);
+});
+
+test("Cloudflare Pages rewrites direct tool URLs to the SPA entry point",async()=>{
+ const redirects=await readFile(new URL("../_redirects",import.meta.url),"utf8");
+ assert.match(redirects,/^\/\* \/index\.html 200\s*$/);
+});
+
+test("sitemap contains every tool URL and privacy policy",async()=>{
+ const sitemap=await readFile(new URL("../sitemap.xml",import.meta.url),"utf8");
+ for(const tool of tools)assert.ok(sitemap.includes("https://examgati.pages.dev"+tool.path),"Missing sitemap URL: "+tool.path);
+ assert.ok(sitemap.includes("https://examgati.pages.dev/privacy-policy"));
+});
