@@ -62,7 +62,8 @@ async function renderPdfPreviews(files,host,signal){
      renderTask=page.render({canvasContext:context,viewport});
      await renderTask.promise;
      if(signal.aborted)break;
-     const tile=document.createElement("div");tile.className="pdf-merge-page";
+     const tile=document.createElement("button");tile.type="button";tile.className="pdf-merge-page";tile.setAttribute("aria-label","Open "+item.fileName+" page "+item.page+" zoomed");
+     tile.addEventListener("click",()=>openMergePageZoom(files.find(file=>file.name===item.fileName)||files[0],item.page).catch(()=>{status.textContent="Could not open the zoomed page preview."}));
      const label=document.createElement("span");label.textContent=item.fileName+" · Page "+item.page;
      tile.append(canvas,label);host.append(tile);
     }finally{page?.cleanup?.()}
@@ -74,6 +75,39 @@ async function renderPdfPreviews(files,host,signal){
  }finally{
   await Promise.allSettled(documents.map(doc=>doc.destroy()));
  }
+}
+let activeMergeZoom=null;
+async function openMergePageZoom(file,pageNumber){
+ activeMergeZoom?.();
+ const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
+ GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
+ const doc=await getDocument({data:await file.arrayBuffer()}).promise;
+ let zoom=1.35,renderTask=null,closed=false;
+ const overlay=document.createElement("div");overlay.className="split-pdf-zoom-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Zoomed PDF page "+pageNumber);
+ const panel=document.createElement("div");panel.className="split-pdf-zoom-panel";
+ const heading=document.createElement("strong");heading.textContent=file.name+" · Page "+pageNumber;
+ const controls=document.createElement("div");controls.className="split-pdf-zoom-controls";
+ const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.setAttribute("aria-label","Zoom out");
+ const plus=document.createElement("button");plus.type="button";plus.textContent="+";plus.setAttribute("aria-label","Zoom in");
+ const close=document.createElement("button");close.type="button";close.textContent="Close";close.setAttribute("aria-label","Close zoom view");
+ const stage=document.createElement("div");stage.className="split-pdf-zoom-stage";
+ const canvas=document.createElement("canvas");stage.append(canvas);
+ controls.append(minus,plus,close);panel.append(heading,controls,stage);overlay.append(panel);document.body.append(overlay);
+ async function dispose(){if(closed)return;closed=true;renderTask?.cancel?.();overlay.remove();if(activeMergeZoom===dispose)activeMergeZoom=null;await doc.destroy()}
+ activeMergeZoom=dispose;close.addEventListener("click",dispose);overlay.addEventListener("click",event=>{if(event.target===overlay)dispose()});
+ async function redraw(){
+  renderTask?.cancel?.();
+  try{
+   const page=await doc.getPage(pageNumber);if(closed){page.cleanup();return}
+   const viewport=page.getViewport({scale:zoom});canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+   const context=canvas.getContext("2d",{alpha:false});renderTask=page.render({canvasContext:context,viewport});
+   await renderTask.promise;page.cleanup();
+  }catch(error){if(error?.name!=="RenderingCancelledException"&&!closed)heading.textContent="Unable to display this page."}
+ }
+ minus.addEventListener("click",()=>{zoom=Math.max(.5,zoom-.25);redraw()});
+ plus.addEventListener("click",()=>{zoom=Math.min(4,zoom+.25);redraw()});
+ overlay.addEventListener("keydown",event=>{if(event.key==="Escape")dispose()});
+ await redraw();close.focus();
 }
 export function mountPdfMerger(container){
  const root=document.createElement("section");root.className="pdf-merger";
@@ -139,6 +173,6 @@ export function mountPdfMerger(container){
   finally{cancel.hidden=true;merge.disabled=files.length<2}
  });
  download.addEventListener("click",()=>{if(result)downloadBlob(result,"examgati-merged.pdf")});
- const cleanup=()=>{controller?.abort();previewController?.abort();revision++;clearResult();files=[]};
+ const cleanup=()=>{controller?.abort();previewController?.abort();activeMergeZoom?.();revision++;clearResult();files=[]};
  return cleanup;
 }
