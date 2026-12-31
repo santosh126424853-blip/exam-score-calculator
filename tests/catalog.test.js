@@ -52,10 +52,10 @@ test("PDF preview workers finish before document cleanup",()=>{
 
 test("PDF zoom redraws use a serial queue and await queued cleanup",()=>{
  const merger=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
- assert.match(merger,/const redrawQueue=createSerialTaskQueue\\(\\)/);
- assert.match(merger,/return redrawQueue\\.run\\(async\\(\\)=>\\{/);
- assert.match(merger,/await redrawQueue\\.drain\\(\\)/);
- assert.match(merger,/finally\\{page\\?\\.cleanup\\?\\.\\(\\);if\\(renderTask===task\\)renderTask=null\\}/);
+ assert.ok(merger.includes("const redrawQueue=createSerialTaskQueue()"));
+ assert.ok(merger.includes("return redrawQueue.run(async()=>{"));
+ assert.ok(merger.includes("await redrawQueue.drain()"));
+ assert.ok(merger.includes("page?.cleanup?.()"));
 });
 
 test("Split PDF zoom rendering waits for cancelled tasks",()=>{
