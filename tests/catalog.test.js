@@ -43,3 +43,9 @@ test("lazy-loaded tools mount only for the latest active route",()=>{
  assert.equal((app.match(/thisRoute===routeVersion/g)||[]).length,15);
  assert.doesNotMatch(app,/currentRoute/);
 });
+
+test("PDF preview workers finish before document cleanup",()=>{
+ const merger=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
+ assert.match(merger,/Promise\.allSettled\(Array\.from\(\{length:Math\.min\(PDF_MERGER_LIMITS\.previewWorkers,queue\.length\)\},worker\)\)/);
+ assert.match(merger,/const failedWorker=workerResults\.find\(result=>result\.status==="rejected"\)/);
+});
