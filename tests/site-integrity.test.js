@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {tools} from "../tools/catalog.js";
+
+const read=path=>readFile(new URL("../"+path,import.meta.url),"utf8");
+
+test("every tool route has a lazy-loaded implementation in the app router",async()=>{
+ const app=await read("app.js");
+ const missing=tools.filter(tool=>!app.includes('tool.id==="'+tool.id+'"'));
+ assert.deepEqual(missing.map(tool=>tool.id),[]);
+});
+
+test("every tool module referenced by the app exists",async()=>{
+ const app=await read("app.js");
+ const modules=[...app.matchAll(/import\("\.\/tools\/([^"]+\.js)"\)/g)].map(match=>match[1]);
+ assert.ok(modules.length>=tools.length);
+ for(const module of modules)await read("tools/"+module);
+});
+
+test("sitemap includes the homepage, every tool and the privacy policy",async()=>{
+ const sitemap=await read("sitemap.xml");
+ const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]);
+ const expected=["https://examgati.pages.dev/",...tools.map(tool=>"https://examgati.pages.dev"+tool.path),"https://examgati.pages.dev/privacy-policy"];
+ for(const url of expected)assert.ok(urls.includes(url),"Missing sitemap URL: "+url);
+ assert.equal(new Set(urls).size,urls.length,"Sitemap must not contain duplicate URLs");
+});
+
+test("robots.txt points crawlers to the published sitemap",async()=>{
+ const robots=await read("robots.txt");
+ assert.match(robots,/User-agent:\s*\*/);
+ assert.match(robots,/Sitemap:\s*https:\/\/examgati\.pages\.dev\/sitemap\.xml/);
+});
+
+test("homepage does not load third-party font stylesheets",async()=>{
+ const html=await read("index.html");
+ assert.doesNotMatch(html,/fonts\.googleapis\.com|fonts\.gstatic\.com/);
+});
