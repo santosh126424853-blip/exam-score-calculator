@@ -9,7 +9,8 @@ const filters=document.querySelector("#tool-filter-row");
 const menu=document.querySelector("#category-menu");
 const menuContent=document.querySelector("#category-menu-content");
 const mobileNav=document.querySelector("#mobile-nav");
-let activeCategory="all";\nlet activeToolCleanup=null;
+let activeCategory="all";
+let activeToolCleanup=null;
 
 function card(tool){
  const a=document.createElement("a"); a.className="tool-card"; a.href=tool.path; a.dataset.route=tool.path;
