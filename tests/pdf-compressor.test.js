@@ -1,0 +1,22 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {PDF_COMPRESSOR_LIMITS,calculateRenderScale} from "../tools/pdf-compressor.js";
+
+test("PDF compressor resource limits are bounded",()=>{
+ assert.equal(PDF_COMPRESSOR_LIMITS.maxBytes,80*1024*1024);
+ assert.equal(PDF_COMPRESSOR_LIMITS.maxPages,100);
+ assert.equal(PDF_COMPRESSOR_LIMITS.maxPagePixels,9_000_000);
+ assert.equal(PDF_COMPRESSOR_LIMITS.maxTotalPixels,80_000_000);
+});
+test("render scale preserves full size for modest pages",()=>{
+ assert.equal(calculateRenderScale(800,1000),2);
+});
+test("render scale reduces very large pages under the pixel ceiling",()=>{
+ const scale=calculateRenderScale(10000,10000);
+ assert.ok(scale>0&&scale<1);
+ assert.ok(Math.ceil(10000*scale)**2<=9_000_000);
+});
+test("render scale rejects invalid page dimensions",()=>{
+ assert.throws(()=>calculateRenderScale(0,100),RangeError);
+ assert.throws(()=>calculateRenderScale(NaN,100),RangeError);
+});
