@@ -55,3 +55,10 @@ test("PDF zoom redraws are serialized and always clean up their page",()=>{
  assert.match(merger,/const previous=renderTask;\s*if\(previous\)\{previous\.cancel\?\.\(\);try\{await previous\.promise\}catch\{\}/);
  assert.match(merger,/finally\{page\?\.cleanup\?\.\(\);if\(renderTask===task\)renderTask=null\}/);
 });
+
+test("Split PDF zoom rendering waits for cancelled tasks",()=>{
+ const split=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");
+ assert.match(split,/async function openSplitPageZoom\(doc,pageNumber\)/);
+ assert.match(split,/const version=\+\+renderVersion,previous=renderTask;\s*if\(previous\)\{previous\.cancel\?\.\(\);try\{await previous\.promise\}catch\{\}/);
+ assert.match(split,/async function dispose\(\)\{\s*if\(closed\)return;closed=true;renderVersion\+\+;\s*const previous=renderTask;previous\?\.cancel\?\.\(\);\s*if\(previous\)\{try\{await previous\.promise\}catch\{\}/);
+});
