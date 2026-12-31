@@ -1,7 +1,5 @@
 const MAX_URL_BYTES = 15 * 1024 * 1024;
 const MAX_TEXT_BYTES = 20 * 1024 * 1024;
-const MAX_PDF_BYTES = 50 * 1024 * 1024;
-const MAX_PDF_PAGES = 200;
 const MAX_DETAIL_ROWS = 500;
 
 export function parseAnswerPairs(source) {
@@ -118,7 +116,7 @@ export function mountScoreCalculator(root) {
   const urlPanel = makePanel("url");
   const url = input("url", ""); url.placeholder = "https://example.com/answer-key"; url.autocomplete = "url";
   urlPanel.append(field("Answer key link",url));
-  const urlCandidate = makeFileInput(".html,.htm,.txt,.pdf,text/html,text/plain,application/pdf");
+  const urlCandidate = makeFileInput(".html,.htm,.txt,text/html,text/plain");
   urlPanel.append(field("Your response / attempted answers (HTML or TXT)",urlCandidate));
   const filePanel = makePanel("files");
   const officialFile = makeFileInput(".html,.htm,.txt,.pdf,text/html,text/plain,application/pdf");
@@ -143,7 +141,7 @@ export function mountScoreCalculator(root) {
   }
   modeRow.addEventListener("click",e=>{const button=e.target.closest("button[data-mode]");if(button)setMode(button.dataset.mode)});
   run.addEventListener("click",async()=>{
-    run.disabled=true; run.textContent="Calculating…"; status.textContent=""; output.replaceChildren();
+    run.disabled=true; run.textContent="Calculating…"; status.textContent=""; status.classList.remove("is-error"); output.replaceChildren();
     try {
       const pos=Number(positive.value), neg=Number(negative.value);
       if(!Number.isFinite(pos)||!Number.isFinite(neg)||pos<0||neg<0) throw new Error("Enter valid non-negative marks.");
