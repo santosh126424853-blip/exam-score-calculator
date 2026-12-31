@@ -75,7 +75,7 @@ async function renderSplitPagePreviews(file,host,signal){
 let activeSplitZoom=null;
 function openSplitPageZoom(doc,pageNumber){
  activeSplitZoom?.();
- let zoom=1.35,renderTask=null,currentPage=null;
+ let zoom=1.35,renderTask=null,currentPage=null,closed=false,renderVersion=0;
  const overlay=document.createElement("div");overlay.className="split-pdf-zoom-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Zoomed PDF page "+pageNumber);
  const panel=document.createElement("div");panel.className="split-pdf-zoom-panel";
  const heading=document.createElement("strong");heading.textContent="Page "+pageNumber;
@@ -86,21 +86,30 @@ function openSplitPageZoom(doc,pageNumber){
  const stage=document.createElement("div");stage.className="split-pdf-zoom-stage";
  const canvas=document.createElement("canvas");stage.append(canvas);
  controls.append(minus,plus,close);panel.append(heading,controls,stage);overlay.append(panel);document.body.append(overlay);
- function dispose(){renderTask?.cancel?.();overlay.remove();if(activeSplitZoom===dispose)activeSplitZoom=null}
+ function dispose(){
+  if(closed)return;closed=true;renderVersion++;renderTask?.cancel?.();currentPage?.cleanup?.();currentPage=null;
+  overlay.remove();if(activeSplitZoom===dispose)activeSplitZoom=null;
+ }
  activeSplitZoom=dispose;close.addEventListener("click",dispose);overlay.addEventListener("click",event=>{if(event.target===overlay)dispose()});
- function redraw(){
-  renderTask?.cancel?.();
-  doc.getPage(pageNumber).then(page=>{
+ async function redraw(){
+  const version=++renderVersion;renderTask?.cancel?.();currentPage?.cleanup?.();currentPage=null;
+  try{
+   const page=await doc.getPage(pageNumber);
+   if(closed||version!==renderVersion){page.cleanup();return}
    currentPage=page;const viewport=page.getViewport({scale:zoom});
    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
    const context=canvas.getContext("2d",{alpha:false});
-   renderTask=page.render({canvasContext:context,viewport});
-   return renderTask.promise.catch(error=>{if(error?.name!=="RenderingCancelledException")throw error});
-  }).catch(()=>{});
+   if(!context)throw new Error("Canvas is not available.");
+   const task=page.render({canvasContext:context,viewport});renderTask=task;
+   await task.promise;
+   if(version===renderVersion){page.cleanup();if(currentPage===page)currentPage=null;renderTask=null}
+  }catch(error){
+   if(error?.name!=="RenderingCancelledException"&&!closed&&version===renderVersion)heading.textContent="Unable to display this page.";
+  }
  }
  minus.addEventListener("click",()=>{zoom=Math.max(.5,zoom-.25);redraw()});
  plus.addEventListener("click",()=>{zoom=Math.min(4,zoom+.25);redraw()});
- overlay.addEventListener("keydown",event=>{if(event.key==="Escape")dispose()});
+ overlay.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();dispose()}});
  redraw();close.focus();
 }
 export function mountSplitPdf(container){
