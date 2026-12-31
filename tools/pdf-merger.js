@@ -78,12 +78,13 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
      const controls=document.createElement("div");controls.className="pdf-merge-page-controls";
      const up=document.createElement("button");up.type="button";up.textContent="← Move";up.setAttribute("aria-label","Move "+item.fileName+" page "+item.page+" earlier");
      const down=document.createElement("button");down.type="button";down.textContent="Move →";down.setAttribute("aria-label","Move "+item.fileName+" page "+item.page+" later");
-     const move=step=>{const siblings=Array.from(host.children),from=siblings.indexOf(tile),to=Math.max(0,Math.min(siblings.length-1,from+step));if(to===from)return;if(step<0)host.insertBefore(tile,siblings[to]);else host.insertBefore(tile,siblings[to]?.nextSibling||null);onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey));up.disabled=to===0;down.disabled=to===siblings.length-1};
+     const syncMoveControls=()=>Array.from(host.children).forEach((el,index)=>{const buttons=el.querySelectorAll(".pdf-merge-page-controls button");if(buttons.length===2){buttons[0].disabled=index===0;buttons[1].disabled=index===host.children.length-1}});
+     const move=step=>{const siblings=Array.from(host.children),from=siblings.indexOf(tile),to=Math.max(0,Math.min(siblings.length-1,from+step));if(to===from)return;if(step<0)host.insertBefore(tile,siblings[to]);else host.insertBefore(tile,siblings[to]?.nextSibling||null);syncMoveControls();onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey))};
      up.addEventListener("click",()=>move(-1));down.addEventListener("click",()=>move(1));controls.append(up,down);tile.append(open,controls);tile.draggable=true;
      tile.addEventListener("dragstart",event=>{event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",tile.dataset.pageKey);tile.classList.add("is-dragging")});
      tile.addEventListener("dragend",()=>tile.classList.remove("is-dragging"));
      tile.addEventListener("dragover",event=>event.preventDefault());
-     tile.addEventListener("drop",event=>{event.preventDefault();const from=event.dataTransfer.getData("text/plain"),to=tile.dataset.pageKey;if(!from||from===to)return;const source=Array.from(host.children).find(el=>el.dataset.pageKey===from);if(source){const rect=tile.getBoundingClientRect();host.insertBefore(source,event.clientX>rect.left+rect.width/2?tile.nextSibling:tile);onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey))}});
+     tile.addEventListener("drop",event=>{event.preventDefault();const from=event.dataTransfer.getData("text/plain"),to=tile.dataset.pageKey;if(!from||from===to)return;const source=Array.from(host.children).find(el=>el.dataset.pageKey===from);if(source){const rect=tile.getBoundingClientRect();host.insertBefore(source,event.clientX>rect.left+rect.width/2?tile.nextSibling:tile);syncMoveControls();onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey))}});
      tiles[itemIndex]=tile;
     }finally{page?.cleanup?.()}
    }
@@ -102,7 +103,7 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
 }
 let activeMergeZoom=null;
 async function openMergePageZoom(file,pageNumber){
- activeMergeZoom?.();
+ await activeMergeZoom?.();
  const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
  const doc=await getDocument({data:await file.arrayBuffer()}).promise;
@@ -117,7 +118,13 @@ async function openMergePageZoom(file,pageNumber){
  const stage=document.createElement("div");stage.className="split-pdf-zoom-stage";
  const canvas=document.createElement("canvas");stage.append(canvas);
  controls.append(minus,plus,close);panel.append(heading,controls,stage);overlay.append(panel);document.body.append(overlay);
- async function dispose(){if(closed)return;closed=true;renderTask?.cancel?.();overlay.remove();if(activeMergeZoom===dispose)activeMergeZoom=null;await doc.destroy()}
+ async function dispose(){
+  if(closed)return;closed=true;
+  const previous=renderTask;previous?.cancel?.();
+  if(previous){try{await previous.promise}catch{}}
+  overlay.remove();if(activeMergeZoom===dispose)activeMergeZoom=null;
+  await doc.destroy();
+ }
  activeMergeZoom=dispose;close.addEventListener("click",dispose);overlay.addEventListener("click",event=>{if(event.target===overlay)dispose()});
  async function redraw(){
   const previous=renderTask;
