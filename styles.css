@@ -33,3 +33,30 @@
 .typing-stat span{font-size:10px;color:#77849a}
 .typing-stat strong{font:800 19px "Plus Jakarta Sans",sans-serif;color:#2448c9}
 @media(max-width:520px){.typing-prompt{font-size:13px;padding:15px}.typing-results{grid-template-columns:1fr 1fr}.typing-stat:last-child{grid-column:1/-1}.typing-clock{margin-left:0}}
+
+/* Score Calculator */
+.score-calculator{display:grid;gap:18px}
+.score-help{margin:0;color:#6d7890;font-size:12px;line-height:1.65}
+.score-mode-row{display:flex;gap:8px;flex-wrap:wrap}
+.score-mode{border:1px solid #dfe5ef;border-radius:9px;padding:10px 14px;background:#fff;color:#53617a;font-size:12px;font-weight:700}
+.score-mode.is-active{background:#edf2ff;border-color:#cbd8ff;color:#315ce8}
+.score-panel{display:grid;gap:13px;padding:16px;border:1px solid #e9edf5;border-radius:12px;background:#fbfcff}
+.score-panel[hidden]{display:none}
+.score-field{display:grid;gap:7px;min-width:0;color:#344158;font-size:12px;font-weight:700}
+.score-field input{width:100%;min-width:0;height:43px;border:1px solid #dce3ee;border-radius:9px;padding:0 12px;background:#fff;color:#24324a;font:500 13px "DM Sans",sans-serif}
+.score-field input:focus{outline:0;border-color:#7895f5;box-shadow:0 0 0 3px #315ce81c}
+.score-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.score-calculator>.primary-button{justify-self:start}
+.score-status{font-size:12px;color:#c43c4b;line-height:1.5}
+.score-status:empty{display:none}
+.score-results{display:grid;gap:12px}
+.score-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.score-metric{display:grid;gap:6px;min-width:0;padding:12px;background:#f2f5fc;border:1px solid #e6ebf5;border-radius:10px}
+.score-metric span{font-size:10px;color:#77849a}
+.score-metric strong{font:800 18px "Plus Jakarta Sans",sans-serif;color:#233b79;overflow-wrap:anywhere}
+.score-detail-table{width:100%;border-collapse:collapse;font-size:12px}
+.score-detail-table th,.score-detail-table td{padding:9px 10px;text-align:left;border-bottom:1px solid #edf0f5}
+.score-detail-table th{background:#f7f9fc;color:#58657b;font-weight:700}
+.score-detail-table td{color:#344158}
+.score-detail-table tbody tr:last-child td{border-bottom:0}
+@media(max-width:650px){.score-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.score-metric:last-child{grid-column:1/-1}.score-settings{grid-template-columns:1fr}.score-detail-table{font-size:10px}.score-detail-table th,.score-detail-table td{padding:8px 5px}}
