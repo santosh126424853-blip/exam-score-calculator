@@ -15,10 +15,15 @@ export function parseAnswerPairs(source) {
     else answers.set(number, answer);
   };
 
-  // Common answer-key labels used by exam portals, including Digialm-style pages.
-  const labelled = /(?:Question\s*(?:No\.?|Number)?\s*[:#-]?\s*|Q\s*[:#-]?\s*)(\d+)\b([\s\S]{0,180}?)(?:Correct\s+Answer|Right\s+Answer|Your\s+Answer|Candidate\s+Answer|Marked\s+Answer|Selected\s+Option|Chosen\s+Option|Ans(?:wer)?)\s*[:=-]\s*([A-H]|TRUE|FALSE|[1-8])\b/gi;
-  for (const match of source.matchAll(labelled)) {
-    if (!/(?:Question\s*(?:No\.?|Number)?|Q\s*[:#-])\s*\d+/i.test(match[2])) put(match[1], match[3]);
+  // Split labelled question blocks first so a later question's answer can never leak backward.
+  const questionStart = /(?:Question\s*(?:No\.?|Number)?\s*[:#-]?\s*|Q\s*[:#-]?\s*)(\d+)\b/gi;
+  const starts = [...source.matchAll(questionStart)];
+  for (let i = 0; i < starts.length; i++) {
+    const current = starts[i];
+    const blockEnd = starts[i + 1]?.index ?? source.length;
+    const questionBlock = source.slice(current.index, blockEnd);
+    const answerMatch = questionBlock.match(/(?:Correct\s+Answer|Right\s+Answer|Your\s+Answer|Candidate\s+Answer|Marked\s+Answer|Selected\s+Option|Chosen\s+Option|Ans(?:wer)?)\s*[:=-]\s*([A-H]|TRUE|FALSE|[1-8])\b/i);
+    if (answerMatch) put(current[1], answerMatch[1]);
   }
 
   // Plain text lists: 1. A, Q2: B, 3) C, or 4 - D.
