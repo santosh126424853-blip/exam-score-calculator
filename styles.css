@@ -144,3 +144,22 @@
 .photo-error{margin:0;color:#c43c4b;font-size:12px;line-height:1.5}
 .photo-error:empty{display:none}
 @media(max-width:560px){.photo-fields{grid-template-columns:1fr}.photo-upload{align-items:flex-start;flex-direction:column;gap:10px}.photo-upload input{max-width:100%;margin:0}.photo-preview{min-height:125px}}
+
+
+/* Image Compressor */
+.image-compressor{display:grid;gap:14px;max-width:100%}
+.image-compressor-upload{display:flex;align-items:center;justify-content:center;min-height:76px;padding:15px;border:1.5px dashed #bdc9df;border-radius:12px;background:#f8faff;color:#315ce8;font-size:13px;font-weight:750;cursor:pointer}
+.image-compressor-upload input{max-width:65%;margin-left:12px;color:#53617a;font-size:11px}
+.image-compressor-note,.image-compressor-status{margin:0;color:#71809b;font-size:12px;line-height:1.55}
+.image-compressor-preview{display:grid;place-items:center;min-height:140px;max-height:340px;overflow:hidden;padding:12px;border:1px solid #e4eaf3;border-radius:12px;background:#f7f9fc}
+.image-compressor-preview img{display:block;max-width:100%;max-height:315px;object-fit:contain}
+.image-compressor-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.image-compressor-field{display:grid;gap:7px;min-width:0;color:#344158;font-size:12px;font-weight:700}
+.image-compressor-field input:not([type=range]),.image-compressor-field select{width:100%;min-width:0;height:42px;border:1px solid #dce3ee;border-radius:9px;padding:0 11px;background:#fff;color:#24324a;font:500 13px "DM Sans",sans-serif}
+.image-compressor-field input[type=range]{width:100%;accent-color:#315ce8}
+.image-compressor-field output{color:#315ce8;font-variant-numeric:tabular-nums}
+.image-compressor>.primary-button,.image-compressor>.secondary-button{justify-self:start}
+.image-compressor button:disabled{opacity:.5;cursor:not-allowed}
+.image-compressor-error{margin:0;color:#c43c4b;font-size:12px;line-height:1.5}
+.image-compressor-error:empty{display:none}
+@media(max-width:560px){.image-compressor-controls{grid-template-columns:1fr}.image-compressor-upload{align-items:flex-start;flex-direction:column;gap:10px}.image-compressor-upload input{max-width:100%;margin:0}.image-compressor-preview{min-height:120px}}
