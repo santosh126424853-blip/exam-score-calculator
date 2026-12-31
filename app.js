@@ -76,6 +76,8 @@ function renderRoute(path){
   import("./tools/image-compressor.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountImageCompressor(workspace)}).catch(showError);
  }else if(tool.id==="pdf-merger"){
   import("./tools/pdf-merger.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountPdfMerger(workspace)}).catch(showError);
+ }else if(tool.id==="pdf-compressor"){
+  import("./tools/pdf-compressor.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountPdfCompressor(workspace)}).catch(showError);
  }else{
   const note=document.createElement("div");note.className="tool-note";note.textContent="This tool is being built on the new ExamGati processing engine. It will be marked ready only after functionality and edge-case tests pass.";workspace.append(note);
  }
