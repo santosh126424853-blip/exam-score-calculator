@@ -5,6 +5,13 @@ export const PDF_MERGER_LIMITS=Object.freeze({maxFiles:30,maxBytes:100*1024*1024
 export function validatePdfSelection(fileList){
  return validateFiles(fileList,{accept:["application/pdf",".pdf"],maxCount:PDF_MERGER_LIMITS.maxFiles,maxBytes:PDF_MERGER_LIMITS.maxBytes});
 }
+export function createSerialTaskQueue(){
+ let pending=Promise.resolve();
+ return {
+  run(task){const next=pending.then(task,task);pending=next.catch(()=>{});return next},
+  drain(){return pending}
+ };
+}
 export function reorderItems(items,fromIndex,toIndex){
  const list=Array.from(items||[]);
  if(!Number.isInteger(fromIndex)||!Number.isInteger(toIndex)||fromIndex<0||toIndex<0||fromIndex>=list.length||toIndex>=list.length)throw new RangeError("Invalid reorder position.");
@@ -115,6 +122,7 @@ async function openMergePageZoom(file,pageNumber){
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
  const doc=await getDocument({data:await file.arrayBuffer()}).promise;
  let zoom=1.35,renderTask=null,closed=false,disposePromise=null;
+ const redrawQueue=createSerialTaskQueue();
  const overlay=document.createElement("div");overlay.className="split-pdf-zoom-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Zoomed PDF page "+pageNumber);
  const panel=document.createElement("div");panel.className="split-pdf-zoom-panel";
  const heading=document.createElement("strong");heading.textContent=file.name+" · Page "+pageNumber;
@@ -131,24 +139,25 @@ async function openMergePageZoom(file,pageNumber){
   const previous=renderTask;previous?.cancel?.();
   disposePromise=(async()=>{
    if(previous){try{await previous.promise}catch{}}
+   await redrawQueue.drain();
    overlay.remove();if(activeMergeZoom===dispose)activeMergeZoom=null;
    await doc.destroy();
   })();
   return disposePromise;
  }
  activeMergeZoom=dispose;close.addEventListener("click",dispose);overlay.addEventListener("click",event=>{if(event.target===overlay)dispose()});
- async function redraw(){
-  const previous=renderTask;
-  if(previous){previous.cancel?.();try{await previous.promise}catch{}if(renderTask===previous)renderTask=null}
-  if(closed)return;
-  let page=null,task=null;
-  try{
-   page=await doc.getPage(pageNumber);if(closed)return;
-   const viewport=page.getViewport({scale:zoom});canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-   const context=canvas.getContext("2d",{alpha:false});task=page.render({canvasContext:context,viewport});renderTask=task;
-   await task.promise;
-  }catch(error){if(error?.name!=="RenderingCancelledException"&&!closed)heading.textContent="Unable to display this page."}
-  finally{page?.cleanup?.();if(renderTask===task)renderTask=null}
+ function redraw(){
+  return redrawQueue.run(async()=>{
+   if(closed)return;
+   let page=null,task=null;
+   try{
+    page=await doc.getPage(pageNumber);if(closed)return;
+    const viewport=page.getViewport({scale:zoom});canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    const context=canvas.getContext("2d",{alpha:false});task=page.render({canvasContext:context,viewport});renderTask=task;
+    await task.promise;
+   }catch(error){if(error?.name!=="RenderingCancelledException"&&!closed)heading.textContent="Unable to display this page."}
+   finally{page?.cleanup?.();if(renderTask===task)renderTask=null}
+  });
  }
  minus.addEventListener("click",()=>{zoom=Math.max(.5,zoom-.25);redraw()});
  plus.addEventListener("click",()=>{zoom=Math.min(4,zoom+.25);redraw()});
