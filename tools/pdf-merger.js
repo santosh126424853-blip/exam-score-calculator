@@ -37,6 +37,7 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
  const documents=[];
  const queue=[];
+ const tiles=[];
  try{
   for(let fileIndex=0;fileIndex<files.length;fileIndex++){
    const file=files[fileIndex];checkAbort(signal);
@@ -49,7 +50,7 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
   let cursor=0;
   async function worker(){
    while(cursor<queue.length&&!signal.aborted){
-    const item=queue[cursor++];let page,renderTask;
+    const itemIndex=cursor++;const item=queue[itemIndex];let page,renderTask;
     try{
      page=await item.doc.getPage(item.page);
      const viewport=page.getViewport({scale:0.22});
@@ -59,19 +60,20 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
      await renderTask.promise;
      if(signal.aborted)break;
      const tile=document.createElement("button");tile.type="button";tile.className="pdf-merge-page";tile.setAttribute("aria-label","Open "+item.fileName+" page "+item.page+" zoomed");tile.draggable=true;tile.dataset.pageKey=item.fileIndex+":"+item.page;
-     tile.addEventListener("click",()=>openMergePageZoom(item.file,item.page).catch(()=>{status.textContent="Could not open the zoomed page preview."}));
+     tile.addEventListener("click",()=>openMergePageZoom(item.file,item.page).catch(()=>{onPageOrder?.(null,"Could not open the zoomed page preview.")}));
      const label=document.createElement("span");label.textContent=item.fileName+" · Page "+item.page;
      tile.append(canvas,label);
      tile.addEventListener("dragstart",event=>{event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",tile.dataset.pageKey);tile.classList.add("is-dragging")});
      tile.addEventListener("dragend",()=>tile.classList.remove("is-dragging"));
      tile.addEventListener("dragover",event=>event.preventDefault());
      tile.addEventListener("drop",event=>{event.preventDefault();const from=event.dataTransfer.getData("text/plain"),to=tile.dataset.pageKey;if(!from||from===to)return;const source=Array.from(host.children).find(el=>el.dataset.pageKey===from);if(source){const rect=tile.getBoundingClientRect();host.insertBefore(source,event.clientX>rect.left+rect.width/2?tile.nextSibling:tile);onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey))}});
-     host.append(tile);
+     tiles[itemIndex]=tile;
     }finally{page?.cleanup?.()}
    }
   }
   await Promise.all(Array.from({length:Math.min(PDF_MERGER_LIMITS.previewWorkers,queue.length)},worker));
   checkAbort(signal);
+  for(const tile of tiles)if(tile)host.append(tile);
   return queue.length;
  }finally{
   await Promise.allSettled(documents.map(doc=>doc.destroy()));
@@ -150,11 +152,11 @@ export function mountPdfMerger(container){
   });
   merge.disabled=files.length<2;
  }
- function moveFile(from,to){if(to<0||to>=files.length||from===to)return;files=reorderItems(files,from,to);clearResult();drawList();renderPreviews()}
+ function moveFile(from,to){if(to<0||to>=files.length||from===to)return;files=reorderItems(files,from,to);pageOrder=[];clearResult();drawList();renderPreviews()}
  function renderPreviews(){
   const current=++revision;previewController?.abort();previewController=new AbortController();previews.replaceChildren();if(!files.length)return;
   status.textContent="Preparing page previews…";
-  renderPdfPreviews(files,previews,previewController.signal,order=>{pageOrder=order;clearResult();status.textContent="Page order updated. Merge again to apply it."}).then(count=>{if(current===revision)status.textContent=count+" page preview"+(count===1?"":"s")+" ready"+(count===PDF_MERGER_LIMITS.previewPages?" · Preview limited to first 100 pages":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted){previews.replaceChildren();status.textContent="Page previews unavailable for one or more files. You can still merge them."}});
+  renderPdfPreviews(files,previews,previewController.signal,(order,message)=>{if(message){status.textContent=message;return}pageOrder=order;clearResult();status.textContent="Page order updated. Merge again to apply it."}).then(count=>{if(current===revision)status.textContent=count+" page preview"+(count===1?"":"s")+" ready"+(count===PDF_MERGER_LIMITS.previewPages?" · Preview limited to first 100 pages":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted){previews.replaceChildren();status.textContent="Page previews unavailable for one or more files. You can still merge them."}});
  }
  function acceptSelection(input){
   previewController?.abort();revision++;pageOrder=[];clearResult();error.textContent="";
