@@ -10,6 +10,14 @@ export function reorderItems(items,fromIndex,toIndex){
  if(!Number.isInteger(fromIndex)||!Number.isInteger(toIndex)||fromIndex<0||toIndex<0||fromIndex>=list.length||toIndex>=list.length)throw new RangeError("Invalid reorder position.");
  const [item]=list.splice(fromIndex,1);list.splice(toIndex,0,item);return list;
 }
+export function sortPageReferences(pageReferences,pageOrder=[]){
+ const rank=new Map(Array.from(pageOrder,(key,index)=>[key,index]));
+ return Array.from(pageReferences).sort((a,b)=>{
+  const ar=rank.has(a.key)?rank.get(a.key):Number.MAX_SAFE_INTEGER;
+  const br=rank.has(b.key)?rank.get(b.key):Number.MAX_SAFE_INTEGER;
+  return ar-br||a.fileIndex-b.fileIndex||a.page-b.page;
+ });
+}
 function checkAbort(signal){if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError")}
 export async function mergePdfFiles(files,{signal,pageOrder=[]}={}){
  const selected=Array.from(files||[]);
@@ -26,9 +34,8 @@ export async function mergePdfFiles(files,{signal,pageOrder=[]}={}){
    pageCount+=source.getPageCount();if(pageCount>PDF_MERGER_LIMITS.maxPages)throw new RangeError("The combined PDF must contain no more than 500 pages.");sources.push(source);
   }
   const all=[];sources.forEach((source,fileIndex)=>{for(let page=1;page<=source.getPageCount();page++)all.push({key:fileIndex+":"+page,fileIndex,page})});
-  const rank=new Map(Array.from(pageOrder,(key,index)=>[key,index]));
-  all.sort((a,b)=>{const ar=rank.has(a.key)?rank.get(a.key):Number.MAX_SAFE_INTEGER,br=rank.has(b.key)?rank.get(b.key):Number.MAX_SAFE_INTEGER;return ar-br||a.fileIndex-b.fileIndex||a.page-b.page});
-  for(const item of all){checkAbort(signal);const copied=await output.copyPages(sources[item.fileIndex],[item.page-1]);output.addPage(copied[0])}
+  const orderedPages=sortPageReferences(all,pageOrder);
+  for(const item of orderedPages){checkAbort(signal);const copied=await output.copyPages(sources[item.fileIndex],[item.page-1]);output.addPage(copied[0])}
   checkAbort(signal);const bytes=await output.save({useObjectStreams:true});checkAbort(signal);return new Blob([bytes],{type:"application/pdf"});
  }finally{sources.length=0}
 }
@@ -120,7 +127,7 @@ export function mountPdfMerger(container){
  const picker=document.createElement("input");picker.type="file";picker.accept="application/pdf,.pdf";picker.multiple=true;
  drop.append(dropTitle,dropHint,picker);
  const list=document.createElement("ol");list.className="pdf-merge-list";list.setAttribute("aria-label","PDF file order");
- const previewTitle=document.createElement("h2");previewTitle.className="pdf-merge-preview-title";previewTitle.textContent="Page preview";
+ const previewTitle=document.createElement("h2");previewTitle.className="pdf-merge-preview-title";previewTitle.textContent="Page preview · Drag pages to reorder · Click to zoom";
  const previews=document.createElement("div");previews.className="pdf-merge-previews";
  const actions=document.createElement("div");actions.className="pdf-merge-actions";
  const merge=document.createElement("button");merge.type="button";merge.className="primary-button";merge.textContent="Merge PDFs";merge.disabled=true;
