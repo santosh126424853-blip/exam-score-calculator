@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {PDF_TO_JPG_LIMITS,parsePageSelection,calculateJpgScale,crc32,createStoredZip} from "../tools/pdf-to-jpg.js";
+
+test("PDF to JPG limits are explicit",()=>{
+ assert.equal(PDF_TO_JPG_LIMITS.maxBytes,50*1024*1024);
+ assert.equal(PDF_TO_JPG_LIMITS.maxPages,100);
+ assert.equal(PDF_TO_JPG_LIMITS.maxPagePixels,16_000_000);
+ assert.equal(PDF_TO_JPG_LIMITS.maxTotalPixels,80_000_000);
+});
+test("page selection expands ranges and deduplicates pages",()=>{
+ assert.deepEqual(parsePageSelection("1-3, 5,3",6),[1,2,3,5]);
+});
+test("page selection rejects malformed and out-of-range values",()=>{
+ assert.throws(()=>parsePageSelection("",5),/Enter page/);
+ assert.throws(()=>parsePageSelection("3-1",5),RangeError);
+ assert.throws(()=>parsePageSelection("1,7",5),RangeError);
+ assert.throws(()=>parsePageSelection("1,x",5),/Use page/);
+});
+test("JPG render scale respects the per-page pixel limit",()=>{
+ const scale=calculateJpgScale(10000,10000);
+ assert.ok(Math.ceil(10000*scale)**2<=PDF_TO_JPG_LIMITS.maxPagePixels);
+});
+test("JPG render scale rejects invalid dimensions",()=>{
+ assert.throws(()=>calculateJpgScale(0,100),RangeError);
+});
+test("CRC32 matches the standard check value",()=>{
+ assert.equal(crc32(new TextEncoder().encode("123456789")),0xcbf43926);
+});
+test("ZIP archive includes local and central directory records",async()=>{
+ const zip=createStoredZip([{name:"page-001.jpg",data:new Uint8Array([1,2,3])}]);
+ const bytes=new Uint8Array(await zip.arrayBuffer());
+ const view=new DataView(bytes.buffer);
+ assert.equal(view.getUint32(0,true),0x04034b50);
+ assert.equal(view.getUint32(bytes.length-22,true),0x06054b50);
+ assert.equal(zip.type,"application/zip");
+});
