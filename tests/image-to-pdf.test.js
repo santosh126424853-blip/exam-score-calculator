@@ -17,7 +17,7 @@ test("unsupported image types are rejected",()=>{
  assert.throws(()=>getImageEmbeddingFormat({name:"photo.gif",type:"image/gif"}),/JPG, PNG or WebP/);
 });
 
-test("replacing selected images closes the active zoom before revoking image URLs",()=>{const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");assert.match(source,/picker\.addEventListener\("change",\(\)=>\{operationVersion\+\+;activeZoomDispose\?\.\(\);activeZoomDispose=null;controller\?\.abort\(\);controller=null;clear\(\);/)});
+test("replacing selected images closes the active zoom before revoking image URLs",()=>{const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");assert.match(source,/picker\.addEventListener\("change",\(\)=>\{invalidateOperation\(\);activeZoomDispose\?\.\(\);activeZoomDispose=null;controller\?\.abort\(\);controller=null;clear\(\);/)});
 
 
 test("Image to PDF ignores stale conversion results after settings or selection changes",()=>{
@@ -25,8 +25,8 @@ test("Image to PDF ignores stale conversion results after settings or selection 
  assert.match(source,/let items=.*operationVersion=0/);
  assert.match(source,/const operation=\+\+operationVersion;const selectedItems=items\.slice\(\);const selectedPageSize=size\.value/);
  assert.match(source,/if\(operation!==operationVersion\)return;result=output/);
- assert.match(source,/size\.addEventListener\("change",\(\)=>\{operationVersion\+\+;controller\?\.abort\(\)/);
- assert.match(source,/cancel\.addEventListener\("click",\(\)=>\{operationVersion\+\+;controller\?\.abort\(\)/);
+ assert.match(source,/size\.addEventListener\("change",\(\)=>\{invalidateOperation\(\)/);
+ assert.match(source,/cancel\.addEventListener\("click",\(\)=>\{invalidateOperation\(\)/);
 });
 
 
