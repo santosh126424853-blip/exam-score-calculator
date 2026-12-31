@@ -57,23 +57,24 @@ export function mountImageCompressor(container){
  const download=document.createElement("button");download.type="button";download.className="secondary-button";download.textContent="Download compressed image";download.disabled=true;
  const status=document.createElement("p");status.className="image-compressor-status";status.setAttribute("role","status");
  const error=document.createElement("p");error.className="image-compressor-error";error.setAttribute("role","alert");
- let source=null,result=null,previewURL=null;
+ let source=null,result=null,previewURL=null,operationId=0;
  function invalidateResult(){result=null;download.disabled=true;if(source)status.textContent="Settings changed. Compress the image again to apply them."}
  quality.addEventListener("input",invalidateResult);
  width.addEventListener("input",invalidateResult);
  format.addEventListener("change",invalidateResult);
  picker.addEventListener("change",()=>{
+  operationId++;run.disabled=false;
   source=null;result=null;run.disabled=true;download.disabled=true;status.textContent="";error.textContent="";
   if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null}
   try{source=validateFiles(picker.files,{accept:["image/jpeg","image/png","image/webp"],maxCount:1,maxBytes:MAX_INPUT_BYTES})[0];previewURL=URL.createObjectURL(source);const img=document.createElement("img");img.src=previewURL;img.alt="Selected image preview";preview.replaceChildren(img);status.textContent=source.name+" · "+formatBytes(source.size);run.disabled=false}
   catch(e){error.textContent=e.message;preview.textContent="Image preview"}
  });
  run.addEventListener("click",async()=>{
-  if(!source)return;run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Compressing…";
-  try{result=await compressImage(source,{quality:quality.value,width:width.value,format:format.value});status.textContent=formatBytes(result.originalBytes)+" → "+formatBytes(result.blob.size)+" · "+(result.savedBytes?formatBytes(result.savedBytes)+" smaller":"No size reduction");download.disabled=result.blob.size>=source.size}
-  catch(e){error.textContent=e.message;status.textContent=""}finally{run.disabled=false}
+  if(!source)return;const current=++operationId;run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Compressing…";
+  try{const output=await compressImage(source,{quality:quality.value,width:width.value,format:format.value});if(current!==operationId)return;result=output;status.textContent=formatBytes(result.originalBytes)+" → "+formatBytes(result.blob.size)+" · "+(result.savedBytes?formatBytes(result.savedBytes)+" smaller":"No size reduction");download.disabled=result.blob.size>=source.size}
+  catch(e){if(current===operationId){error.textContent=e.message;status.textContent=""}}finally{if(current===operationId)run.disabled=false}
  });
  download.addEventListener("click",()=>{if(!result||!source||result.blob.size>=source.size)return;const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[result.format];downloadBlob(result.blob,"examgati-compressed-image."+ext)});
  root.append(upload,note,preview,controls,run,download,status,error);container.replaceChildren(root);
- return ()=>{if(previewURL)URL.revokeObjectURL(previewURL);source=null;result=null};
+ return ()=>{operationId++;if(previewURL)URL.revokeObjectURL(previewURL);source=null;result=null};
 }
