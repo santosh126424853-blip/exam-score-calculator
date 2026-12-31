@@ -15,4 +15,4 @@ jobs:
       - run: npm test
       - name: Syntax check
         run: |
-          for file in app.js core/*.js tools/*.js; do node --check "$file"; done
+          for file in app.js core/*.js tools/*.js; do echo "Checking $file"; node --check "$file" || exit 1; done
