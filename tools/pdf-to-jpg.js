@@ -63,7 +63,9 @@ export async function convertPdfToJpg(file,{pages="all",quality=0.9,signal,onPro
  try{
   for(let i=0;i<selected.length;i++){
    checkAbort(signal);
-   const page=await doc.getPage(selected[i]);let canvas;
+   const page=await doc.getPage(selected[i]);let canvas,renderTask;
+   const cancelRender=()=>renderTask?.cancel?.();
+   signal?.addEventListener("abort",cancelRender,{once:true});
    try{
     const base=page.getViewport({scale:1}),scale=calculateJpgScale(base.width,base.height),viewport=page.getViewport({scale});
     const width=Math.max(1,Math.ceil(viewport.width)),height=Math.max(1,Math.ceil(viewport.height)),pixels=width*height;
@@ -71,13 +73,13 @@ export async function convertPdfToJpg(file,{pages="all",quality=0.9,signal,onPro
     canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
     const context=canvas.getContext("2d",{alpha:false});if(!context)throw new Error("Your browser could not create an image canvas.");
     context.fillStyle="#fff";context.fillRect(0,0,width,height);
-    await page.render({canvasContext:context,viewport,background:"rgb(255,255,255)"}).promise;checkAbort(signal);
+    renderTask=page.render({canvasContext:context,viewport,background:"rgb(255,255,255)"});await renderTask.promise;checkAbort(signal);
     const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Could not encode page "+selected[i]+".")),"image/jpeg",quality));
     const data=new Uint8Array(await blob.arrayBuffer());totalBytes+=data.byteLength;
     if(totalBytes>PDF_TO_JPG_LIMITS.maxOutputBytes)throw new RangeError("The images exceed the 120 MB output limit. Select fewer pages or lower JPG quality.");
     entries.push({name:"page-"+String(selected[i]).padStart(3,"0")+".jpg",data});
     onProgress?.({current:i+1,total:selected.length});
-   }finally{if(canvas){canvas.width=1;canvas.height=1}page.cleanup()}
+   }finally{signal?.removeEventListener("abort",cancelRender);renderTask?.cancel?.();if(canvas){canvas.width=1;canvas.height=1}page.cleanup()}
   }
   checkAbort(signal);
   return {blob:createStoredZip(entries),count:entries.length,totalBytes};
