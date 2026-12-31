@@ -16,7 +16,7 @@ export async function compressPdfFile(file,{quality=0.62,signal,onProgress}={}){
  checkAbort(signal);
  const task=getDocument({data:await file.arrayBuffer()});
  let source;
- try{source=await task.promise}catch{throw new Error("This PDF could not be opened. It may be damaged or password-protected.")}
+ try{source=await task.promise}catch{try{await task.destroy()}catch{}throw new Error("This PDF could not be opened. It may be damaged or password-protected.")}
  const pageCount=source.numPages;
  if(pageCount>PDF_COMPRESSOR_LIMITS.maxPages){await source.destroy();throw new RangeError("This PDF has more than 100 pages.")}
  const output=await PDFDocument.create();
