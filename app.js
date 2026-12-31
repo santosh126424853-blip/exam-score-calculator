@@ -11,6 +11,7 @@ const menuContent=document.querySelector("#category-menu-content");
 const mobileNav=document.querySelector("#mobile-nav");
 let activeCategory="all";
 let activeToolCleanup=null;
+let routeVersion=0;
 
 function card(tool){
  const a=document.createElement("a"); a.className="tool-card"; a.href=tool.path; a.dataset.route=tool.path;
@@ -71,7 +72,7 @@ function renderRoute(path){
  const workspace=document.createElement("div");workspace.className="tool-workspace";
  view.append(back,h,p,workspace);setPageMetadata(tool.name+" — ExamGati",tool.description+" Free online tool.");
  if(tool.id==="age-calculator"){
-  import("./tools/age-calculator.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountAgeCalculator(workspace)}).catch(showError);
+  import("./tools/age-calculator.js").then(module=>{if(workspace.isConnected&&routeVersion===currentRoute)activeToolCleanup=module.mountAgeCalculator(workspace)}).catch(showError);
  }else if(tool.id==="typing-test"){
   import("./tools/typing-test.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountTypingTest(workspace)}).catch(showError);
  }else if(tool.id==="score-calculator"){
