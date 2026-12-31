@@ -8,7 +8,7 @@ export function getImageEmbeddingFormat(file){
  const name=String(file?.name||"").toLowerCase();
  const type=file?.type||"";
  if(type==="image/png"||(!type&&name.endsWith(".png")))return "png";
- if(type==="image/jpeg"||(!type&&/\\.jpe?g$/.test(name)))return "jpeg";
+ if(type==="image/jpeg"||(!type&&/\.jpe?g$/.test(name)))return "jpeg";
  if(type==="image/webp"||(!type&&name.endsWith(".webp")))return "png";
  throw new Error("Use a JPG, PNG or WebP image.");
 }
