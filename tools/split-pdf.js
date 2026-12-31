@@ -52,6 +52,11 @@ export async function splitPdfFile(file,{mode="pages",ranges="",signal,onProgres
  checkAbort(signal);
  return {blob:createStoredZip(entries),count:entries.length,totalPages:total,outputBytes};
 }
+function syncSplitPageChecks(host,value,totalPages){
+ let selected=new Set();
+ try{for(const group of parseSplitRanges(value,totalPages))for(let n=group.start;n<=group.end;n++)selected.add(n)}catch{}
+ host.querySelectorAll(".split-pdf-page-pick input").forEach((input,index)=>{input.checked=selected.has(index+1)});
+}
 async function renderSplitPagePreviews(file,host,signal){
  const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
@@ -81,7 +86,7 @@ async function renderSplitPagePreviews(file,host,signal){
     const pickLabel=document.createElement("label");pickLabel.className="split-pdf-page-pick";
     const pick=document.createElement("input");pick.type="checkbox";pick.setAttribute("aria-label","Select page "+number);
     const pickText=document.createElement("span");pickText.textContent="Select";
-    pick.addEventListener("change",()=>{const values=new Set();for(const part of range.value.split(",")){const n=Number(part.trim());if(Number.isInteger(n)&&n>0)values.add(n)}if(pick.checked)values.add(number);else values.delete(number);range.value=Array.from(values).sort((a,b)=>a-b).join(",");range.dispatchEvent(new Event("input",{bubbles:true}))});
+    pick.addEventListener("change",()=>{const values=new Set();try{for(const group of parseSplitRanges(range.value,doc.numPages))for(let n=group.start;n<=group.end;n++)values.add(n)}catch{}if(pick.checked)values.add(number);else values.delete(number);range.value=Array.from(values).sort((a,b)=>a-b).join(",");range.dispatchEvent(new Event("input",{bubbles:true}));syncSplitPageChecks(host,range.value,doc.numPages)});
     pickLabel.append(pick,pickText);tile.append(zoom,pickLabel);host.append(tile);
    }finally{page.cleanup?.()}
   }
@@ -166,7 +171,7 @@ export function mountSplitPdf(container){
    if(file){previewController=new AbortController();status.textContent="Loading page previews…";previewDoc=await renderSplitPagePreviews(file,previews,previewController.signal);status.textContent=previewDoc.numPages+" pages ready. Select any page to zoom and read."}
   }catch(e){if(e.name!=="AbortError")error.textContent=e.message;status.textContent="";file=null;run.disabled=true}
  });
- range.addEventListener("input",invalidate);
+ range.addEventListener("input",()=>{invalidate();if(previewDoc)syncSplitPageChecks(previews,range.value,previewDoc.numPages)});
  cancel.addEventListener("click",()=>{controller?.abort();cancel.hidden=true;status.textContent="Cancelling…"});
  run.addEventListener("click",async()=>{
   if(!file)return;controller?.abort();controller=new AbortController();invalidate();error.textContent="";run.disabled=true;cancel.hidden=false;
