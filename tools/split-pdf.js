@@ -102,7 +102,7 @@ async function renderSplitPagePreviews(file,host,signal){
 let activeSplitZoom=null;
 async function openSplitPageZoom(doc,pageNumber){
  await activeSplitZoom?.();
- let zoom=1.35,renderTask=null,currentPage=null,closed=false,renderVersion=0;
+ let zoom=1.35,renderTask=null,currentPage=null,closed=false,renderVersion=0,disposePromise=null;
  const overlay=document.createElement("div");overlay.className="split-pdf-zoom-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Zoomed PDF page "+pageNumber);
  const panel=document.createElement("div");panel.className="split-pdf-zoom-panel";
  const heading=document.createElement("strong");heading.textContent="Page "+pageNumber;
@@ -113,12 +113,16 @@ async function openSplitPageZoom(doc,pageNumber){
  const stage=document.createElement("div");stage.className="split-pdf-zoom-stage";
  const canvas=document.createElement("canvas");stage.append(canvas);
  controls.append(minus,plus,close);panel.append(heading,controls,stage);overlay.append(panel);document.body.append(overlay);
- async function dispose(){
-  if(closed)return;closed=true;renderVersion++;
+ function dispose(){
+  if(disposePromise)return disposePromise;
+  closed=true;renderVersion++;
   const previous=renderTask;previous?.cancel?.();
-  if(previous){try{await previous.promise}catch{}}
-  currentPage?.cleanup?.();currentPage=null;renderTask=null;
-  overlay.remove();if(activeSplitZoom===dispose)activeSplitZoom=null;
+  disposePromise=(async()=>{
+   if(previous){try{await previous.promise}catch{}}
+   currentPage?.cleanup?.();currentPage=null;renderTask=null;
+   overlay.remove();if(activeSplitZoom===dispose)activeSplitZoom=null;
+  })();
+  return disposePromise;
  }
  activeSplitZoom=dispose;close.addEventListener("click",()=>{dispose()});overlay.addEventListener("click",event=>{if(event.target===overlay)dispose()});
  async function redraw(){
