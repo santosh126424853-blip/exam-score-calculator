@@ -18,3 +18,13 @@ test("unsupported image types are rejected",()=>{
 });
 
 test("replacing selected images closes the active zoom before revoking image URLs",()=>{const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");assert.match(source,/picker\.addEventListener\("change",\(\)=>\{activeZoomDispose\?\.\(\);activeZoomDispose=null;controller\?\.abort\(\);controller=null;clear\(\);/)});
+
+
+test("Image to PDF ignores stale conversion results after settings or selection changes",()=>{
+ const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");
+ assert.match(source,/let items=.*operationVersion=0/);
+ assert.match(source,/const operation=\+\+operationVersion;const selectedItems=items\.slice\(\);const selectedPageSize=size\.value/);
+ assert.match(source,/if\(operation!==operationVersion\)return;result=output/);
+ assert.match(source,/size\.addEventListener\("change",\(\)=>\{operationVersion\+\+;controller\?\.abort\(\)/);
+ assert.match(source,/cancel\.addEventListener\("click",\(\)=>\{operationVersion\+\+;controller\?\.abort\(\)/);
+});
