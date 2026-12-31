@@ -33,7 +33,7 @@ test("calculates correct, wrong, skipped and negative marks",()=>{
 });
 
 test("rejects invalid marking values",()=>{
- assert.throws(()=>calculateScore(new Map(),new Map(),-1,0.25),/non-negative/);
+ assert.throws(()=>calculateScore(new Map(),new Map(),-1,0.25),/greater than zero/);
 });
 
 test("uses official key as denominator and reports extra candidate answers",()=>{
