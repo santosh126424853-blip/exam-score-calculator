@@ -38,5 +38,13 @@ const pdfWorker = await firstExisting([
 await copy(pdfLib, "pdf-lib.esm.min.js");
 await copy(pdfJs, "pdf.mjs");
 await copy(pdfWorker, "pdf.worker.mjs");
-await copy(path.join(pdfLibRoot, "LICENSE"), "PDF-LIB-LICENSE");
-await copy(path.join(pdfJsRoot, "LICENSE"), "PDFJS-LICENSE");
+const pdfLibLicense = await firstExisting([
+  path.join(pdfLibRoot, "LICENSE"),
+  path.join(pdfLibRoot, "LICENSE.md")
+], "pdf-lib license");
+const pdfJsLicense = await firstExisting([
+  path.join(pdfJsRoot, "LICENSE"),
+  path.join(pdfJsRoot, "LICENSE.md")
+], "PDF.js license");
+await copy(pdfLibLicense, "PDF-LIB-LICENSE");
+await copy(pdfJsLicense, "PDFJS-LICENSE");
