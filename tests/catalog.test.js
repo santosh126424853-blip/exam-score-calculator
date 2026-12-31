@@ -58,11 +58,13 @@ test("PDF zoom redraws use a serial queue and await queued cleanup",()=>{
  assert.ok(merger.includes("page?.cleanup?.()"));
 });
 
-test("Split PDF zoom rendering waits for cancelled tasks",()=>{
+test("Split PDF zoom redraws are serialized and cleanup waits for queued renders",()=>{
  const split=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");
- assert.match(split,/async function openSplitPageZoom\(doc,pageNumber\)/);
- assert.match(split,/const version=\+\+renderVersion,previous=renderTask;\s*if\(previous\)\{previous\.cancel\?\.\(\);try\{await previous\.promise\}catch\{\}/);
- assert.match(split,/function dispose\(\)\{\s*if\(disposePromise\)return disposePromise;\s*closed=true;renderVersion\+\+;\s*const previous=renderTask;previous\?\.cancel\?\.\(\);\s*disposePromise=\(async\(\)=>\{/);
+ assert.match(split,/let redrawQueue=Promise\.resolve\(\)/);
+ assert.match(split,/const task=redrawQueue\.then\(async\(\)=>\{/);
+ assert.match(split,/redrawQueue=task\.catch\(\(\)=>\{\}\)/);
+ assert.match(split,/try\{await redrawQueue\}catch\{\}/);
+ assert.match(split,/finally\{\s*page\?\.cleanup\?\.\(\)/);
 });
 
 test("Split PDF page selection controls follow the selected split mode",()=>{
