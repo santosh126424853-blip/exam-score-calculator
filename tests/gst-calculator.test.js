@@ -7,3 +7,19 @@ test("calculates inter-state IGST",()=>{const r=calculateGST(100,18,"exclusive",
 test("extracts GST from an inclusive amount",()=>{const r=calculateGST(118,18,"inclusive");assert.equal(r.taxable,100);assert.equal(r.totalTax,18);assert.equal(r.total,118)});
 test("handles zero GST",()=>{const r=calculateGST(100,0);assert.equal(r.totalTax,0);assert.equal(r.total,100)});
 test("rejects invalid amount, rate, mode and supply",()=>{assert.throws(()=>calculateGST("",18));assert.throws(()=>calculateGST(-1,18));assert.throws(()=>calculateGST(100,12));assert.throws(()=>calculateGST(100,18,"bad"));assert.throws(()=>calculateGST(100,18,"exclusive","bad"))});
+
+test("rounds GST components to paise and keeps split tax balanced",()=>{
+ const r=calculateGST(100.05,18,"exclusive","intra");
+ assert.equal(r.totalTax,18.01);
+ assert.equal(r.cgst,9.01);
+ assert.equal(r.sgst,9);
+ assert.equal(r.cgst+r.sgst,r.totalTax);
+ assert.equal(r.total,118.06);
+});
+test("rejects whitespace-only GST amount",()=>assert.throws(()=>calculateGST("   ",18)));
+test("rounds inclusive taxable amount and tax consistently",()=>{
+ const r=calculateGST(100,18,"inclusive","inter");
+ assert.equal(r.taxable,84.75);
+ assert.equal(r.igst,15.25);
+ assert.equal(r.taxable+r.igst,r.total);
+});
