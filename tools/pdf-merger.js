@@ -39,28 +39,41 @@ export async function mergePdfFiles(files,{signal}={}){
 async function renderPdfPreviews(files,host,signal){
  const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
+ const documents=[];
  const queue=[];
- for(const file of files){const doc=await getDocument({data:await file.arrayBuffer()}).promise;for(let page=1;page<=doc.numPages&&queue.length<PDF_MERGER_LIMITS.previewPages;page++)queue.push({doc,page,fileName:file.name});if(queue.length>=PDF_MERGER_LIMITS.previewPages)break}
- let cursor=0;
- async function worker(){
-  while(cursor<queue.length&&!signal.aborted){
-   const item=queue[cursor++];let page;
-   try{
-    page=await item.doc.getPage(item.page);
-    const viewport=page.getViewport({scale:0.22});
-    const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-    const context=canvas.getContext("2d",{alpha:false});if(!context)continue;
-    await page.render({canvasContext:context,viewport}).promise;
-    const tile=document.createElement("div");tile.className="pdf-merge-page";
-    const label=document.createElement("span");label.textContent=item.fileName+" · Page "+item.page;
-    tile.append(canvas,label);host.append(tile);
-   }finally{page?.cleanup?.()}
+ try{
+  for(const file of files){
+   checkAbort(signal);
+   const task=getDocument({data:await file.arrayBuffer()});
+   const doc=await task.promise;
+   documents.push(doc);
+   for(let page=1;page<=doc.numPages&&queue.length<PDF_MERGER_LIMITS.previewPages;page++)queue.push({doc,page,fileName:file.name});
+   if(queue.length>=PDF_MERGER_LIMITS.previewPages)break;
   }
+  let cursor=0;
+  async function worker(){
+   while(cursor<queue.length&&!signal.aborted){
+    const item=queue[cursor++];let page,renderTask;
+    try{
+     page=await item.doc.getPage(item.page);
+     const viewport=page.getViewport({scale:0.22});
+     const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
+     const context=canvas.getContext("2d",{alpha:false});if(!context)continue;
+     renderTask=page.render({canvasContext:context,viewport});
+     await renderTask.promise;
+     if(signal.aborted)break;
+     const tile=document.createElement("div");tile.className="pdf-merge-page";
+     const label=document.createElement("span");label.textContent=item.fileName+" · Page "+item.page;
+     tile.append(canvas,label);host.append(tile);
+    }finally{page?.cleanup?.()}
+   }
+  }
+  await Promise.all(Array.from({length:Math.min(PDF_MERGER_LIMITS.previewWorkers,queue.length)},worker));
+  checkAbort(signal);
+  return queue.length;
+ }finally{
+  await Promise.allSettled(documents.map(doc=>doc.destroy()));
  }
- await Promise.all(Array.from({length:Math.min(PDF_MERGER_LIMITS.previewWorkers,queue.length)},worker));
- await Promise.all(queue.map(item=>item.doc.destroy()));
- if(signal.aborted)throw new DOMException("Preview cancelled.","AbortError");
- return queue.length;
 }
 export function mountPdfMerger(container){
  const root=document.createElement("section");root.className="pdf-merger";
