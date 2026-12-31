@@ -1,0 +1,1 @@
+export function toast(message){const region=document.querySelector("#toast-region");if(!region)return;const item=document.createElement("div");item.className="toast";item.textContent=String(message);region.replaceChildren(item);window.setTimeout(()=>{if(item.isConnected)item.remove()},2200)}
