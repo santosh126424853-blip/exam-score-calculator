@@ -32,18 +32,18 @@ export async function mergePdfFiles(files,{signal,pageOrder=[]}={}){
   checkAbort(signal);const bytes=await output.save({useObjectStreams:true});checkAbort(signal);return new Blob([bytes],{type:"application/pdf"});
  }finally{sources.length=0}
 }
-async function renderPdfPreviews(files,host,signal){
+async function renderPdfPreviews(files,host,signal,onPageOrder){
  const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
  const documents=[];
  const queue=[];
  try{
-  for(const file of files){
-   checkAbort(signal);
+  for(let fileIndex=0;fileIndex<files.length;fileIndex++){
+   const file=files[fileIndex];checkAbort(signal);
    const task=getDocument({data:await file.arrayBuffer()});
    const doc=await task.promise;
    documents.push(doc);
-   for(let page=1;page<=doc.numPages&&queue.length<PDF_MERGER_LIMITS.previewPages;page++)queue.push({doc,page,fileName:file.name,file});
+   for(let page=1;page<=doc.numPages&&queue.length<PDF_MERGER_LIMITS.previewPages;page++)queue.push({doc,page,fileName:file.name,file,fileIndex});
    if(queue.length>=PDF_MERGER_LIMITS.previewPages)break;
   }
   let cursor=0;
@@ -58,10 +58,15 @@ async function renderPdfPreviews(files,host,signal){
      renderTask=page.render({canvasContext:context,viewport});
      await renderTask.promise;
      if(signal.aborted)break;
-     const tile=document.createElement("button");tile.type="button";tile.className="pdf-merge-page";tile.setAttribute("aria-label","Open "+item.fileName+" page "+item.page+" zoomed");
+     const tile=document.createElement("button");tile.type="button";tile.className="pdf-merge-page";tile.setAttribute("aria-label","Open "+item.fileName+" page "+item.page+" zoomed");tile.draggable=true;tile.dataset.pageKey=item.fileIndex+":"+item.page;
      tile.addEventListener("click",()=>openMergePageZoom(item.file,item.page).catch(()=>{status.textContent="Could not open the zoomed page preview."}));
      const label=document.createElement("span");label.textContent=item.fileName+" · Page "+item.page;
-     tile.append(canvas,label);host.append(tile);
+     tile.append(canvas,label);
+     tile.addEventListener("dragstart",event=>{event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",tile.dataset.pageKey);tile.classList.add("is-dragging")});
+     tile.addEventListener("dragend",()=>tile.classList.remove("is-dragging"));
+     tile.addEventListener("dragover",event=>event.preventDefault());
+     tile.addEventListener("drop",event=>{event.preventDefault();const from=event.dataTransfer.getData("text/plain"),to=tile.dataset.pageKey;if(!from||from===to)return;const source=Array.from(host.children).find(el=>el.dataset.pageKey===from);if(source){const rect=tile.getBoundingClientRect();host.insertBefore(source,event.clientX>rect.left+rect.width/2?tile.nextSibling:tile);onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey))}});
+     host.append(tile);
     }finally{page?.cleanup?.()}
    }
   }
@@ -122,7 +127,7 @@ export function mountPdfMerger(container){
  const status=document.createElement("p");status.className="pdf-merge-status";status.setAttribute("role","status");
  const error=document.createElement("p");error.className="pdf-merge-error";error.setAttribute("role","alert");
  actions.append(merge,cancel,download);root.append(drop,list,previewTitle,previews,actions,status,error);container.replaceChildren(root);
- let files=[],result=null,dragIndex=-1,controller=null,previewController=null,revision=0;
+ let files=[],result=null,dragIndex=-1,controller=null,previewController=null,revision=0,pageOrder=[];
  function clearResult(){result=null;download.disabled=true}
  function drawList(){
   list.replaceChildren();
@@ -149,10 +154,10 @@ export function mountPdfMerger(container){
  function renderPreviews(){
   const current=++revision;previewController?.abort();previewController=new AbortController();previews.replaceChildren();if(!files.length)return;
   status.textContent="Preparing page previews…";
-  renderPdfPreviews(files,previews,previewController.signal).then(count=>{if(current===revision)status.textContent=count+" page preview"+(count===1?"":"s")+" ready"+(count===PDF_MERGER_LIMITS.previewPages?" · Preview limited to first 100 pages":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted){previews.replaceChildren();status.textContent="Page previews unavailable for one or more files. You can still merge them."}});
+  renderPdfPreviews(files,previews,previewController.signal,order=>{pageOrder=order;clearResult();status.textContent="Page order updated. Merge again to apply it."}).then(count=>{if(current===revision)status.textContent=count+" page preview"+(count===1?"":"s")+" ready"+(count===PDF_MERGER_LIMITS.previewPages?" · Preview limited to first 100 pages":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted){previews.replaceChildren();status.textContent="Page previews unavailable for one or more files. You can still merge them."}});
  }
  function acceptSelection(input){
-  previewController?.abort();revision++;clearResult();error.textContent="";
+  previewController?.abort();revision++;pageOrder=[];clearResult();error.textContent="";
   try{files=validatePdfSelection(input);drawList();renderPreviews();status.textContent=files.length+" PDF files selected."}
   catch(e){files=[];drawList();previews.replaceChildren();status.textContent="";error.textContent=e.message}
  }
@@ -164,7 +169,7 @@ export function mountPdfMerger(container){
  cancel.addEventListener("click",()=>{controller?.abort();cancel.hidden=true;status.textContent="Cancelling merge…"});
  merge.addEventListener("click",async()=>{
   controller?.abort();controller=new AbortController();clearResult();merge.disabled=true;cancel.hidden=false;error.textContent="";status.textContent="Merging PDFs…";
-  try{result=await mergePdfFiles(files,{signal:controller.signal});status.textContent="Merged successfully · "+formatBytes(result.size);download.disabled=false}
+  try{result=await mergePdfFiles(files,{signal:controller.signal,pageOrder});status.textContent="Merged successfully · "+formatBytes(result.size);download.disabled=false}
   catch(e){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}
   finally{cancel.hidden=true;merge.disabled=files.length<2}
  });
