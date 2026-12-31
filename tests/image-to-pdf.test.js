@@ -1,4 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {IMAGE_TO_PDF_LIMITS,reorderImages,imagePageDimensions,getImageEmbeddingFormat} from "../tools/image-to-pdf.js";
+import test from "node:test";import {readFileSync} from "node:fs";import assert from "node:assert/strict";import {IMAGE_TO_PDF_LIMITS,reorderImages,imagePageDimensions,getImageEmbeddingFormat} from "../tools/image-to-pdf.js";
 test("Image to PDF safety limits",()=>{assert.equal(IMAGE_TO_PDF_LIMITS.maxFiles,50);assert.equal(IMAGE_TO_PDF_LIMITS.maxBytes,80*1024*1024);assert.equal(IMAGE_TO_PDF_LIMITS.maxOutputBytes,120*1024*1024)});
 test("image reorder preserves all items",()=>assert.deepEqual(reorderImages(["a","b","c"],0,2),["b","c","a"]));
 test("invalid reorder positions are rejected",()=>assert.throws(()=>reorderImages(["a"],0,1),RangeError));
@@ -16,3 +16,5 @@ test("JPEG input uses JPEG embedding",()=>{
 test("unsupported image types are rejected",()=>{
  assert.throws(()=>getImageEmbeddingFormat({name:"photo.gif",type:"image/gif"}),/JPG, PNG or WebP/);
 });
+
+test("replacing selected images closes the active zoom before revoking image URLs",()=>{const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");assert.match(source,/picker\.addEventListener\("change",\(\)=>\{activeZoomDispose\?\.\(\);activeZoomDispose=null;controller\?\.abort\(\);controller=null;clear\(\);/)});
