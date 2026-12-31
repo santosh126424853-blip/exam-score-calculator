@@ -81,8 +81,30 @@ async function fetchAnswerKey(url) {
   if (!response.ok) throw new Error("Answer-key website returned an error (" + response.status + ").");
   const length = Number(response.headers.get("content-length") || 0);
   if (length > MAX_URL_BYTES) throw new Error("Answer-key page is larger than the 15 MB limit.");
-  const raw = await response.text();
-  if (new Blob([raw]).size > MAX_URL_BYTES) throw new Error("Answer-key page is larger than the 15 MB limit.");
+  let raw = "";
+  if (response.body?.getReader) {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let received = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        received += value.byteLength;
+        if (received > MAX_URL_BYTES) {
+          await reader.cancel();
+          throw new Error("Answer-key page is larger than the 15 MB limit.");
+        }
+        raw += decoder.decode(value, { stream: true });
+      }
+      raw += decoder.decode();
+    } finally {
+      reader.releaseLock();
+    }
+  } else {
+    raw = await response.text();
+    if (new Blob([raw]).size > MAX_URL_BYTES) throw new Error("Answer-key page is larger than the 15 MB limit.");
+  }
   return /<html|<body/i.test(raw) ? decodeHtml(raw) : raw;
 }
 
