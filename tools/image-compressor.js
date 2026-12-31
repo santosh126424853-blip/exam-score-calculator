@@ -21,9 +21,9 @@ export async function compressImage(file,options){
   const scale=Math.min(1,settings.maxWidth/bitmap.width,Math.sqrt(MAX_OUTPUT_PIXELS/pixels));
   const width=Math.max(1,Math.floor(bitmap.width*scale)),height=Math.max(1,Math.floor(bitmap.height*scale));
   const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
-  const ctx=canvas.getContext("2d",{alpha:settings.format!=="image/jpeg"&&settings.format!=="image/webp"});
+  const ctx=canvas.getContext("2d",{alpha:settings.format==="image/png"});
   if(!ctx)throw new Error("Canvas is not available in this browser.");
-  if(settings.format==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height)}
+  if(settings.format!=="image/png"){ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height)}
   ctx.drawImage(bitmap,0,0,width,height);
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Your browser could not create this image format.")),settings.format,settings.quality));
   return {blob,width,height,format:settings.format,originalBytes:file.size,savedBytes:Math.max(0,file.size-blob.size)};
@@ -39,11 +39,13 @@ export function mountImageCompressor(container){
  const qualityLabel=document.createElement("label");qualityLabel.className="image-compressor-field";qualityLabel.append(document.createTextNode("Quality"));
  const quality=document.createElement("input");quality.type="range";quality.min="10";quality.max="95";quality.step="1";quality.value="75";
  const qualityValue=document.createElement("output");qualityValue.textContent="75%";qualityLabel.append(quality,qualityValue);
+ const qualityHint=document.createElement("small");qualityHint.className="image-compressor-quality-hint";qualityHint.textContent="Lower quality usually creates a smaller file.";qualityLabel.append(qualityHint);
  quality.addEventListener("input",()=>qualityValue.textContent=quality.value+"%");
  const widthLabel=document.createElement("label");widthLabel.className="image-compressor-field";widthLabel.append(document.createTextNode("Maximum width (px)"));
  const width=document.createElement("input");width.type="number";width.min="1";width.max="10000";width.step="1";width.value="2000";widthLabel.append(width);
  const formatLabel=document.createElement("label");formatLabel.className="image-compressor-field";formatLabel.append(document.createTextNode("Output format"));
  const format=document.createElement("select");[["image/jpeg","JPG"],["image/png","PNG"],["image/webp","WebP"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;format.append(o)});formatLabel.append(format);
+ format.addEventListener("change",()=>{const png=format.value==="image/png";quality.disabled=png;qualityLabel.classList.toggle("is-disabled",png);qualityHint.textContent=png?"PNG is lossless; quality control does not apply.":"Lower quality usually creates a smaller file."});
  controls.append(qualityLabel,widthLabel,formatLabel);
  const run=document.createElement("button");run.type="button";run.className="primary-button";run.textContent="Compress image";run.disabled=true;
  const download=document.createElement("button");download.type="button";download.className="secondary-button";download.textContent="Download compressed image";download.disabled=true;
