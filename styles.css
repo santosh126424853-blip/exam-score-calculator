@@ -126,3 +126,21 @@
 .qr-preview{width:min(100%,340px);aspect-ratio:1;display:grid;place-items:center;padding:10px;background:#fff;border:1px solid #e6ebf4;border-radius:12px;overflow:hidden}
 .qr-preview canvas{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 @media(max-width:560px){.qr-fields{grid-template-columns:1fr}.qr-types{gap:6px}.qr-type{padding:8px 10px;font-size:11px}.qr-actions{align-items:stretch}.qr-actions>.primary-button{flex:1}.qr-size-label{flex:1}.qr-size-label select{width:100%}.qr-result{padding:14px}}
+
+
+/* Photo & Signature Resizer */
+.photo-resizer{display:grid;gap:14px;max-width:100%}
+.photo-upload{display:flex;align-items:center;justify-content:center;min-height:78px;padding:16px;border:1.5px dashed #bdc9df;border-radius:12px;background:#f8faff;color:#315ce8;font-size:13px;font-weight:750;cursor:pointer}
+.photo-upload input{max-width:65%;margin-left:12px;color:#53617a;font-size:11px}
+.photo-note,.photo-status{margin:0;color:#71809b;font-size:12px;line-height:1.55}
+.photo-preview{display:grid;place-items:center;min-height:150px;max-height:360px;overflow:hidden;padding:12px;border:1px solid #e4eaf3;border-radius:12px;background:linear-gradient(45deg,#f4f6fa 25%,transparent 25%),linear-gradient(-45deg,#f4f6fa 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#f4f6fa 75%),linear-gradient(-45deg,transparent 75%,#f4f6fa 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.photo-preview img{display:block;max-width:100%;max-height:330px;object-fit:contain}
+.photo-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.photo-field{display:grid;gap:7px;min-width:0;color:#344158;font-size:12px;font-weight:700}
+.photo-field input,.photo-field select{width:100%;min-width:0;height:43px;border:1px solid #dce3ee;border-radius:9px;padding:0 12px;background:#fff;color:#24324a;font:500 13px "DM Sans",sans-serif}
+.photo-field input:focus,.photo-field select:focus{outline:0;border-color:#7895f5;box-shadow:0 0 0 3px #315ce81c}
+.photo-resizer>.primary-button,.photo-resizer>.secondary-button{justify-self:start}
+.photo-resizer button:disabled{opacity:.5;cursor:not-allowed}
+.photo-error{margin:0;color:#c43c4b;font-size:12px;line-height:1.5}
+.photo-error:empty{display:none}
+@media(max-width:560px){.photo-fields{grid-template-columns:1fr}.photo-upload{align-items:flex-start;flex-direction:column;gap:10px}.photo-upload input{max-width:100%;margin:0}.photo-preview{min-height:125px}}
