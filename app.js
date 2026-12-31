@@ -40,6 +40,7 @@ function renderNavigation(){
 }
 function closeMenus(){menu.hidden=true;document.querySelector("#all-tools-trigger").setAttribute("aria-expanded","false");mobileNav.hidden=true;document.querySelector("#mobile-menu-button").setAttribute("aria-expanded","false")}
 function renderRoute(path){
+ if(activeToolCleanup){activeToolCleanup();activeToolCleanup=null;}
  const tool=tools.find(t=>t.path===path);
  const hero=document.querySelector("#home-hero"),section=document.querySelector("#tools"),privacy=document.querySelector(".privacy-strip");
  if(path==="/"||path==="/index.html"){hero.hidden=false;section.hidden=false;privacy.hidden=false;document.querySelector("#route-view")?.remove();setPageMetadata("ExamGati — Free Online Tools","Free browser-based PDF, image and everyday utility tools.");return}
@@ -56,6 +57,8 @@ function renderRoute(path){
   import("./tools/age-calculator.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountAgeCalculator(workspace)}).catch(showError);
  }else if(tool.id==="typing-test"){
   import("./tools/typing-test.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountTypingTest(workspace)}).catch(showError);
+ }else if(tool.id==="score-calculator"){
+  import("./tools/score-calculator.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountScoreCalculator(workspace)}).catch(showError);
  }else{
   const note=document.createElement("div");note.className="tool-note";note.textContent="This tool is being built on the new ExamGati processing engine. It will be marked ready only after functionality and edge-case tests pass.";workspace.append(note);
  }
