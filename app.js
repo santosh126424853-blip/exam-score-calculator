@@ -60,6 +60,8 @@ function renderRoute(path){
   import("./tools/typing-test.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountTypingTest(workspace)}).catch(showError);
  }else if(tool.id==="score-calculator"){
   import("./tools/score-calculator.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountScoreCalculator(workspace)}).catch(showError);
+ }else if(tool.id==="percentage-calculator"){
+  import("./tools/percentage-calculator.js").then(module=>{if(workspace.isConnected)module.mountPercentageCalculator(workspace)}).catch(showError);
  }else{
   const note=document.createElement("div");note.className="tool-note";note.textContent="This tool is being built on the new ExamGati processing engine. It will be marked ready only after functionality and edge-case tests pass.";workspace.append(note);
  }
