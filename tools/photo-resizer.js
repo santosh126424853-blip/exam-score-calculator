@@ -60,9 +60,10 @@ export function mountPhotoResizer(container){
  const error=document.createElement("p");error.className="photo-error";error.setAttribute("role","alert");
  const run=document.createElement("button");run.type="button";run.className="primary-button";run.textContent="Resize image";run.disabled=true;
  const download=document.createElement("button");download.type="button";download.className="secondary-button";download.textContent="Download resized image";download.disabled=true;
- let source=null,result=null,previewURL=null;
+ let source=null,result=null,previewURL=null,operationId=0;
  const clearResult=()=>{result=null;download.disabled=true};
  picker.addEventListener("change",()=>{
+  operationId++;run.disabled=false;
   error.textContent="";clearResult();source=null;
   if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null}
   try{
@@ -72,11 +73,11 @@ export function mountPhotoResizer(container){
   }catch(e){error.textContent=e.message;run.disabled=true;preview.textContent="Your image preview will appear here."}
  });
  run.addEventListener("click",async()=>{
-  if(!source)return;run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Processing image…";
-  try{result=await resizeImage(source,{width:width.value,height:height.value,targetKB:target.value,format:format.value});status.textContent=result.width+" × "+result.height+" px · "+formatBytes(result.blob.size);download.disabled=false}
-  catch(e){error.textContent=e.message;status.textContent=""}finally{run.disabled=false}
+  if(!source)return;const current=++operationId;run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Processing image…";
+  try{const output=await resizeImage(source,{width:width.value,height:height.value,targetKB:target.value,format:format.value});if(current!==operationId)return;result=output;status.textContent=result.width+" × "+result.height+" px · "+formatBytes(result.blob.size);download.disabled=false}
+  catch(e){if(current===operationId){error.textContent=e.message;status.textContent=""}}finally{if(current===operationId)run.disabled=false}
  });
  download.addEventListener("click",()=>{if(!result)return;const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[result.format];downloadBlob(result.blob,"examgati-resized-image."+ext)});
  root.append(pickerLabel,note,preview,fields,run,download,status,error);container.replaceChildren(root);
- return ()=>{if(previewURL)URL.revokeObjectURL(previewURL);source=null;result=null};
+ return ()=>{operationId++;if(previewURL)URL.revokeObjectURL(previewURL);source=null;result=null};
 }
