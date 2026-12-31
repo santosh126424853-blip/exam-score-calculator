@@ -13,3 +13,15 @@ test("rejects invalid, infinite and oversized values",()=>{for(const v of ["", "
 test("rejects unknown calculation modes",()=>assert.throws(()=>calculatePercentage("unknown",1,2),/valid calculation/));
 test("rejects calculations that overflow the supported numeric range",()=>assert.throws(()=>calculatePercentage("of",1e15,1e15),/supported range/));
 test("preserves precision for fractional percentage values",()=>assert.equal(calculatePercentage("of",12.5,80).value,10));
+
+test("rejects whitespace-only values",()=>{
+ assert.throws(()=>calculatePercentage("of","   ",20),/valid number/);
+ assert.throws(()=>calculatePercentage("is-what",20,"  "),/valid number/);
+});
+test("normalizes negative zero in percentage decrease",()=>{
+ assert.equal(calculatePercentage("change",100,100).value,0);
+ assert.equal(Object.is(calculatePercentage("change",100,100).value,-0),false);
+});
+test("handles negative original values without dividing by a signed baseline",()=>{
+ assert.equal(calculatePercentage("change",-200,-150).value,25);
+});
