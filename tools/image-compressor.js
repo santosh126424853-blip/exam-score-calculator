@@ -2,6 +2,14 @@ import {downloadBlob} from "../core/download-manager.js";
 import {validateFiles,formatBytes} from "../core/file-manager.js";
 
 const MAX_INPUT_BYTES=40*1024*1024,MAX_INPUT_PIXELS=40_000_000,MAX_OUTPUT_PIXELS=16_000_000;
+export function calculateCompressionDimensions(width,height,maxWidth){
+ const w=Number(width),h=Number(height),limit=Number(maxWidth);
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w*h>MAX_INPUT_PIXELS)throw new RangeError("Image dimensions exceed the 40-megapixel limit.");
+ if(!Number.isInteger(limit)||limit<1||limit>10000)throw new RangeError("Maximum width must be a whole number from 1 to 10,000 pixels.");
+ const scale=Math.min(1,limit/w,10000/w,10000/h,Math.sqrt(MAX_OUTPUT_PIXELS/(w*h)));
+ const outWidth=Math.max(1,Math.floor(w*scale)),outHeight=Math.max(1,Math.floor(h*scale));
+ return {width:outWidth,height:outHeight};
+}
 export function validateCompressionOptions({quality,width,format}){
  const q=Number(quality),w=Number(width);
  if(!Number.isFinite(q)||q<10||q>95)throw new RangeError("Quality must be between 10% and 95%.");
@@ -16,10 +24,8 @@ export async function compressImage(file,options){
  let bitmap;
  try{bitmap=await createImageBitmap(file,{imageOrientation:"from-image"})}catch{throw new Error("This image could not be opened. Try another JPG, PNG or WebP file.")}
  try{
-  const pixels=bitmap.width*bitmap.height;
-  if(!bitmap.width||!bitmap.height||pixels>MAX_INPUT_PIXELS)throw new RangeError("Image dimensions exceed the 40-megapixel limit.");
-  const scale=Math.min(1,settings.maxWidth/bitmap.width,Math.sqrt(MAX_OUTPUT_PIXELS/pixels));
-  const width=Math.max(1,Math.floor(bitmap.width*scale)),height=Math.max(1,Math.floor(bitmap.height*scale));
+  const dimensions=calculateCompressionDimensions(bitmap.width,bitmap.height,settings.maxWidth);
+  const {width,height}=dimensions;
   const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
   const ctx=canvas.getContext("2d",{alpha:settings.format==="image/png"});
   if(!ctx)throw new Error("Canvas is not available in this browser.");
