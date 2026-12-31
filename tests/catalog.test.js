@@ -84,3 +84,10 @@ test("PDF page reorder buttons stay synchronized after moving pages",()=>{
  assert.match(merger,/const syncMoveControls=\(\)=>Array\.from\(host\.children\)\.forEach/);
  assert.equal((merger.match(/syncMoveControls\(\);onPageOrder/g)||[]).length,2);
 });
+
+test("PDF page move controls are initialized after preview rendering",()=>{
+ const merger=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
+ assert.match(merger,/function syncPdfPageMoveControls\(host\)/);
+ assert.match(merger,/for\(const tile of tiles\)if\(tile\)host\.append\(tile\);\s*syncPdfPageMoveControls\(host\);\s*return queue\.length/);
+ assert.equal((merger.match(/syncPdfPageMoveControls\(host\);onPageOrder/g)||[]).length,2);
+});
