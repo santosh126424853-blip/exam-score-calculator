@@ -8,3 +8,7 @@ test("Wi-Fi escapes delimiters and requires password for protected networks",()=
 test("contact creates a vCard payload",()=>assert.match(buildQRPayload("contact",{name:"Asha",phone:"123"}),/BEGIN:VCARD[\s\S]*FN:Asha[\s\S]*END:VCARD/));
 test("email validates address and encodes subject",()=>assert.equal(buildQRPayload("email",{email:"a@example.com",subject:"Exam update"}),"mailto:a@example.com?subject=Exam+update"));
 test("rejects unsupported types and payloads over 2,000 characters",()=>{assert.throws(()=>buildQRPayload("text",{text:"hello"}),/supported QR type/);assert.throws(()=>buildQRPayload("website",{url:"https://example.com/"+ "a".repeat(2100)}),/2,000/)});
+
+test("contact vCard escapes field delimiters and line breaks",()=>{const payload=buildQRPayload("contact",{name:"Asha;Admin\nTEL:99999999",organization:"A,B"});assert.match(payload,/FN:Asha\\;Admin\\\\nTEL:99999999/);assert.match(payload,/ORG:A\\,B/)});
+test("contact validates optional phone and email fields",()=>{assert.throws(()=>buildQRPayload("contact",{name:"Asha",phone:"bad"}),/valid contact phone/);assert.throws(()=>buildQRPayload("contact",{name:"Asha",email:"bad"}),/valid contact email/)});
+test("Wi-Fi escapes line breaks in SSID and password",()=>{assert.match(buildQRPayload("wifi",{ssid:"Home\nGuest",password:"pass\nword"}),/S:Home\\\\nGuest;P:pass\\\\nword/)});
