@@ -11,7 +11,7 @@ export function reorderItems(items,fromIndex,toIndex){
  const [item]=list.splice(fromIndex,1);list.splice(toIndex,0,item);return list;
 }
 export function sortPageReferences(pageReferences,pageOrder=[]){
- const result=Array.from(pageReferences);
+ const result=Array.from(pageReferences).sort((a,b)=>a.fileIndex-b.fileIndex||a.page-b.page);
  const byKey=new Map(result.map((item,index)=>[item.key,{item,index}]));
  const selected=Array.from(pageOrder,key=>byKey.get(key)).filter(Boolean);
  const positions=selected.map(entry=>entry.index).sort((a,b)=>a-b);
