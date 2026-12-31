@@ -50,10 +50,12 @@ test("PDF preview workers finish before document cleanup",()=>{
  assert.match(merger,/const failedWorker=workerResults\.find\(result=>result\.status==="rejected"\)/);
 });
 
-test("PDF zoom redraws are serialized and always clean up their page",()=>{
+test("PDF zoom redraws use a serial queue and await queued cleanup",()=>{
  const merger=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
- assert.match(merger,/const previous=renderTask;\s*if\(previous\)\{previous\.cancel\?\.\(\);try\{await previous\.promise\}catch\{\}/);
- assert.match(merger,/finally\{page\?\.cleanup\?\.\(\);if\(renderTask===task\)renderTask=null\}/);
+ assert.match(merger,/const redrawQueue=createSerialTaskQueue\\(\\)/);
+ assert.match(merger,/return redrawQueue\\.run\\(async\\(\\)=>\\{/);
+ assert.match(merger,/await redrawQueue\\.drain\\(\\)/);
+ assert.match(merger,/finally\\{page\\?\\.cleanup\\?\\.\\(\\);if\\(renderTask===task\\)renderTask=null\\}/);
 });
 
 test("Split PDF zoom rendering waits for cancelled tasks",()=>{
