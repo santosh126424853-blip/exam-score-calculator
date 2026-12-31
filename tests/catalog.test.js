@@ -96,3 +96,20 @@ test("PDF page move controls are initialized after preview rendering",()=>{
  assert.match(merger,/for\(const tile of tiles\)if\(tile\)host\.append\(tile\);\s*syncPdfPageMoveControls\(host\);\s*return queue\.length/);
  assert.equal((merger.match(/syncPdfPageMoveControls\(host\);onPageOrder/g)||[]).length,2);
 });
+
+test("PDF tools cancel stale work and ignore results after file selection changes",()=>{
+ const merger=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
+ const split=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");
+ const jpg=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");
+ const compressor=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");
+ assert.match(merger,/async function acceptSelection\(input\)\{\s*controller\?\.abort\(\)/);
+ assert.match(merger,/const operation=revision;const selectedFiles=files\.slice\(\)/);
+ assert.match(merger,/if\(operation!==revision\)return;result=merged/);
+ assert.match(split,/const selection=\+\+selectionVersion;controller\?\.abort\(\)/);
+ assert.match(split,/if\(selection!==selectionVersion\)return/);
+ for(const source of [jpg,compressor]){
+  assert.match(source,/revision\+\+;controller\?\.abort\(\)/);
+  assert.match(source,/const operation=revision/);
+  assert.match(source,/if\(operation!==revision\)return/);
+ }
+});
