@@ -2,7 +2,7 @@ export const TYPING_TEXT="Success comes from consistent effort and focused pract
 export function calculateTypingStats(target,typed,elapsedSeconds){
  const source=String(target),input=String(typed);
  let correct=0;
- for(let i=0;i<Math.min(source.length,input.length);i++)if(source[i]===input[i])correct++;
+ for(let i=0;i<input.length;i++)if(source.length&&source[i%source.length]===input[i])correct++;
  const minutes=Math.max(1,Number(elapsedSeconds)||1)/60;
  const accuracy=input.length?Math.round(correct/input.length*100):0;
  const wpm=Math.round((correct/5)/minutes);
@@ -17,8 +17,8 @@ export function mountTypingTest(container){
  [[120,"2 minutes"],[300,"5 minutes"],[600,"10 minutes"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=String(value);option.textContent=label;select.append(option)});
  const clock=document.createElement("div");clock.className="typing-clock";clock.setAttribute("aria-live","off");clock.textContent="02:00";
  controls.append(durationLabel,select,clock);
- const prompt=document.createElement("p");prompt.className="typing-prompt";prompt.textContent=TYPING_TEXT;
- const input=document.createElement("textarea");input.className="typing-input";input.rows=5;input.placeholder="Click here and start typing. The timer begins with your first character.";input.setAttribute("aria-label","Type the text shown above");input.autocomplete="off";input.spellcheck=false;
+ const prompt=document.createElement("p");prompt.className="typing-prompt";prompt.textContent=TYPING_TEXT+" (When you reach the end, continue again from the beginning.)";
+ const input=document.createElement("textarea");input.className="typing-input";input.rows=5;input.placeholder="Start typing the passage. When you reach the end, continue again from the beginning. The timer starts with your first character.";input.setAttribute("aria-label","Type the text shown above");input.autocomplete="off";input.spellcheck=false;
  const status=document.createElement("p");status.className="typing-status";status.setAttribute("aria-live","polite");status.textContent="Ready when you are.";
  const actions=document.createElement("div");actions.className="typing-actions";
  const reset=document.createElement("button");reset.type="button";reset.className="secondary-button";reset.textContent="Restart test";
@@ -42,7 +42,7 @@ export function mountTypingTest(container){
  input.addEventListener("input",()=>{
   if(finished)return;
   if(!startedAt&&input.value.length){startedAt=Date.now();select.disabled=true;status.textContent="Test in progress…";interval=setInterval(tick,250)}
-  if(startedAt){const typed=input.value.length;status.textContent=typed+" characters typed · keep going";if(typed>=TYPING_TEXT.length)finish()}
+  if(startedAt){const typed=input.value.length;status.textContent=typed+" characters typed · keep going";}
  });
  reset.addEventListener("click",resetTest);
  return ()=>{stop();input.disabled=true};
