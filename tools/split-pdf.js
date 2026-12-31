@@ -74,10 +74,15 @@ async function renderSplitPagePreviews(file,host,signal){
      try{await activeRender.promise}finally{activeRender=null}
     }
     if(signal.aborted)throw new DOMException("Preview cancelled.","AbortError");
-    const tile=document.createElement("button");tile.type="button";tile.className="split-pdf-page";tile.setAttribute("aria-label","Open page "+number+" zoomed");
+    const tile=document.createElement("div");tile.className="split-pdf-page";
+    const zoom=document.createElement("button");zoom.type="button";zoom.className="split-pdf-page-zoom";zoom.setAttribute("aria-label","Open page "+number+" zoomed");
     const label=document.createElement("span");label.textContent="Page "+number;
-    tile.append(canvas,label);host.append(tile);
-    tile.addEventListener("click",()=>openSplitPageZoom(doc,number));
+    zoom.append(canvas,label);zoom.addEventListener("click",()=>openSplitPageZoom(doc,number));
+    const pickLabel=document.createElement("label");pickLabel.className="split-pdf-page-pick";
+    const pick=document.createElement("input");pick.type="checkbox";pick.setAttribute("aria-label","Select page "+number);
+    const pickText=document.createElement("span");pickText.textContent="Select";
+    pick.addEventListener("change",()=>{const values=new Set();for(const part of range.value.split(",")){const n=Number(part.trim());if(Number.isInteger(n)&&n>0)values.add(n)}if(pick.checked)values.add(number);else values.delete(number);range.value=Array.from(values).sort((a,b)=>a-b).join(",");range.dispatchEvent(new Event("input",{bubbles:true}))});
+    pickLabel.append(pick,pickText);tile.append(zoom,pickLabel);host.append(tile);
    }finally{page.cleanup?.()}
   }
   return doc;
