@@ -213,5 +213,5 @@ export function mountSplitPdf(container){
   finally{cancel.hidden=true;run.disabled=!file}
  });
  download.addEventListener("click",()=>{if(result)downloadBlob(result.blob,"examgati-split-pdfs.zip")});
- return()=>{selectionVersion++;controller?.abort();previewController?.abort();activeSplitZoom?.();const oldPreview=previewDoc;previewDoc=null;oldPreview?.destroy?.();invalidate();file=null};
+ return async()=>{selectionVersion++;controller?.abort();previewController?.abort();await activeSplitZoom?.();const oldPreview=previewDoc;previewDoc=null;await oldPreview?.destroy?.();invalidate();file=null};
 }
