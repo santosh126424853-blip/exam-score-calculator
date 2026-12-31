@@ -118,7 +118,7 @@ export function mountPdfMerger(container){
  function renderPreviews(){
   const current=++revision;previewController?.abort();previewController=new AbortController();previews.replaceChildren();if(!files.length)return;
   status.textContent="Preparing page previews…";
-  renderPdfPreviews(files,previews,previewController.signal).then(count=>{if(current===revision)status.textContent=count+" page preview"+(count===1?"":"s")+" ready"+(count===PDF_MERGER_LIMITS.previewPages?" · Preview limited to first 100 pages":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted)status.textContent="Page previews unavailable for one or more files. You can still merge them."});
+  renderPdfPreviews(files,previews,previewController.signal).then(count=>{if(current===revision)status.textContent=count+" page preview"+(count===1?"":"s")+" ready"+(count===PDF_MERGER_LIMITS.previewPages?" · Preview limited to first 100 pages":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted){previews.replaceChildren();status.textContent="Page previews unavailable for one or more files. You can still merge them."}});
  }
  function acceptSelection(input){
   previewController?.abort();revision++;clearResult();error.textContent="";
