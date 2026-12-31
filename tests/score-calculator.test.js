@@ -35,3 +35,15 @@ test("calculates correct, wrong, skipped and negative marks",()=>{
 test("rejects invalid marking values",()=>{
  assert.throws(()=>calculateScore(new Map(),new Map(),-1,0.25),/non-negative/);
 });
+
+test("uses official key as denominator and reports extra candidate answers",()=>{
+ const candidate=new Map([[1,"A"],[2,"B"],[9,"C"]]);
+ const official=new Map([[1,"A"],[2,"D"],[3,"B"]]);
+ const result=calculateScore(candidate,official,1,0.25);
+ assert.equal(result.totalQuestions,3);
+ assert.equal(result.correct,1);
+ assert.equal(result.wrong,1);
+ assert.equal(result.skipped,1);
+ assert.equal(result.unmatchedCandidate,1);
+ assert.equal(result.score,0.75);
+});
