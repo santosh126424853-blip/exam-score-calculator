@@ -81,8 +81,8 @@ test("PDF zoom disposal is shared and awaited",()=>{
 });
 test("PDF page reorder buttons stay synchronized after moving pages",()=>{
  const merger=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
- assert.match(merger,/const syncMoveControls=\(\)=>Array\.from\(host\.children\)\.forEach/);
- assert.equal((merger.match(/syncMoveControls\(\);onPageOrder/g)||[]).length,2);
+ assert.match(merger,/function syncPdfPageMoveControls\(host\)/);
+ assert.equal((merger.match(/syncPdfPageMoveControls\(host\);onPageOrder/g)||[]).length,2);
 });
 
 test("PDF page move controls are initialized after preview rendering",()=>{
