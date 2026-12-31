@@ -51,8 +51,12 @@ function renderRoute(path){
  const h=document.createElement("h1");h.textContent=tool.name;
  const p=document.createElement("p");p.textContent=tool.description;
  const workspace=document.createElement("div");workspace.className="tool-workspace";
- const note=document.createElement("div");note.className="tool-note";note.textContent="This tool is being connected to the new ExamGati processing engine. The tool interface and validation will be added before this feature is marked ready.";workspace.append(note);
  view.append(back,h,p,workspace);setPageMetadata(tool.name+" — ExamGati",tool.description+" Free online tool.");
+ if(tool.id==="age-calculator"){
+  import("./tools/age-calculator.js").then(module=>module.mountAgeCalculator(workspace)).catch(showError);
+ }else{
+  const note=document.createElement("div");note.className="tool-note";note.textContent="This tool is being built on the new ExamGati processing engine. It will be marked ready only after functionality and edge-case tests pass.";workspace.append(note);
+ }
 }
 const router=createRouter(renderRoute);
 document.addEventListener("click",e=>{
