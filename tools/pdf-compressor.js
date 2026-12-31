@@ -24,28 +24,34 @@ export async function compressPdfFile(file,{quality=0.62,signal,onProgress}={}){
  try{
   for(let index=1;index<=pageCount;index++){
    checkAbort(signal);
-   const page=await source.getPage(index);
-   const base=page.getViewport({scale:1});
-   const scale=calculateRenderScale(base.width,base.height);
-   const viewport=page.getViewport({scale});
-   const pixels=Math.ceil(viewport.width)*Math.ceil(viewport.height);
-   totalPixels+=pixels;
-   if(totalPixels>PDF_COMPRESSOR_LIMITS.maxTotalPixels)throw new RangeError("The PDF is too large to process safely in one run. Try a smaller PDF.");
-   const canvas=document.createElement("canvas");
-   canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
-   const context=canvas.getContext("2d",{alpha:false});
-   if(!context)throw new Error("Your browser could not create a PDF page canvas.");
-   context.fillStyle="#ffffff";context.fillRect(0,0,canvas.width,canvas.height);
-   await page.render({canvasContext:context,viewport,background:"rgb(255,255,255)"}).promise;
-   checkAbort(signal);
-   const data=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not encode PDF page.")),"image/jpeg",quality));
-   const bytes=new Uint8Array(await data.arrayBuffer());
-   const image=await output.embedJpg(bytes);
-   const size=page.getViewport({scale:1});
-   const outPage=output.addPage([size.width,size.height]);
-   outPage.drawImage(image,{x:0,y:0,width:size.width,height:size.height});
-   canvas.width=1;canvas.height=1;page.cleanup();
-   onProgress?.({current:index,total:pageCount});
+   const page=await source.getPage(index);let canvas,renderTask;
+   const cancelRender=()=>renderTask?.cancel?.();
+   signal?.addEventListener("abort",cancelRender,{once:true});
+   try{
+    const base=page.getViewport({scale:1});
+    const scale=calculateRenderScale(base.width,base.height);
+    const viewport=page.getViewport({scale});
+    const pixels=Math.ceil(viewport.width)*Math.ceil(viewport.height);
+    totalPixels+=pixels;
+    if(totalPixels>PDF_COMPRESSOR_LIMITS.maxTotalPixels)throw new RangeError("The PDF is too large to process safely in one run. Try a smaller PDF.");
+    canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
+    const context=canvas.getContext("2d",{alpha:false});
+    if(!context)throw new Error("Your browser could not create a PDF page canvas.");
+    context.fillStyle="#ffffff";context.fillRect(0,0,canvas.width,canvas.height);
+    renderTask=page.render({canvasContext:context,viewport,background:"rgb(255,255,255)"});await renderTask.promise;
+    checkAbort(signal);
+    const data=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not encode PDF page.")),"image/jpeg",quality));
+    const bytes=new Uint8Array(await data.arrayBuffer());
+    const image=await output.embedJpg(bytes);
+    const size=page.getViewport({scale:1});
+    const outPage=output.addPage([size.width,size.height]);
+    outPage.drawImage(image,{x:0,y:0,width:size.width,height:size.height});
+    onProgress?.({current:index,total:pageCount});
+   }finally{
+    signal?.removeEventListener("abort",cancelRender);renderTask?.cancel?.();
+    if(canvas){canvas.width=1;canvas.height=1}page.cleanup();
+   }
   }
   checkAbort(signal);
   const saved=await output.save({useObjectStreams:true});
