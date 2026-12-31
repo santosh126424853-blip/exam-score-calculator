@@ -7,17 +7,17 @@ function finiteNumber(value,label){
 export function calculatePercentage(mode,firstValue,secondValue){
  const first=finiteNumber(firstValue,"First value");
  const second=finiteNumber(secondValue,"Second value");
- if(mode==="of")return {value:first/100*second,label:first+"% of "+second};
- if(mode==="is-what") {
+ let value,label;
+ if(mode==="of"){value=first/100*second;label=first+"% of "+second;}
+ else if(mode==="is-what"){
   if(second===0)throw new Error("The total cannot be zero.");
-  return {value:first/second*100,label:first+" is what percent of "+second};
- }
- if(mode==="change"){
+  value=first/second*100;label=first+" is what percent of "+second;
+ }else if(mode==="change"){
   if(first===0)throw new Error("The original value cannot be zero.");
-  const change=(second-first)/Math.abs(first)*100;
-  return {value:change,label:"Percentage change"};
- }
- throw new Error("Choose a valid calculation.");
+  value=(second-first)/Math.abs(first)*100;label="Percentage change";
+ }else throw new Error("Choose a valid calculation.");
+ if(!Number.isFinite(value))throw new Error("The result is outside the supported range.");
+ return {value,label};
 }
 export function mountPercentageCalculator(container){
  const wrap=document.createElement("form");wrap.className="percentage-tool";wrap.noValidate=true;
