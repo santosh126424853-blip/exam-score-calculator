@@ -60,7 +60,7 @@ test("Split PDF zoom rendering waits for cancelled tasks",()=>{
  const split=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");
  assert.match(split,/async function openSplitPageZoom\(doc,pageNumber\)/);
  assert.match(split,/const version=\+\+renderVersion,previous=renderTask;\s*if\(previous\)\{previous\.cancel\?\.\(\);try\{await previous\.promise\}catch\{\}/);
- assert.match(split,/async function dispose\(\)\{\s*if\(closed\)return;closed=true;renderVersion\+\+;\s*const previous=renderTask;previous\?\.cancel\?\.\(\);\s*if\(previous\)\{try\{await previous\.promise\}catch\{\}/);
+ assert.match(split,/function dispose\(\)\{\s*if\(disposePromise\)return disposePromise;\s*closed=true;renderVersion\+\+;\s*const previous=renderTask;previous\?\.cancel\?\.\(\);\s*disposePromise=\(async\(\)=>\{/);
 });
 
 test("Split PDF page selection controls follow the selected split mode",()=>{
