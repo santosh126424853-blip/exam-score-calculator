@@ -17,13 +17,12 @@ function card(tool){
  const icon=document.createElement("span"); icon.className="tool-icon tone-"+tool.tone; icon.setAttribute("aria-hidden","true"); icon.textContent=tool.icon;
  const title=document.createElement("h3"); title.textContent=tool.name;
  const desc=document.createElement("p"); desc.textContent=tool.description;
- const arrow=document.createElement("span"); arrow.className="card-arrow"; arrow.textContent="Open tool →";
- a.append(icon,title,desc,arrow); return a;
+ a.append(icon,title,desc); return a;
 }
 function renderTools(){
  const visible=activeCategory==="all"?tools:tools.filter(t=>t.category===activeCategory);
  grid.replaceChildren(...visible.map(card));
- document.querySelector("#tool-count").textContent=visible.length+" tools";
+ document.querySelector("#tool-count").textContent="";
  [...filters.querySelectorAll("button")].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.category===activeCategory)));
 }
 function renderNavigation(){
@@ -47,6 +46,23 @@ function renderRoute(path){
  if(path==="/"||path==="/index.html"){hero.hidden=false;section.hidden=false;privacy.hidden=false;document.querySelector("#route-view")?.remove();setPageMetadata("ExamGati — Free Online Tools","Free browser-based PDF, image and everyday utility tools.");return}
  hero.hidden=true;section.hidden=true;privacy.hidden=true;
  let view=document.querySelector("#route-view");if(!view){view=document.createElement("section");view.id="route-view";document.querySelector("main").prepend(view)}
+ if(path==="/privacy-policy"){
+  view.className="tool-page privacy-policy-page";view.replaceChildren();
+  const back=document.createElement("a");back.className="back-link";back.href="/";back.dataset.route="/";back.textContent="← All tools";
+  const h=document.createElement("h1");h.textContent="Privacy Policy";
+  const updated=document.createElement("p");updated.className="policy-updated";updated.textContent="ExamGati · Last updated: 31 December 2026";
+  const intro=document.createElement("p");intro.textContent="ExamGati provides free browser-based utilities. This page explains how the site and its tools handle information.";
+  const sections=[
+   ["Files you select","PDF and image tools process selected files locally in your browser. ExamGati does not receive or store those files on its own server. Files and generated results remain in your browser session unless you choose to download them."],
+   ["Information and analytics","The current Phase 2 build does not require an account and does not intentionally collect personal information through the tools. No analytics service is configured in this build. Your browser, hosting provider or network may still process standard technical request data when you visit the site."],
+   ["External services","The site may link to third-party services such as Telegram. Opening an external link is subject to that provider's own privacy policy. The current build uses locally bundled processing libraries; fonts use your device's available system fonts."],
+   ["Your choices","You can close the page to clear temporary in-memory tool state. You can also clear site data in your browser settings. Downloaded files are controlled by you and your device."],
+   ["Changes and contact","This policy may be updated as ExamGati features change. For questions about this policy, use the ExamGati Telegram contact link in the site footer."]
+  ];
+  view.append(back,h,updated,intro);
+  for(const [title,body] of sections){const section=document.createElement("section");section.className="policy-section";const heading=document.createElement("h2");heading.textContent=title;const paragraph=document.createElement("p");paragraph.textContent=body;section.append(heading,paragraph);view.append(section)}
+  setPageMetadata("Privacy Policy — ExamGati","Learn how ExamGati handles files and information when you use its browser-based tools.");return;
+ }
  if(!tool){view.className="tool-page not-found";view.innerHTML='<h1>Page not found</h1><p>The page you are looking for does not exist.</p><a class="primary-button" href="/" data-route="/">Back to home</a>';setPageMetadata("Page not found — ExamGati");return}
  view.className="tool-page";view.replaceChildren();
  const back=document.createElement("a");back.className="back-link";back.href="/";back.dataset.route="/";back.textContent="← All tools";
