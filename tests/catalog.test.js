@@ -82,7 +82,7 @@ test("PDF zoom disposal is shared and awaited",()=>{
  assert.match(merger,/disposePromise=\(async\(\)=>\{[\s\S]*?await doc\.destroy\(\);\s*\}\)\(\);\s*return disposePromise;/);
  assert.match(split,/function dispose\(\)\{\s*if\(disposePromise\)return disposePromise;\s*closed=true;/);
  assert.match(split,/try\{await redrawQueue\}catch\{\}\s*currentPage\?\.cleanup\?\.\(\)/);
- assert.match(split,/disposePromise=\(async\(\)=>\{[\s\S]*?overlay\.remove\(\);if\(activeSplitZoom===dispose\)activeSplitZoom=null;/);
+ assert.match(split,/disposePromise=\(async\(\)=>\{[\s\S]*?overlay\.remove\(\);returnFocus\?\.focus\?\.\(\);if\(activeSplitZoom===dispose\)activeSplitZoom=null;/);
 });
 test("PDF page reorder buttons stay synchronized after moving pages",()=>{
  const merger=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
