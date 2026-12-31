@@ -12,3 +12,4 @@ test("rejects percentage change from zero",()=>assert.throws(()=>calculatePercen
 test("rejects invalid, infinite and oversized values",()=>{for(const v of ["", "abc", Infinity, 1e16])assert.throws(()=>calculatePercentage("of",v,10))});
 test("rejects unknown calculation modes",()=>assert.throws(()=>calculatePercentage("unknown",1,2),/valid calculation/));
 test("rejects calculations that overflow the supported numeric range",()=>assert.throws(()=>calculatePercentage("of",1e15,1e15),/supported range/));
+test("preserves precision for fractional percentage values",()=>assert.equal(calculatePercentage("of",12.5,80).value,10));
