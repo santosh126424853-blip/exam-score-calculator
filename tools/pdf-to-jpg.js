@@ -103,18 +103,18 @@ export function mountPdfToJpg(container){
  const status=document.createElement("p");status.className="pdf-jpg-status";status.setAttribute("role","status");
  const error=document.createElement("p");error.className="pdf-jpg-error";error.setAttribute("role","alert");
  root.append(upload,pageLabel,qualityLabel,note,run,cancel,download,status,error);container.replaceChildren(root);
- let file=null,result=null,controller=null;
+ let file=null,result=null,controller=null,revision=0;
  const invalidate=()=>{result=null;download.disabled=true};
- picker.addEventListener("change",()=>{invalidate();error.textContent="";try{file=picker.files?.length?validatePdfForJpg(picker.files):null;title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 50 MB · Up to 100 pages";run.disabled=!file;status.textContent=""}catch(e){file=null;run.disabled=true;title.textContent="Choose a PDF file";error.textContent=e.message}});
+ picker.addEventListener("change",()=>{revision++;controller?.abort();invalidate();error.textContent="";try{file=picker.files?.length?validatePdfForJpg(picker.files):null;title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 50 MB · Up to 100 pages";run.disabled=!file;status.textContent=""}catch(e){file=null;run.disabled=true;title.textContent="Choose a PDF file";error.textContent=e.message}});
  quality.addEventListener("input",()=>{qualityValue.textContent=quality.value+"%";invalidate()});
  pageInput.addEventListener("input",invalidate);
  cancel.addEventListener("click",()=>{controller?.abort();cancel.hidden=true;status.textContent="Cancelling…"});
  run.addEventListener("click",async()=>{
-  if(!file)return;controller?.abort();controller=new AbortController();invalidate();error.textContent="";run.disabled=true;cancel.hidden=false;
-  try{const selection=pageInput.value.trim().toLowerCase()==="all"?"all":pageInput.value;result=await convertPdfToJpg(file,{pages:selection,quality:Number(quality.value)/100,signal:controller.signal,onProgress:({current,total})=>{status.textContent="Converting page "+current+" of "+total+"…"}});status.textContent=result.count+" page"+(result.count===1?"":"s")+" converted · "+formatBytes(result.blob.size)+" ZIP ready.";download.disabled=false}
-  catch(e){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}
-  finally{cancel.hidden=true;run.disabled=!file}
+  if(!file)return;controller?.abort();controller=new AbortController();const operation=revision;invalidate();error.textContent="";run.disabled=true;cancel.hidden=false;
+  try{const selectedFile=file;const selection=pageInput.value.trim().toLowerCase()==="all"?"all":pageInput.value;const converted=await convertPdfToJpg(selectedFile,{pages:selection,quality:Number(quality.value)/100,signal:controller.signal,onProgress:({current,total})=>{if(operation===revision)status.textContent="Converting page "+current+" of "+total+"…"}});if(operation!==revision)return;result=converted;status.textContent=result.count+" page"+(result.count===1?"":"s")+" converted · "+formatBytes(result.blob.size)+" ZIP ready.";download.disabled=false}
+  catch(e){if(operation===revision){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}}
+  finally{if(operation===revision){cancel.hidden=true;run.disabled=!file}}
  });
  download.addEventListener("click",()=>{if(result)downloadBlob(result.blob,"examgati-jpg-pages.zip")});
- return()=>{controller?.abort();invalidate();file=null};
+ return()=>{revision++;controller?.abort();invalidate();file=null};
 }
