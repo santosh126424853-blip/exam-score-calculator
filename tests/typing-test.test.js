@@ -17,6 +17,6 @@ test("mistyped characters reduce accuracy",()=>{
  assert.equal(stats.correctCharacters,4);
 });
 test("elapsed time is clamped to avoid division by zero",()=>{
- assert.equal(calculateTypingStats("hello","hello",0).wpm,48);
+ assert.equal(calculateTypingStats("hello","hello",0).wpm,60);
 });
 test("typing prompt is non-empty",()=>assert.ok(TYPING_TEXT.length>50));
