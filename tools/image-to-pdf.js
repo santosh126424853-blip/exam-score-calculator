@@ -43,10 +43,11 @@ export async function createImagePdf(items,{pageSize="a4",signal,onProgress}={})
     ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(rot*Math.PI/180);
     ctx.drawImage(bitmap,-bitmap.width/2,-bitmap.height/2);
     const mime=format==="png"?"image/png":"image/jpeg";
-    const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Could not prepare "+file.name)),mime,format==="jpeg"?.92:undefined));
-    const bytes=new Uint8Array(await blob.arrayBuffer());
-    image=format==="png"?await pdf.embedPng(bytes):await pdf.embedJpg(bytes);
-    canvas.width=canvas.height=1;
+    let blob;
+    try{blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Could not prepare "+file.name)),mime,format==="jpeg"?.92:undefined));
+     const bytes=new Uint8Array(await blob.arrayBuffer());
+     image=format==="png"?await pdf.embedPng(bytes):await pdf.embedJpg(bytes);
+    }finally{canvas.width=canvas.height=1}
    }
    const page=pdf.addPage([dims.width,dims.height]);
    const iw=dims.imageWidth||dims.width,ih=dims.imageHeight||dims.height;
