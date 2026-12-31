@@ -47,3 +47,15 @@ test("uses official key as denominator and reports extra candidate answers",()=>
  assert.equal(result.unmatchedCandidate,1);
  assert.equal(result.score,0.75);
 });
+
+test("does not attach a later question's answer label to the previous question",()=>{
+ const parsed=parseAnswerPairs("Question No: 1\nQuestion No: 2 Correct Answer: C");
+ assert.equal(parsed.answers.has(1),false);
+ assert.equal(parsed.answers.get(2),"C");
+});
+
+test("recognizes candidate marked-answer labels",()=>{
+ const parsed=parseAnswerPairs("Question No: 14 Your Answer: D\nQuestion No: 15 Marked Answer: A");
+ assert.equal(parsed.answers.get(14),"D");
+ assert.equal(parsed.answers.get(15),"A");
+});
