@@ -15,9 +15,12 @@ export function calculateAge(dateOfBirth,asOf=new Date()){
  const birth=dateOfBirth instanceof Date?utcDate(dateOfBirth.getUTCFullYear(),dateOfBirth.getUTCMonth()+1,dateOfBirth.getUTCDate()):parseDDMMYYYY(dateOfBirth);
  const today=asOf instanceof Date?utcDate(asOf.getFullYear(),asOf.getMonth()+1,asOf.getDate()):parseDDMMYYYY(asOf);
  if(today<birth)throw new Error("Date of birth cannot be in the future.");
+ const birthMonth=birth.getUTCMonth()+1;
+ const birthDay=birth.getUTCDate();
+ const effectiveBirthDay=(birthMonth===2&&birthDay===29&&!isValidDate(today.getUTCFullYear(),2,29))?28:birthDay;
  let years=today.getUTCFullYear()-birth.getUTCFullYear();
- let months=today.getUTCMonth()-birth.getUTCMonth();
- let days=today.getUTCDate()-birth.getUTCDate();
+ let months=today.getUTCMonth()-(birth.getUTCMonth());
+ let days=today.getUTCDate()-effectiveBirthDay;
  if(days<0){months--;const daysInPreviousMonth=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),0)).getUTCDate();days+=daysInPreviousMonth}
  if(months<0){years--;months+=12}
  const totalDays=Math.floor((today-birth)/DAY_MS);
