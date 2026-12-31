@@ -7,3 +7,15 @@ test("keeps total payment equal to EMI times months",()=>{const r=calculateEMI(2
 test("rejects zero or negative principal and tenure",()=>{assert.throws(()=>calculateEMI(0,8,5));assert.throws(()=>calculateEMI(-1,8,5));assert.throws(()=>calculateEMI(1000,8,0))});
 test("rejects invalid interest and excessive tenure",()=>{assert.throws(()=>calculateEMI(1000,-1,2));assert.throws(()=>calculateEMI(1000,101,2));assert.throws(()=>calculateEMI(1000,8,101))});
 test("rejects blank, non-finite and oversized values",()=>{assert.throws(()=>calculateEMI("",8,2));assert.throws(()=>calculateEMI(1000,"abc",2));assert.throws(()=>calculateEMI(1e16,8,2))});
+
+test("converts fractional years to a whole monthly instalment count",()=>{
+ const r=calculateEMI(12000,0,1.1);
+ assert.equal(r.months,13);
+ assert.equal(r.emi,12000/13);
+});
+test("rejects a positive tenure shorter than one monthly instalment",()=>{
+ assert.throws(()=>calculateEMI(1000,8,0.01),/1,200 monthly payments/);
+});
+test("rejects whitespace-only numeric input",()=>{
+ assert.throws(()=>calculateEMI("   ",8,2));
+});
