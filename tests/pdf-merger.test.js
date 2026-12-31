@@ -1,8 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {PDF_MERGER_LIMITS,mergePdfFiles,reorderItems,sortPageReferences,validatePdfSelection} from "../tools/pdf-merger.js";
+import {PDF_MERGER_LIMITS,createSerialTaskQueue,mergePdfFiles,reorderItems,sortPageReferences,validatePdfSelection} from "../tools/pdf-merger.js";
 import {PDFDocument} from "../vendor/pdf-lib.esm.min.js";
 
+
+test("serial task queue preserves order and recovers after a rejected task",async()=>{
+ const queue=createSerialTaskQueue();
+ const order=[];
+ const first=queue.run(async()=>{order.push("first:start");await Promise.resolve();order.push("first:end");return 1;});
+ const failed=queue.run(async()=>{order.push("failed");throw new Error("expected failure");});
+ const last=queue.run(async()=>{order.push("last");return 3;});
+ assert.equal(await first,1);
+ await assert.rejects(failed,/expected failure/);
+ assert.equal(await last,3);
+ await queue.drain();
+ assert.deepEqual(order,["first:start","first:end","failed","last"]);
+});
 test("PDF merger limits are explicit and bounded",()=>{
  assert.equal(PDF_MERGER_LIMITS.maxFiles,30);
  assert.equal(PDF_MERGER_LIMITS.maxBytes,100*1024*1024);
