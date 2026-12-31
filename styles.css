@@ -102,3 +102,27 @@
 .word-counter-tool>.secondary-button{justify-self:start}
 @media(max-width:760px){.word-counter-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){.word-counter-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.word-counter-input{min-height:165px;padding:12px}.word-counter-stat{padding:11px}}
+
+
+/* QR Code Generator */
+.qr-tool{display:grid;gap:16px;min-width:0}
+.qr-types{display:flex;flex-wrap:wrap;gap:8px}
+.qr-type{border:1px solid #dfe5ef;border-radius:999px;padding:9px 13px;background:#fff;color:#53617a;font-size:12px;font-weight:700}
+.qr-type.is-active{background:#edf2ff;border-color:#cbd8ff;color:#315ce8}
+.qr-form{display:grid;gap:14px}
+.qr-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qr-field{display:grid;gap:7px;min-width:0;color:#344158;font-size:12px;font-weight:700}
+.qr-field input,.qr-field select{width:100%;min-width:0;height:43px;border:1px solid #dce3ee;border-radius:9px;padding:0 12px;background:#fff;color:#24324a;font:500 13px "DM Sans",sans-serif}
+.qr-field input:focus,.qr-field select:focus{outline:0;border-color:#7895f5;box-shadow:0 0 0 3px #315ce81c}
+.qr-check{display:flex;align-items:center;gap:9px;color:#53617a;font-size:12px}
+.qr-actions{display:flex;align-items:end;gap:14px;flex-wrap:wrap}
+.qr-size-label{display:grid;gap:6px;color:#53617a;font-size:11px;font-weight:700}
+.qr-size-label select{height:42px;border:1px solid #dce3ee;border-radius:9px;padding:0 10px;background:#fff;color:#24324a}
+.qr-error{margin:0;color:#c43c4b;font-size:12px;line-height:1.5}
+.qr-error:empty{display:none}
+.qr-result{display:grid;justify-items:center;gap:14px;padding:20px;border:1px solid #e4eaf3;border-radius:14px;background:#f8faff}
+.qr-result[hidden]{display:none}
+.qr-result h2{margin:0;font:800 17px "Plus Jakarta Sans",sans-serif;color:#24324a}
+.qr-preview{width:min(100%,340px);aspect-ratio:1;display:grid;place-items:center;padding:10px;background:#fff;border:1px solid #e6ebf4;border-radius:12px;overflow:hidden}
+.qr-preview canvas{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+@media(max-width:560px){.qr-fields{grid-template-columns:1fr}.qr-types{gap:6px}.qr-type{padding:8px 10px;font-size:11px}.qr-actions{align-items:stretch}.qr-actions>.primary-button{flex:1}.qr-size-label{flex:1}.qr-size-label select{width:100%}.qr-result{padding:14px}}
