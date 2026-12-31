@@ -105,6 +105,7 @@ async function openSplitPageZoom(doc,pageNumber){
  await activeSplitZoom?.();
  let zoom=1.35,renderTask=null,currentPage=null,closed=false,disposePromise=null;
  let redrawQueue=Promise.resolve();
+ const returnFocus=document.activeElement;
  const overlay=document.createElement("div");overlay.className="split-pdf-zoom-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Zoomed PDF page "+pageNumber);
  const panel=document.createElement("div");panel.className="split-pdf-zoom-panel";
  const heading=document.createElement("strong");heading.textContent="Page "+pageNumber;
@@ -123,7 +124,7 @@ async function openSplitPageZoom(doc,pageNumber){
    if(previous){try{await previous.promise}catch{}}
    try{await redrawQueue}catch{}
    currentPage?.cleanup?.();currentPage=null;renderTask=null;
-   overlay.remove();if(activeSplitZoom===dispose)activeSplitZoom=null;
+   overlay.remove();returnFocus?.focus?.();if(activeSplitZoom===dispose)activeSplitZoom=null;
   })();
   return disposePromise;
  }
