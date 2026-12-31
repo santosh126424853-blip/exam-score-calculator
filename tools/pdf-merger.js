@@ -45,6 +45,9 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
  const documents=[];
  const queue=[];
  const tiles=[];
+ const renderTasks=new Set();
+ const cancelRenders=()=>{for(const task of renderTasks)task.cancel?.()};
+ signal.addEventListener("abort",cancelRenders);
  try{
   for(let fileIndex=0;fileIndex<files.length;fileIndex++){
    const file=files[fileIndex];checkAbort(signal);
@@ -64,7 +67,8 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
      const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
      const context=canvas.getContext("2d",{alpha:false});if(!context)continue;
      renderTask=page.render({canvasContext:context,viewport});
-     await renderTask.promise;
+     renderTasks.add(renderTask);
+     try{await renderTask.promise}finally{renderTasks.delete(renderTask)}
      if(signal.aborted)break;
      const tile=document.createElement("button");tile.type="button";tile.className="pdf-merge-page";tile.setAttribute("aria-label","Open "+item.fileName+" page "+item.page+" zoomed");tile.draggable=true;tile.dataset.pageKey=item.fileIndex+":"+item.page;
      tile.addEventListener("click",()=>openMergePageZoom(item.file,item.page).catch(()=>{onPageOrder?.(null,"Could not open the zoomed page preview.")}));
@@ -83,6 +87,8 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
   for(const tile of tiles)if(tile)host.append(tile);
   return queue.length;
  }finally{
+  signal.removeEventListener("abort",cancelRenders);
+  cancelRenders();
   await Promise.allSettled(documents.map(doc=>doc.destroy()));
  }
 }
