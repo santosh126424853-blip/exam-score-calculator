@@ -107,7 +107,7 @@ async function openMergePageZoom(file,pageNumber){
  const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
  const doc=await getDocument({data:await file.arrayBuffer()}).promise;
- let zoom=1.35,renderTask=null,closed=false;
+ let zoom=1.35,renderTask=null,closed=false,disposePromise=null;
  const overlay=document.createElement("div");overlay.className="split-pdf-zoom-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Zoomed PDF page "+pageNumber);
  const panel=document.createElement("div");panel.className="split-pdf-zoom-panel";
  const heading=document.createElement("strong");heading.textContent=file.name+" · Page "+pageNumber;
@@ -118,12 +118,16 @@ async function openMergePageZoom(file,pageNumber){
  const stage=document.createElement("div");stage.className="split-pdf-zoom-stage";
  const canvas=document.createElement("canvas");stage.append(canvas);
  controls.append(minus,plus,close);panel.append(heading,controls,stage);overlay.append(panel);document.body.append(overlay);
- async function dispose(){
-  if(closed)return;closed=true;
+ function dispose(){
+  if(disposePromise)return disposePromise;
+  closed=true;
   const previous=renderTask;previous?.cancel?.();
-  if(previous){try{await previous.promise}catch{}}
-  overlay.remove();if(activeMergeZoom===dispose)activeMergeZoom=null;
-  await doc.destroy();
+  disposePromise=(async()=>{
+   if(previous){try{await previous.promise}catch{}}
+   overlay.remove();if(activeMergeZoom===dispose)activeMergeZoom=null;
+   await doc.destroy();
+  })();
+  return disposePromise;
  }
  activeMergeZoom=dispose;close.addEventListener("click",dispose);overlay.addEventListener("click",event=>{if(event.target===overlay)dispose()});
  async function redraw(){
