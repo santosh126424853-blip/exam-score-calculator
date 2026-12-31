@@ -70,3 +70,17 @@ test("Split PDF page selection controls follow the selected split mode",()=>{
  assert.match(split,/if\(rangeMode&&previewDoc\)syncSplitPageChecks\(previews,range\.value,previewDoc\.numPages\)/);
  assert.match(split,/previewDoc=await renderSplitPagePreviews\(file,previews,previewController\.signal\);updateMode\(\)/);
 });
+
+test("PDF zoom disposal is shared and awaited",()=>{
+ const merger=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
+ const split=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");
+ assert.match(merger,/function dispose\(\)\{\s*if\(disposePromise\)return disposePromise;\s*closed=true;/);
+ assert.match(merger,/disposePromise=\(async\(\)=>\{[\s\S]*?await doc\.destroy\(\);\s*\}\)\(\);\s*return disposePromise;/);
+ assert.match(split,/function dispose\(\)\{\s*if\(disposePromise\)return disposePromise;\s*closed=true;renderVersion\+\+;/);
+ assert.match(split,/disposePromise=\(async\(\)=>\{[\s\S]*?overlay\.remove\(\);if\(activeSplitZoom===dispose\)activeSplitZoom=null;\s*\}\)\(\);\s*return disposePromise;/);
+});
+test("PDF page reorder buttons stay synchronized after moving pages",()=>{
+ const merger=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
+ assert.match(merger,/const syncMoveControls=\(\)=>Array\.from\(host\.children\)\.forEach/);
+ assert.equal((merger.match(/syncMoveControls\(\);onPageOrder/g)||[]).length,2);
+});
