@@ -66,6 +66,8 @@ function renderRoute(path){
   import("./tools/gst-calculator.js").then(module=>{if(workspace.isConnected)module.mountGSTCalculator(workspace)}).catch(showError);
  }else if(tool.id==="emi-calculator"){
   import("./tools/emi-calculator.js").then(module=>{if(workspace.isConnected)module.mountEMICalculator(workspace)}).catch(showError);
+ }else if(tool.id==="word-counter"){
+  import("./tools/word-counter.js").then(module=>{if(workspace.isConnected)module.mountWordCounter(workspace)}).catch(showError);
  }else{
   const note=document.createElement("div");note.className="tool-note";note.textContent="This tool is being built on the new ExamGati processing engine. It will be marked ready only after functionality and edge-case tests pass.";workspace.append(note);
  }
