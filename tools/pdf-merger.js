@@ -212,7 +212,7 @@ export function mountPdfMerger(container){
   renderPdfPreviews(files,previews,previewController.signal,(order,message)=>{if(message){status.textContent=message;return}pageOrder=order;clearResult();status.textContent="Page order updated. Merge again to apply it."}).then(count=>{if(current===revision)status.textContent=count+" page preview"+(count===1?"":"s")+" ready"+(count===PDF_MERGER_LIMITS.previewPages?" · Preview limited to first 100 pages":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted){previews.replaceChildren();status.textContent="Page previews unavailable for one or more files. You can still merge them."}});
  }
  async function acceptSelection(input){
-  previewController?.abort();const selection=++revision;pageOrder=[];clearResult();error.textContent="";
+  controller?.abort();previewController?.abort();const selection=++revision;pageOrder=[];clearResult();error.textContent="";
   await activeMergeZoom?.();
   if(selection!==revision)return;
   try{files=validatePdfSelection(input);drawList();renderPreviews();status.textContent=files.length+" PDF files selected."}
@@ -225,10 +225,10 @@ export function mountPdfMerger(container){
  drop.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();picker.click()}});
  cancel.addEventListener("click",()=>{controller?.abort();cancel.hidden=true;status.textContent="Cancelling merge…"});
  merge.addEventListener("click",async()=>{
-  controller?.abort();controller=new AbortController();clearResult();merge.disabled=true;cancel.hidden=false;error.textContent="";status.textContent="Merging PDFs…";
-  try{result=await mergePdfFiles(files,{signal:controller.signal,pageOrder});status.textContent="Merged successfully · "+formatBytes(result.size);download.disabled=false}
-  catch(e){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}
-  finally{cancel.hidden=true;merge.disabled=files.length<2}
+  controller?.abort();controller=new AbortController();const operation=revision;const selectedFiles=files.slice();const selectedOrder=pageOrder.slice();clearResult();merge.disabled=true;cancel.hidden=false;error.textContent="";status.textContent="Merging PDFs…";
+  try{const merged=await mergePdfFiles(selectedFiles,{signal:controller.signal,pageOrder:selectedOrder});if(operation!==revision)return;result=merged;status.textContent="Merged successfully · "+formatBytes(result.size);download.disabled=false}
+  catch(e){if(operation===revision){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}}
+  finally{if(operation===revision){cancel.hidden=true;merge.disabled=files.length<2}}
  });
  download.addEventListener("click",()=>{if(result)downloadBlob(result,"examgati-merged.pdf")});
  const cleanup=()=>{controller?.abort();previewController?.abort();activeMergeZoom?.();revision++;clearResult();files=[]};
