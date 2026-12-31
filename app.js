@@ -9,7 +9,7 @@ const filters=document.querySelector("#tool-filter-row");
 const menu=document.querySelector("#category-menu");
 const menuContent=document.querySelector("#category-menu-content");
 const mobileNav=document.querySelector("#mobile-nav");
-let activeCategory="all";
+let activeCategory="all";\nlet activeToolCleanup=null;
 
 function card(tool){
  const a=document.createElement("a"); a.className="tool-card"; a.href=tool.path; a.dataset.route=tool.path;
@@ -53,7 +53,9 @@ function renderRoute(path){
  const workspace=document.createElement("div");workspace.className="tool-workspace";
  view.append(back,h,p,workspace);setPageMetadata(tool.name+" — ExamGati",tool.description+" Free online tool.");
  if(tool.id==="age-calculator"){
-  import("./tools/age-calculator.js").then(module=>module.mountAgeCalculator(workspace)).catch(showError);
+  import("./tools/age-calculator.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountAgeCalculator(workspace)}).catch(showError);
+ }else if(tool.id==="typing-test"){
+  import("./tools/typing-test.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountTypingTest(workspace)}).catch(showError);
  }else{
   const note=document.createElement("div");note.className="tool-note";note.textContent="This tool is being built on the new ExamGati processing engine. It will be marked ready only after functionality and edge-case tests pass.";workspace.append(note);
  }
