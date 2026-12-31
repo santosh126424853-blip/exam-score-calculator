@@ -70,19 +70,18 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
      renderTasks.add(renderTask);
      try{await renderTask.promise}finally{renderTasks.delete(renderTask)}
      if(signal.aborted)break;
-     const tile=document.createElement("button");tile.type="button";tile.className="pdf-merge-page";tile.setAttribute("aria-label","Open "+item.fileName+" page "+item.page+" zoomed");tile.draggable=true;tile.dataset.pageKey=item.fileIndex+":"+item.page;
-     tile.addEventListener("click",()=>openMergePageZoom(item.file,item.page).catch(()=>{onPageOrder?.(null,"Could not open the zoomed page preview.")}));
-     const label=document.createElement("span");label.textContent=item.fileName+" · Page "+item.page;
-     tile.append(canvas,label);
+     const tile=document.createElement("div");tile.className="pdf-merge-page";tile.dataset.pageKey=item.fileIndex+":"+item.page;
+     const open=document.createElement("button");open.type="button";open.className="pdf-merge-open";open.setAttribute("aria-label","Open "+item.fileName+" page "+item.page+" zoomed");
+     open.append(canvas);
+     const label=document.createElement("span");label.textContent=item.fileName+" · Page "+item.page;open.append(label);
+     open.addEventListener("click",()=>openMergePageZoom(item.file,item.page).catch(()=>{onPageOrder?.(null,"Could not open the zoomed page preview.")}));
+     const controls=document.createElement("div");controls.className="pdf-merge-page-controls";
+     const up=document.createElement("button");up.type="button";up.textContent="← Move";up.setAttribute("aria-label","Move "+item.fileName+" page "+item.page+" earlier");
+     const down=document.createElement("button");down.type="button";down.textContent="Move →";down.setAttribute("aria-label","Move "+item.fileName+" page "+item.page+" later");
+     const move=step=>{const siblings=Array.from(host.children),from=siblings.indexOf(tile),to=Math.max(0,Math.min(siblings.length-1,from+step));if(to===from)return;if(step<0)host.insertBefore(tile,siblings[to]);else host.insertBefore(tile,siblings[to]?.nextSibling||null);onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey));up.disabled=to===0;down.disabled=to===siblings.length-1};
+     up.addEventListener("click",()=>move(-1));down.addEventListener("click",()=>move(1));controls.append(up,down);tile.append(open,controls);tile.draggable=true;
      tile.addEventListener("dragstart",event=>{event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",tile.dataset.pageKey);tile.classList.add("is-dragging")});
-     tile.addEventListener("keydown",event=>{
-       if(!event.altKey||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key))return;
-       event.preventDefault();
-       const siblings=Array.from(host.children),from=siblings.indexOf(tile),step=event.key==="ArrowLeft"||event.key==="ArrowUp"?-1:1,to=Math.max(0,Math.min(siblings.length-1,from+step));
-       if(to===from)return;
-       if(step<0)host.insertBefore(tile,siblings[to]);else host.insertBefore(tile,siblings[to]?.nextSibling||null);
-       tile.focus();onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey));
-      });tile.addEventListener("dragend",()=>tile.classList.remove("is-dragging"));
+     tile.addEventListener("dragend",()=>tile.classList.remove("is-dragging"));
      tile.addEventListener("dragover",event=>event.preventDefault());
      tile.addEventListener("drop",event=>{event.preventDefault();const from=event.dataTransfer.getData("text/plain"),to=tile.dataset.pageKey;if(!from||from===to)return;const source=Array.from(host.children).find(el=>el.dataset.pageKey===from);if(source){const rect=tile.getBoundingClientRect();host.insertBefore(source,event.clientX>rect.left+rect.width/2?tile.nextSibling:tile);onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey))}});
      tiles[itemIndex]=tile;
