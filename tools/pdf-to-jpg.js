@@ -55,7 +55,7 @@ export async function convertPdfToJpg(file,{pages="all",quality=0.9,signal,onPro
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
  checkAbort(signal);
  const task=getDocument({data:await file.arrayBuffer()});let doc;
- try{doc=await task.promise}catch{throw new Error("This PDF could not be opened. It may be damaged or password-protected.")}
+ try{doc=await task.promise}catch{try{await task.destroy()}catch{}throw new Error("This PDF could not be opened. It may be damaged or password-protected.")}
  const count=doc.numPages;
  if(count>PDF_TO_JPG_LIMITS.maxPages){await doc.destroy();throw new RangeError("This PDF has more than 100 pages.")}
  const entries=[];let totalPixels=0,totalBytes=0;
