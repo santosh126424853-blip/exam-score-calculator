@@ -124,6 +124,7 @@ async function openMergePageZoom(file,pageNumber){
  const doc=await getDocument({data:await file.arrayBuffer()}).promise;
  let zoom=1.35,renderTask=null,closed=false,disposePromise=null;
  const redrawQueue=createSerialTaskQueue();
+ const returnFocus=document.activeElement;
  const overlay=document.createElement("div");overlay.className="split-pdf-zoom-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Zoomed PDF page "+pageNumber);
  const panel=document.createElement("div");panel.className="split-pdf-zoom-panel";
  const heading=document.createElement("strong");heading.textContent=file.name+" · Page "+pageNumber;
@@ -141,7 +142,7 @@ async function openMergePageZoom(file,pageNumber){
   disposePromise=(async()=>{
    if(previous){try{await previous.promise}catch{}}
    await redrawQueue.drain();
-   overlay.remove();if(activeMergeZoom===dispose)activeMergeZoom=null;
+   overlay.remove();returnFocus?.focus?.();if(activeMergeZoom===dispose)activeMergeZoom=null;
    await doc.destroy();
   })();
   return disposePromise;
