@@ -13,7 +13,7 @@ test("rounds GST components to paise and keeps split tax balanced",()=>{
  assert.equal(r.totalTax,18.01);
  assert.equal(r.cgst,9.01);
  assert.equal(r.sgst,9);
- assert.equal(r.cgst+r.sgst,r.totalTax);
+ assert.equal(Math.round((r.cgst+r.sgst)*100),Math.round(r.totalTax*100));
  assert.equal(r.total,118.06);
 });
 test("rejects whitespace-only GST amount",()=>assert.throws(()=>calculateGST("   ",18)));
