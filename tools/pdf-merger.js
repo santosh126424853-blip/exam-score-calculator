@@ -11,12 +11,12 @@ export function reorderItems(items,fromIndex,toIndex){
  const [item]=list.splice(fromIndex,1);list.splice(toIndex,0,item);return list;
 }
 export function sortPageReferences(pageReferences,pageOrder=[]){
- const rank=new Map(Array.from(pageOrder,(key,index)=>[key,index]));
- return Array.from(pageReferences).sort((a,b)=>{
-  const ar=rank.has(a.key)?rank.get(a.key):Number.MAX_SAFE_INTEGER;
-  const br=rank.has(b.key)?rank.get(b.key):Number.MAX_SAFE_INTEGER;
-  return ar-br||a.fileIndex-b.fileIndex||a.page-b.page;
- });
+ const result=Array.from(pageReferences);
+ const byKey=new Map(result.map((item,index)=>[item.key,{item,index}]));
+ const selected=Array.from(pageOrder,key=>byKey.get(key)).filter(Boolean);
+ const positions=selected.map(entry=>entry.index).sort((a,b)=>a-b);
+ selected.forEach((entry,index)=>{result[positions[index]]=entry.item});
+ return result;
 }
 function checkAbort(signal){if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError")}
 export async function mergePdfFiles(files,{signal,pageOrder=[]}={}){
