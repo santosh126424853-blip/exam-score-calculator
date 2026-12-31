@@ -52,8 +52,12 @@ export function mountImageCompressor(container){
  const status=document.createElement("p");status.className="image-compressor-status";status.setAttribute("role","status");
  const error=document.createElement("p");error.className="image-compressor-error";error.setAttribute("role","alert");
  let source=null,result=null,previewURL=null;
+ function invalidateResult(){result=null;download.disabled=true;if(source)status.textContent="Settings changed. Compress the image again to apply them."}
+ quality.addEventListener("input",invalidateResult);
+ width.addEventListener("input",invalidateResult);
+ format.addEventListener("change",invalidateResult);
  picker.addEventListener("change",()=>{
-  source=null;result=null;run.disabled=true;download.disabled=true;error.textContent="";
+  source=null;result=null;run.disabled=true;download.disabled=true;status.textContent="";error.textContent="";
   if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null}
   try{source=validateFiles(picker.files,{accept:["image/jpeg","image/png","image/webp"],maxCount:1,maxBytes:MAX_INPUT_BYTES})[0];previewURL=URL.createObjectURL(source);const img=document.createElement("img");img.src=previewURL;img.alt="Selected image preview";preview.replaceChildren(img);status.textContent=source.name+" · "+formatBytes(source.size);run.disabled=false}
   catch(e){error.textContent=e.message;preview.textContent="Image preview"}
