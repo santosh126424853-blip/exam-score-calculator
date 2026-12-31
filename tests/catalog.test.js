@@ -72,7 +72,7 @@ test("Split PDF page selection controls follow the selected split mode",()=>{
  assert.match(split,/const rangeMode=mode\.value==="ranges";rangeLabel\.hidden=!rangeMode;invalidate\(\)/);
  assert.match(split,/previews\.querySelectorAll\("\.split-pdf-page-pick"\)\.forEach\(label=>\{label\.hidden=!rangeMode\}\)/);
  assert.match(split,/if\(rangeMode&&previewDoc\)syncSplitPageChecks\(previews,range\.value,previewDoc\.numPages\)/);
- assert.match(split,/previewDoc=await renderSplitPagePreviews\(file,previews,previewController\.signal\);updateMode\(\)/);
+ assert.match(split,/const loadedPreview=await renderSplitPagePreviews\(file,previews,previewAbort\.signal\)/);
 });
 
 test("PDF zoom disposal is shared and awaited",()=>{
