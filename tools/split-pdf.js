@@ -55,22 +55,38 @@ export async function splitPdfFile(file,{mode="pages",ranges="",signal,onProgres
 async function renderSplitPagePreviews(file,host,signal){
  const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
- const doc=await getDocument({data:await file.arrayBuffer()}).promise;
+ const task=getDocument({data:await file.arrayBuffer()});
+ const doc=await task.promise;
+ let activeRender=null;
+ const cancelRender=()=>activeRender?.cancel?.();
+ signal.addEventListener("abort",cancelRender);
  try{
   for(let number=1;number<=doc.numPages;number++){
    if(signal.aborted)throw new DOMException("Preview cancelled.","AbortError");
-   const page=await doc.getPage(number),viewport=page.getViewport({scale:0.22});
-   const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
-   const context=canvas.getContext("2d",{alpha:false});
-   if(context)await page.render({canvasContext:context,viewport}).promise;
-   page.cleanup();
-   const tile=document.createElement("button");tile.type="button";tile.className="split-pdf-page";tile.setAttribute("aria-label","Open page "+number+" zoomed");
-   const label=document.createElement("span");label.textContent="Page "+number;
-   tile.append(canvas,label);host.append(tile);
-   tile.addEventListener("click",()=>openSplitPageZoom(doc,number));
+   const page=await doc.getPage(number);
+   try{
+    const viewport=page.getViewport({scale:0.22});
+    const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
+    const context=canvas.getContext("2d",{alpha:false});
+    if(context){
+     activeRender=page.render({canvasContext:context,viewport});
+     try{await activeRender.promise}finally{activeRender=null}
+    }
+    if(signal.aborted)throw new DOMException("Preview cancelled.","AbortError");
+    const tile=document.createElement("button");tile.type="button";tile.className="split-pdf-page";tile.setAttribute("aria-label","Open page "+number+" zoomed");
+    const label=document.createElement("span");label.textContent="Page "+number;
+    tile.append(canvas,label);host.append(tile);
+    tile.addEventListener("click",()=>openSplitPageZoom(doc,number));
+   }finally{page.cleanup?.()}
   }
- }catch(error){await doc.destroy();throw error}
- return doc;
+  return doc;
+ }catch(error){
+  activeRender?.cancel?.();
+  await doc.destroy();
+  throw error;
+ }finally{
+  signal.removeEventListener("abort",cancelRender);
+ }
 }
 let activeSplitZoom=null;
 function openSplitPageZoom(doc,pageNumber){
