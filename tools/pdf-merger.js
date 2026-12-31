@@ -75,7 +75,14 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
      const label=document.createElement("span");label.textContent=item.fileName+" · Page "+item.page;
      tile.append(canvas,label);
      tile.addEventListener("dragstart",event=>{event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",tile.dataset.pageKey);tile.classList.add("is-dragging")});
-     tile.addEventListener("dragend",()=>tile.classList.remove("is-dragging"));
+     tile.addEventListener("keydown",event=>{
+       if(!event.altKey||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key))return;
+       event.preventDefault();
+       const siblings=Array.from(host.children),from=siblings.indexOf(tile),step=event.key==="ArrowLeft"||event.key==="ArrowUp"?-1:1,to=Math.max(0,Math.min(siblings.length-1,from+step));
+       if(to===from)return;
+       if(step<0)host.insertBefore(tile,siblings[to]);else host.insertBefore(tile,siblings[to]?.nextSibling||null);
+       tile.focus();onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey));
+      });tile.addEventListener("dragend",()=>tile.classList.remove("is-dragging"));
      tile.addEventListener("dragover",event=>event.preventDefault());
      tile.addEventListener("drop",event=>{event.preventDefault();const from=event.dataTransfer.getData("text/plain"),to=tile.dataset.pageKey;if(!from||from===to)return;const source=Array.from(host.children).find(el=>el.dataset.pageKey===from);if(source){const rect=tile.getBoundingClientRect();host.insertBefore(source,event.clientX>rect.left+rect.width/2?tile.nextSibling:tile);onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey))}});
      tiles[itemIndex]=tile;
