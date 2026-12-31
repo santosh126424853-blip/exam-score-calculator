@@ -80,6 +80,8 @@ function renderRoute(path){
   import("./tools/pdf-compressor.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountPdfCompressor(workspace)}).catch(showError);
  }else if(tool.id==="pdf-to-jpg"){
   import("./tools/pdf-to-jpg.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountPdfToJpg(workspace)}).catch(showError);
+ }else if(tool.id==="split-pdf"){
+  import("./tools/split-pdf.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountSplitPdf(workspace)}).catch(showError);
  }else{
   const note=document.createElement("div");note.className="tool-note";note.textContent="This tool is being built on the new ExamGati processing engine. It will be marked ready only after functionality and edge-case tests pass.";workspace.append(note);
  }
