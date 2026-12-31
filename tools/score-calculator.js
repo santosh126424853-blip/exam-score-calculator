@@ -64,10 +64,9 @@ function decodeHtml(html) {
 
 async function readTextFile(file) {
   if (!file) throw new Error("Please choose a file.");
-  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
-  const limit = isPdf ? MAX_PDF_BYTES : MAX_TEXT_BYTES;
-  if (file.size > limit) throw new Error(isPdf ? "PDF must be 50 MB or smaller." : "HTML/TXT file must be 20 MB or smaller.");
-  if (isPdf) throw new Error("PDF reading is not enabled until the locally hosted PDF reader is added. For now, upload an HTML or TXT answer sheet, or copy the answer key text.");
+  const isPdf = file.type === "application/pdf" || /\\.pdf$/i.test(file.name);
+  if (isPdf) throw new Error("PDF reading is not available yet. Please upload an HTML or TXT answer sheet instead.");
+  if (file.size > MAX_TEXT_BYTES) throw new Error("HTML/TXT file must be 20 MB or smaller.");
   const raw = await file.text();
   return /\.html?$/i.test(file.name) || /text\/html/i.test(file.type) ? decodeHtml(raw) : raw;
 }
