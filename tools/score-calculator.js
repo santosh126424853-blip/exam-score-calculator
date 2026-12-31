@@ -6,24 +6,29 @@ const MAX_DETAIL_ROWS = 500;
 
 export function parseAnswerPairs(source) {
   if (typeof source !== "string" || !source.trim()) throw new Error("No readable answer-key content was found.");
-  const text = source.replace(/\r/g, "\n");
   const answers = new Map();
   const conflicts = new Set();
-  const patterns = [
-    /(?:Question\s*(?:No\.?|Number)?\s*[:#-]?\s*)(\d+)\s*(?:[\s\S]{0,100}?)(?:Correct\s+Answer|Right\s+Answer|Answer)\s*[:=-]\s*([A-H]|TRUE|FALSE|[1-8])/gi,
-    /(?:^|\n|<[^>]+>\s*)(\d{1,4})\s*[.)\-:]\s*(?:<[^>]*>\s*)?([A-H]|TRUE|FALSE|[1-8])(?=\s*(?:<|\n|$|[,;]))/gi,
-    /(?:Question\s*(?:No\.?|Number)?\s*[:#-]?\s*)(\d+)\s*(?:<[^>]*>\s*)*(?:Correct\s+Answer|Right\s+Answer)\s*[:=-]\s*([A-H]|TRUE|FALSE|[1-8])/gi
-  ];
-  for (const pattern of patterns) {
-    for (const match of text.matchAll(pattern)) {
-      const number = Number(match[1]);
-      const answer = match[2].toUpperCase();
-      if (!Number.isSafeInteger(number) || number < 1) continue;
-      const previous = answers.get(number);
-      if (previous && previous !== answer) conflicts.add(number);
-      answers.set(number, answer);
-    }
+  const put = (rawNumber, rawAnswer) => {
+    const number = Number(rawNumber);
+    const answer = String(rawAnswer).trim().toUpperCase().replace(/[.)]$/, "");
+    if (!Number.isSafeInteger(number) || number < 1 || !/^(?:[A-H]|TRUE|FALSE|[1-8])$/.test(answer)) return;
+    const previous = answers.get(number);
+    if (previous && previous !== answer) conflicts.add(number);
+    else answers.set(number, answer);
+  };
+
+  // Common answer-key labels used by exam portals, including Digialm-style pages.
+  const labelled = /(?:Question\s*(?:No\.?|Number)?\s*[:#-]?\s*|Q\s*[:#-]?\s*)(\d+)\b[\s\S]{0,180}?(?:Correct\s+Answer|Right\s+Answer|Ans(?:wer)?)\s*[:=-]\s*([A-H]|TRUE|FALSE|[1-8])\b/gi;
+  for (const match of source.matchAll(labelled)) put(match[1], match[2]);
+
+  // Plain text lists: 1. A, Q2: B, 3) C, or 4 - D.
+  const lines = source.replace(/\r/g, "\n").split("\n");
+  for (const line of lines) {
+    const clean = line.replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/gi, " ").trim();
+    const match = clean.match(/^(?:Q\s*)?(\d{1,4})\s*[.)\-:]\s*(?:Option\s*)?([A-H]|TRUE|FALSE|[1-8])\s*$/i);
+    if (match) put(match[1], match[2]);
   }
+
   for (const number of conflicts) answers.delete(number);
   return { answers, conflicts: [...conflicts].sort((a,b)=>a-b) };
 }
@@ -134,7 +139,7 @@ export function mountScoreCalculator(root) {
     activeMode=mode;
     for (const [id,panel] of panels) panel.hidden=id!==mode;
     modeRow.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.mode===mode));b.classList.toggle("is-active",b.dataset.mode===mode)});
-    status.textContent=""; output.replaceChildren();
+    status.textContent=""; status.classList.remove("is-error"); output.replaceChildren();
   }
   modeRow.addEventListener("click",e=>{const button=e.target.closest("button[data-mode]");if(button)setMode(button.dataset.mode)});
   run.addEventListener("click",async()=>{
@@ -155,7 +160,7 @@ export function mountScoreCalculator(root) {
         [candidate,official]=await Promise.all([readTextFile(candidateKeyFile.files[0]).then(t=>parseOrThrow(t,"candidate key")),readTextFile(officialKeyFile.files[0]).then(t=>parseOrThrow(t,"official key"))]);
       }
       const result=calculateScore(candidate,official,pos,neg);
-      status.textContent=""; renderResult(result,output);
+      status.textContent=""; status.classList.remove("is-error"); renderResult(result,output);
     } catch(error) { status.textContent=error instanceof Error?error.message:"Could not calculate the score."; status.classList.add("is-error"); }
     finally { run.disabled=false; run.textContent="Calculate score"; }
   });
