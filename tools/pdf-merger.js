@@ -11,30 +11,26 @@ export function reorderItems(items,fromIndex,toIndex){
  const [item]=list.splice(fromIndex,1);list.splice(toIndex,0,item);return list;
 }
 function checkAbort(signal){if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError")}
-export async function mergePdfFiles(files,{signal}={}){
+export async function mergePdfFiles(files,{signal,pageOrder=[]}={}){
  const selected=Array.from(files||[]);
  if(!selected.length)throw new Error("Choose at least one PDF file.");
  if(selected.length>PDF_MERGER_LIMITS.maxFiles)throw new RangeError("Choose up to 30 PDF files.");
- const totalBytes=selected.reduce((sum,file)=>sum+file.size,0);
- if(totalBytes>PDF_MERGER_LIMITS.maxBytes)throw new RangeError("The combined input size must be 100 MB or less.");
+ if(selected.reduce((sum,file)=>sum+file.size,0)>PDF_MERGER_LIMITS.maxBytes)throw new RangeError("The combined input size must be 100 MB or less.");
  const {PDFDocument}=await import("../vendor/pdf-lib.esm.min.js");
- const output=await PDFDocument.create();
- let pageCount=0;
- for(const file of selected){
-  checkAbort(signal);
-  let source;
-  try{source=await PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:false,updateMetadata:false})}
-  catch(error){if(error?.name==="PasswordException"||/password|encrypted/i.test(error?.message||""))throw new Error(file.name+" is password-protected. Remove its password and try again.");throw new Error(file.name+" could not be read. It may be damaged or unsupported.")}
-  pageCount+=source.getPageCount();
-  if(pageCount>PDF_MERGER_LIMITS.maxPages)throw new RangeError("The combined PDF must contain no more than 500 pages.");
-  const pages=await output.copyPages(source,source.getPageIndices());
-  for(const page of pages){checkAbort(signal);output.addPage(page)}
-  source=null;
- }
- checkAbort(signal);
- const bytes=await output.save({useObjectStreams:true});
- checkAbort(signal);
- return new Blob([bytes],{type:"application/pdf"});
+ const output=await PDFDocument.create(),sources=[];let pageCount=0;
+ try{
+  for(let fileIndex=0;fileIndex<selected.length;fileIndex++){
+   checkAbort(signal);const file=selected[fileIndex];let source;
+   try{source=await PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:false,updateMetadata:false})}
+   catch(error){if(error?.name==="PasswordException"||/password|encrypted/i.test(error?.message||""))throw new Error(file.name+" is password-protected. Remove its password and try again.");throw new Error(file.name+" could not be read. It may be damaged or unsupported.")}
+   pageCount+=source.getPageCount();if(pageCount>PDF_MERGER_LIMITS.maxPages)throw new RangeError("The combined PDF must contain no more than 500 pages.");sources.push(source);
+  }
+  const all=[];sources.forEach((source,fileIndex)=>{for(let page=1;page<=source.getPageCount();page++)all.push({key:fileIndex+":"+page,fileIndex,page})});
+  const rank=new Map(Array.from(pageOrder,(key,index)=>[key,index]));
+  all.sort((a,b)=>{const ar=rank.has(a.key)?rank.get(a.key):Number.MAX_SAFE_INTEGER,br=rank.has(b.key)?rank.get(b.key):Number.MAX_SAFE_INTEGER;return ar-br||a.fileIndex-b.fileIndex||a.page-b.page});
+  for(const item of all){checkAbort(signal);const copied=await output.copyPages(sources[item.fileIndex],[item.page-1]);output.addPage(copied[0])}
+  checkAbort(signal);const bytes=await output.save({useObjectStreams:true});checkAbort(signal);return new Blob([bytes],{type:"application/pdf"});
+ }finally{sources.length=0}
 }
 async function renderPdfPreviews(files,host,signal){
  const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
