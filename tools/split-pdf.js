@@ -129,7 +129,7 @@ export function mountSplitPdf(container){
  const updateMode=()=>{rangeLabel.hidden=mode.value!=="ranges";invalidate()};
  mode.addEventListener("change",updateMode);updateMode();
  picker.addEventListener("change",async()=>{
-  invalidate();error.textContent="";previewController?.abort();await previewDoc?.destroy?.();previewDoc=null;previews.replaceChildren();
+  invalidate();error.textContent="";previewController?.abort();activeSplitZoom?.();await previewDoc?.destroy?.();previewDoc=null;previews.replaceChildren();
   try{
    file=picker.files?.length?validateSplitPdf(picker.files):null;title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 80 MB · Up to 100 pages";run.disabled=!file;status.textContent="";
    if(file){previewController=new AbortController();status.textContent="Loading page previews…";previewDoc=await renderSplitPagePreviews(file,previews,previewController.signal);status.textContent=previewDoc.numPages+" pages ready. Select any page to zoom and read."}
