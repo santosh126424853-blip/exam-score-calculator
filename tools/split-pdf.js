@@ -65,6 +65,7 @@ async function renderSplitPagePreviews(file,host,signal){
    if(signal.aborted)throw new DOMException("Preview cancelled.","AbortError");
    const page=await doc.getPage(number);
    try{
+    if(signal.aborted)throw new DOMException("Preview cancelled.","AbortError");
     const viewport=page.getViewport({scale:0.22});
     const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
     const context=canvas.getContext("2d",{alpha:false});
