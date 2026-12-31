@@ -59,3 +59,7 @@ test("recognizes candidate marked-answer labels",()=>{
  assert.equal(parsed.answers.get(14),"D");
  assert.equal(parsed.answers.get(15),"A");
 });
+
+test("rejects zero positive marks",()=>{
+ assert.throws(()=>calculateScore(new Map(),new Map(),0,0.25),/greater than zero/);
+});
