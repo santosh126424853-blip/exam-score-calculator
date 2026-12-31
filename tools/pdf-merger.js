@@ -1,0 +1,129 @@
+import {downloadBlob} from "../core/download-manager.js";
+import {validateFiles,formatBytes} from "../core/file-manager.js";
+
+export const PDF_MERGER_LIMITS=Object.freeze({maxFiles:30,maxBytes:100*1024*1024,maxPages:500,previewPages:100,previewWorkers:3});
+export function validatePdfSelection(fileList){
+ return validateFiles(fileList,{accept:["application/pdf",".pdf"],maxCount:PDF_MERGER_LIMITS.maxFiles,maxBytes:PDF_MERGER_LIMITS.maxBytes});
+}
+export function reorderItems(items,fromIndex,toIndex){
+ const list=Array.from(items||[]);
+ if(!Number.isInteger(fromIndex)||!Number.isInteger(toIndex)||fromIndex<0||toIndex<0||fromIndex>=list.length||toIndex>=list.length)throw new RangeError("Invalid reorder position.");
+ const [item]=list.splice(fromIndex,1);list.splice(toIndex,0,item);return list;
+}
+function checkAbort(signal){if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError")}
+export async function mergePdfFiles(files,{signal}={}){
+ const selected=Array.from(files||[]);
+ if(!selected.length)throw new Error("Choose at least one PDF file.");
+ if(selected.length>PDF_MERGER_LIMITS.maxFiles)throw new RangeError("Choose up to 30 PDF files.");
+ const totalBytes=selected.reduce((sum,file)=>sum+file.size,0);
+ if(totalBytes>PDF_MERGER_LIMITS.maxBytes)throw new RangeError("The combined input size must be 100 MB or less.");
+ const {PDFDocument}=await import("../vendor/pdf-lib.esm.min.js");
+ const output=await PDFDocument.create();
+ let pageCount=0;
+ for(const file of selected){
+  checkAbort(signal);
+  let source;
+  try{source=await PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:false,updateMetadata:false})}
+  catch(error){if(error?.name==="PasswordException"||/password|encrypted/i.test(error?.message||""))throw new Error(file.name+" is password-protected. Remove its password and try again.");throw new Error(file.name+" could not be read. It may be damaged or unsupported.")}
+  pageCount+=source.getPageCount();
+  if(pageCount>PDF_MERGER_LIMITS.maxPages)throw new RangeError("The combined PDF must contain no more than 500 pages.");
+  const pages=await output.copyPages(source,source.getPageIndices());
+  for(const page of pages){checkAbort(signal);output.addPage(page)}
+  source=null;
+ }
+ checkAbort(signal);
+ const bytes=await output.save({useObjectStreams:true});
+ checkAbort(signal);
+ return new Blob([bytes],{type:"application/pdf"});
+}
+async function renderPdfPreviews(files,host,signal){
+ const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
+ GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
+ const queue=[];
+ for(const file of files){const doc=await getDocument({data:await file.arrayBuffer()}).promise;for(let page=1;page<=doc.numPages&&queue.length<PDF_MERGER_LIMITS.previewPages;page++)queue.push({doc,page,fileName:file.name});if(queue.length>=PDF_MERGER_LIMITS.previewPages)break}
+ let cursor=0;
+ async function worker(){
+  while(cursor<queue.length&&!signal.aborted){
+   const item=queue[cursor++];let page;
+   try{
+    page=await item.doc.getPage(item.page);
+    const viewport=page.getViewport({scale:0.22});
+    const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    const context=canvas.getContext("2d",{alpha:false});if(!context)continue;
+    await page.render({canvasContext:context,viewport}).promise;
+    const tile=document.createElement("div");tile.className="pdf-merge-page";
+    const label=document.createElement("span");label.textContent=item.fileName+" · Page "+item.page;
+    tile.append(canvas,label);host.append(tile);
+   }finally{page?.cleanup?.()}
+  }
+ }
+ await Promise.all(Array.from({length:Math.min(PDF_MERGER_LIMITS.previewWorkers,queue.length)},worker));
+ await Promise.all(queue.map(item=>item.doc.destroy()));
+ if(signal.aborted)throw new DOMException("Preview cancelled.","AbortError");
+ return queue.length;
+}
+export function mountPdfMerger(container){
+ const root=document.createElement("section");root.className="pdf-merger";
+ const drop=document.createElement("label");drop.className="pdf-merge-drop";drop.tabIndex=0;
+ const dropTitle=document.createElement("strong");dropTitle.textContent="Choose PDF files or drop them here";
+ const dropHint=document.createElement("span");dropHint.textContent="Up to 30 files · 100 MB combined · 500 pages";
+ const picker=document.createElement("input");picker.type="file";picker.accept="application/pdf,.pdf";picker.multiple=true;
+ drop.append(dropTitle,dropHint,picker);
+ const list=document.createElement("ol");list.className="pdf-merge-list";list.setAttribute("aria-label","PDF file order");
+ const previewTitle=document.createElement("h2");previewTitle.className="pdf-merge-preview-title";previewTitle.textContent="Page preview";
+ const previews=document.createElement("div");previews.className="pdf-merge-previews";
+ const actions=document.createElement("div");actions.className="pdf-merge-actions";
+ const merge=document.createElement("button");merge.type="button";merge.className="primary-button";merge.textContent="Merge PDFs";merge.disabled=true;
+ const download=document.createElement("button");download.type="button";download.className="secondary-button";download.textContent="Download merged PDF";download.disabled=true;
+ const status=document.createElement("p");status.className="pdf-merge-status";status.setAttribute("role","status");
+ const error=document.createElement("p");error.className="pdf-merge-error";error.setAttribute("role","alert");
+ actions.append(merge,download);root.append(drop,list,previewTitle,previews,actions,status,error);container.replaceChildren(root);
+ let files=[],result=null,dragIndex=-1,controller=null,previewController=null,revision=0;
+ function clearResult(){result=null;download.disabled=true}
+ function drawList(){
+  list.replaceChildren();
+  files.forEach((file,index)=>{
+   const item=document.createElement("li");item.className="pdf-merge-item";item.draggable=true;item.dataset.index=String(index);
+   const grip=document.createElement("span");grip.className="pdf-merge-grip";grip.textContent="⠿";grip.setAttribute("aria-hidden","true");
+   const name=document.createElement("strong");name.textContent=file.name;
+   const size=document.createElement("small");size.textContent=formatBytes(file.size);
+   const move=document.createElement("div");move.className="pdf-merge-move";
+   const up=document.createElement("button");up.type="button";up.textContent="↑";up.disabled=index===0;up.setAttribute("aria-label","Move "+file.name+" up");
+   const down=document.createElement("button");down.type="button";down.textContent="↓";down.disabled=index===files.length-1;down.setAttribute("aria-label","Move "+file.name+" down");
+   up.addEventListener("click",()=>moveFile(index,index-1));down.addEventListener("click",()=>moveFile(index,index+1));
+   move.append(up,down);item.append(grip,name,size,move);
+   item.addEventListener("dragstart",event=>{dragIndex=index;event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",String(index));item.classList.add("is-dragging")});
+   item.addEventListener("dragend",()=>{dragIndex=-1;item.classList.remove("is-dragging");list.querySelectorAll(".is-over").forEach(el=>el.classList.remove("is-over"))});
+   item.addEventListener("dragover",event=>{event.preventDefault();item.classList.add("is-over")});
+   item.addEventListener("dragleave",()=>item.classList.remove("is-over"));
+   item.addEventListener("drop",event=>{event.preventDefault();const from=dragIndex>=0?dragIndex:Number(event.dataTransfer.getData("text/plain"));item.classList.remove("is-over");if(Number.isInteger(from))moveFile(from,index)});
+   list.append(item);
+  });
+  merge.disabled=files.length<2;
+ }
+ function moveFile(from,to){if(to<0||to>=files.length||from===to)return;files=reorderItems(files,from,to);clearResult();drawList();renderPreviews()}
+ function renderPreviews(){
+  const current=++revision;previewController?.abort();previewController=new AbortController();previews.replaceChildren();if(!files.length)return;
+  status.textContent="Preparing page previews…";
+  renderPdfPreviews(files,previews,previewController.signal).then(count=>{if(current===revision)status.textContent=count+" page preview"+(count===1?"":"s")+" ready"+(count===PDF_MERGER_LIMITS.previewPages?" · Preview limited to first 100 pages":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted)status.textContent="Page previews unavailable for one or more files. You can still merge them."});
+ }
+ function acceptSelection(input){
+  previewController?.abort();revision++;clearResult();error.textContent="";
+  try{files=validatePdfSelection(input);drawList();renderPreviews();status.textContent=files.length+" PDF files selected."}
+  catch(e){files=[];drawList();previews.replaceChildren();status.textContent="";error.textContent=e.message}
+ }
+ picker.addEventListener("change",()=>acceptSelection(picker.files));
+ for(const type of ["dragenter","dragover"]){drop.addEventListener(type,event=>{event.preventDefault();drop.classList.add("is-over")})}
+ for(const type of ["dragleave","drop"]){drop.addEventListener(type,event=>{event.preventDefault();drop.classList.remove("is-over")})}
+ drop.addEventListener("drop",event=>acceptSelection(event.dataTransfer.files));
+ drop.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();picker.click()}});
+ merge.addEventListener("click",async()=>{
+  controller?.abort();controller=new AbortController();clearResult();merge.disabled=true;error.textContent="";status.textContent="Merging PDFs…";
+  try{result=await mergePdfFiles(files,{signal:controller.signal});status.textContent="Merged successfully · "+formatBytes(result.size);download.disabled=false}
+  catch(e){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}
+  finally{merge.disabled=files.length<2}
+ });
+ download.addEventListener("click",()=>{if(result)downloadBlob(result,"examgati-merged.pdf")});
+ const cleanup=()=>{controller?.abort();previewController?.abort();revision++;clearResult();files=[]};
+ return cleanup;
+}
