@@ -1,0 +1,178 @@
+const MAX_URL_BYTES = 15 * 1024 * 1024;
+const MAX_TEXT_BYTES = 20 * 1024 * 1024;
+const MAX_PDF_BYTES = 50 * 1024 * 1024;
+const MAX_PDF_PAGES = 200;
+const MAX_DETAIL_ROWS = 500;
+
+export function parseAnswerPairs(source) {
+  if (typeof source !== "string" || !source.trim()) throw new Error("No readable answer-key content was found.");
+  const text = source.replace(/\r/g, "\n");
+  const answers = new Map();
+  const conflicts = new Set();
+  const patterns = [
+    /(?:Question\s*(?:No\.?|Number)?\s*[:#-]?\s*)(\d+)\s*(?:[\s\S]{0,100}?)(?:Correct\s+Answer|Right\s+Answer|Answer)\s*[:=-]\s*([A-H]|TRUE|FALSE|[1-8])/gi,
+    /(?:^|\n|<[^>]+>\s*)(\d{1,4})\s*[.)\-:]\s*(?:<[^>]*>\s*)?([A-H]|TRUE|FALSE|[1-8])(?=\s*(?:<|\n|$|[,;]))/gi,
+    /(?:Question\s*(?:No\.?|Number)?\s*[:#-]?\s*)(\d+)\s*(?:<[^>]*>\s*)*(?:Correct\s+Answer|Right\s+Answer)\s*[:=-]\s*([A-H]|TRUE|FALSE|[1-8])/gi
+  ];
+  for (const pattern of patterns) {
+    for (const match of text.matchAll(pattern)) {
+      const number = Number(match[1]);
+      const answer = match[2].toUpperCase();
+      if (!Number.isSafeInteger(number) || number < 1) continue;
+      const previous = answers.get(number);
+      if (previous && previous !== answer) conflicts.add(number);
+      answers.set(number, answer);
+    }
+  }
+  for (const number of conflicts) answers.delete(number);
+  return { answers, conflicts: [...conflicts].sort((a,b)=>a-b) };
+}
+
+export function calculateScore(candidate, official, positive = 1, negative = 0.25) {
+  if (!(candidate instanceof Map) || !(official instanceof Map)) throw new TypeError("Candidate and official answers must be maps.");
+  if (!Number.isFinite(positive) || positive < 0 || !Number.isFinite(negative) || negative < 0) throw new Error("Marks must be valid non-negative numbers.");
+  const questionNumbers = [...new Set([...candidate.keys(), ...official.keys()])].sort((a,b)=>a-b);
+  let correct = 0, wrong = 0, skipped = 0, correctMarks = 0, negativeMarks = 0;
+  const details = [];
+  for (const number of questionNumbers) {
+    const given = candidate.get(number) ?? null;
+    const expected = official.get(number) ?? null;
+    let status = "unmatched";
+    if (given == null) { skipped++; status = "skipped"; }
+    else if (expected == null) { status = "missing-key"; }
+    else if (given === expected) { correct++; correctMarks += positive; status = "correct"; }
+    else { wrong++; negativeMarks += negative; status = "wrong"; }
+    if (details.length < MAX_DETAIL_ROWS) details.push({ number, given, expected, status });
+  }
+  return { totalQuestions: questionNumbers.length, correct, wrong, skipped, correctMarks, negativeMarks, score: correctMarks-negativeMarks, details, detailsTruncated: questionNumbers.length > MAX_DETAIL_ROWS };
+}
+
+function decodeHtml(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  return (doc.body?.innerText || doc.body?.textContent || html).replace(/\u00a0/g, " ");
+}
+
+async function readTextFile(file) {
+  if (!file) throw new Error("Please choose a file.");
+  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  const limit = isPdf ? MAX_PDF_BYTES : MAX_TEXT_BYTES;
+  if (file.size > limit) throw new Error(isPdf ? "PDF must be 50 MB or smaller." : "HTML/TXT file must be 20 MB or smaller.");
+  if (isPdf) throw new Error("PDF reading is not enabled until the locally hosted PDF reader is added. For now, upload an HTML or TXT answer sheet, or copy the answer key text.");
+  const raw = await file.text();
+  return /\.html?$/i.test(file.name) || /text\/html/i.test(file.type) ? decodeHtml(raw) : raw;
+}
+
+async function fetchAnswerKey(url) {
+  let parsed;
+  try { parsed = new URL(url); } catch { throw new Error("Enter a valid answer-key URL."); }
+  if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Only HTTP and HTTPS answer-key links are supported.");
+  let response;
+  try { response = await fetch(parsed.href, { mode: "cors", credentials: "omit" }); }
+  catch { throw new Error("This website blocked browser access (CORS/login restriction). Download the answer key and upload its HTML/TXT file instead."); }
+  if (!response.ok) throw new Error("Answer-key website returned an error (" + response.status + ").");
+  const length = Number(response.headers.get("content-length") || 0);
+  if (length > MAX_URL_BYTES) throw new Error("Answer-key page is larger than the 15 MB limit.");
+  const raw = await response.text();
+  if (new Blob([raw]).size > MAX_URL_BYTES) throw new Error("Answer-key page is larger than the 15 MB limit.");
+  return /<html|<body/i.test(raw) ? decodeHtml(raw) : raw;
+}
+
+function field(label, control) {
+  const wrap = document.createElement("label"); wrap.className = "score-field";
+  const caption = document.createElement("span"); caption.textContent = label; wrap.append(caption, control); return wrap;
+}
+function input(type, value, min, step) {
+  const el = document.createElement("input"); el.type = type; el.value = value;
+  if (min != null) el.min = String(min); if (step) el.step = step; return el;
+}
+function makeFileInput(accept) { const el = input("file", ""); el.value = ""; el.accept = accept; return el; }
+function parseOrThrow(text, label) {
+  const parsed = parseAnswerPairs(text);
+  if (parsed.conflicts.length) throw new Error(label + " has conflicting answers for question(s): " + parsed.conflicts.slice(0,10).join(", ") + ". Please correct the source before scoring.");
+  if (!parsed.answers.size) throw new Error("No supported question-answer pairs were detected in " + label + ". Supported examples: “Question No: 12 Correct Answer: C” and “12. C”.");
+  return parsed.answers;
+}
+
+export function mountScoreCalculator(root) {
+  root.replaceChildren();
+  const shell = document.createElement("div"); shell.className = "score-calculator";
+  const intro = document.createElement("p"); intro.className = "score-help"; intro.textContent = "Choose how to provide the answer key. Your files are processed in this browser; an answer-key link may be blocked by the source website.";
+  const modeRow = document.createElement("div"); modeRow.className = "score-mode-row";
+  const modes = [
+    ["url", "Answer Key URL"],
+    ["files", "Upload files"],
+    ["compare", "Compare 2 keys"]
+  ];
+  const panels = new Map();
+  for (const [id, label] of modes) {
+    const button = document.createElement("button"); button.type = "button"; button.className = "score-mode"; button.textContent = label; button.dataset.mode = id; modeRow.append(button);
+  }
+  const status = document.createElement("div"); status.className = "score-status"; status.setAttribute("role","status"); status.setAttribute("aria-live","polite");
+  const results = document.createElement("div"); results.className = "score-results";
+  const makePanel = (id) => { const panel = document.createElement("div"); panel.className = "score-panel"; panel.hidden = true; panel.dataset.panel = id; panels.set(id,panel); return panel; };
+  const urlPanel = makePanel("url");
+  const url = input("url", ""); url.placeholder = "https://example.com/answer-key"; url.autocomplete = "url";
+  urlPanel.append(field("Answer key link",url));
+  const urlCandidate = makeFileInput(".html,.htm,.txt,.pdf,text/html,text/plain,application/pdf");
+  urlPanel.append(field("Your response / attempted answers (HTML or TXT)",urlCandidate));
+  const filePanel = makePanel("files");
+  const officialFile = makeFileInput(".html,.htm,.txt,.pdf,text/html,text/plain,application/pdf");
+  const candidateFile = makeFileInput(".html,.htm,.txt,.pdf,text/html,text/plain,application/pdf");
+  filePanel.append(field("Official answer key (HTML or TXT)",officialFile),field("Your response sheet (HTML or TXT)",candidateFile));
+  const comparePanel = makePanel("compare");
+  const candidateKeyFile = makeFileInput(".html,.htm,.txt,text/html,text/plain");
+  const officialKeyFile = makeFileInput(".html,.htm,.txt,text/html,text/plain");
+  comparePanel.append(field("Candidate answer key (HTML or TXT)",candidateKeyFile),field("Official answer key (HTML or TXT)",officialKeyFile));
+  const settings = document.createElement("div"); settings.className = "score-settings";
+  const positive = input("number","1",0,"0.01"), negative = input("number","0.25",0,"0.01");
+  settings.append(field("Marks for each correct answer",positive),field("Penalty for each wrong answer",negative));
+  const run = document.createElement("button"); run.type = "button"; run.className = "primary-button"; run.textContent = "Calculate score";
+  const output = document.createElement("div"); output.className = "score-output";
+  shell.append(intro,modeRow,...panels.values(),settings,run,status,results,output); root.append(shell);
+  let activeMode = "url";
+  function setMode(mode) {
+    activeMode=mode;
+    for (const [id,panel] of panels) panel.hidden=id!==mode;
+    modeRow.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.mode===mode));b.classList.toggle("is-active",b.dataset.mode===mode)});
+    status.textContent=""; output.replaceChildren();
+  }
+  modeRow.addEventListener("click",e=>{const button=e.target.closest("button[data-mode]");if(button)setMode(button.dataset.mode)});
+  run.addEventListener("click",async()=>{
+    run.disabled=true; run.textContent="Calculating…"; status.textContent=""; output.replaceChildren();
+    try {
+      const pos=Number(positive.value), neg=Number(negative.value);
+      if(!Number.isFinite(pos)||!Number.isFinite(neg)||pos<0||neg<0) throw new Error("Enter valid non-negative marks.");
+      let candidate, official;
+      if(activeMode==="url") {
+        if(!url.value.trim()) throw new Error("Enter the answer-key URL.");
+        if(!urlCandidate.files[0]) throw new Error("Upload your response sheet (HTML or TXT).");
+        [official,candidate]=await Promise.all([fetchAnswerKey(url.value.trim()).then(t=>parseOrThrow(t,"answer key")),readTextFile(urlCandidate.files[0]).then(t=>parseOrThrow(t,"response sheet"))]);
+      } else if(activeMode==="files") {
+        if(!officialFile.files[0]||!candidateFile.files[0]) throw new Error("Choose both the official answer key and your response sheet.");
+        [official,candidate]=await Promise.all([readTextFile(officialFile.files[0]).then(t=>parseOrThrow(t,"official answer key")),readTextFile(candidateFile.files[0]).then(t=>parseOrThrow(t,"response sheet"))]);
+      } else {
+        if(!candidateKeyFile.files[0]||!officialKeyFile.files[0]) throw new Error("Choose both candidate and official answer-key files.");
+        [candidate,official]=await Promise.all([readTextFile(candidateKeyFile.files[0]).then(t=>parseOrThrow(t,"candidate key")),readTextFile(officialKeyFile.files[0]).then(t=>parseOrThrow(t,"official key"))]);
+      }
+      const result=calculateScore(candidate,official,pos,neg);
+      status.textContent=""; renderResult(result,output);
+    } catch(error) { status.textContent=error instanceof Error?error.message:"Could not calculate the score."; status.classList.add("is-error"); }
+    finally { run.disabled=false; run.textContent="Calculate score"; }
+  });
+  setMode("url");
+  return () => { root.replaceChildren(); };
+}
+
+function renderResult(result, output) {
+  const summary=document.createElement("div"); summary.className="score-summary";
+  const metrics=[["Final score",result.score.toFixed(2)],["Correct",result.correct],["Wrong",result.wrong],["Unattempted",result.skipped],["Questions detected",result.totalQuestions]];
+  for(const [label,value] of metrics){const card=document.createElement("div");card.className="score-metric";const name=document.createElement("span");name.textContent=label;const val=document.createElement("strong");val.textContent=String(value);card.append(name,val);summary.append(card);}
+  const note=document.createElement("p");note.className="score-help";note.textContent="Score = correct answers × positive marks − wrong answers × penalty. Unattempted answers carry 0 marks.";
+  const table=document.createElement("table");table.className="score-detail-table";
+  const head=document.createElement("thead"),hr=document.createElement("tr");
+  for(const label of ["Question","Your answer","Official answer","Result"]){const th=document.createElement("th");th.textContent=label;hr.append(th);}head.append(hr);
+  const body=document.createElement("tbody");
+  for(const item of result.details){const tr=document.createElement("tr");for(const value of [item.number,item.given||"—",item.expected||"—",item.status]){const td=document.createElement("td");td.textContent=String(value);tr.append(td);}body.append(tr);}
+  table.append(head,body);output.replaceChildren(summary,note,table);
+  if(result.detailsTruncated){const more=document.createElement("p");more.className="score-help";more.textContent="Showing the first 500 question details. All detected questions are included in the totals.";output.append(more);}
+}
