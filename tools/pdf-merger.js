@@ -66,7 +66,8 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
   for(let fileIndex=0;fileIndex<files.length;fileIndex++){
    const file=files[fileIndex];checkAbort(signal);
    const task=getDocument({data:await file.arrayBuffer()});
-   const doc=await task.promise;
+   let doc;
+   try{doc=await task.promise}catch(error){try{await task.destroy()}catch{}throw error}
    documents.push(doc);
    for(let page=1;page<=doc.numPages&&queue.length<PDF_MERGER_LIMITS.previewPages;page++)queue.push({doc,page,fileName:file.name,file,fileIndex});
    if(queue.length>=PDF_MERGER_LIMITS.previewPages)break;
