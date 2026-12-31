@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {tools,categories} from "../tools/catalog.js";
+import {readFileSync} from "node:fs";
 
 test("catalog contains exactly the 15 intended tools with unique ids and paths",()=>{
  assert.equal(tools.length,15);
@@ -17,4 +18,21 @@ test("all catalog tools have a non-empty description and supported category",()=
 });
 test("privacy policy route is reserved and not duplicated by a tool route",()=>{
  assert.equal(tools.some(t=>t.path==="/privacy-policy"),false);
+});
+
+test("every catalog tool has a lazy-loaded implementation in the app router",()=>{
+ const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+ const modules={"score-calculator":"score-calculator.js","photo-signature-resizer":"photo-resizer.js","pdf-merger":"pdf-merger.js","pdf-compressor":"pdf-compressor.js","image-to-pdf":"image-to-pdf.js","pdf-to-jpg":"pdf-to-jpg.js","split-pdf":"split-pdf.js","image-compressor":"image-compressor.js","age-calculator":"age-calculator.js","typing-test":"typing-test.js","qr-code-generator":"qr-generator-ui.js","gst-calculator":"gst-calculator.js","emi-calculator":"emi-calculator.js","percentage-calculator":"percentage-calculator.js","word-counter":"word-counter.js"};
+ for(const tool of tools){
+  assert.ok(modules[tool.id],tool.id+" has a module mapping");
+  assert.ok(app.includes('./tools/'+modules[tool.id]),tool.id+" module is imported by app.js");
+  assert.ok(app.includes('tool.id==="'+tool.id+'"'),tool.id+" has a route branch");
+ }
+});
+test("every public tool route is present in the sitemap and Pages fallback exists",()=>{
+ const sitemap=readFileSync(new URL("../sitemap.xml",import.meta.url),"utf8");
+ const redirects=readFileSync(new URL("../_redirects",import.meta.url),"utf8");
+ for(const tool of tools)assert.ok(sitemap.includes("https://examgati.pages.dev"+tool.path),tool.path+" is in sitemap");
+ assert.match(sitemap,/\/privacy-policy/);
+ assert.match(redirects,/\/\* \/index\.html 200/);
 });
