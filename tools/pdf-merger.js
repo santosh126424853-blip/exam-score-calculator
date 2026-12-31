@@ -210,8 +210,10 @@ export function mountPdfMerger(container){
   status.textContent="Preparing page previews…";
   renderPdfPreviews(files,previews,previewController.signal,(order,message)=>{if(message){status.textContent=message;return}pageOrder=order;clearResult();status.textContent="Page order updated. Merge again to apply it."}).then(count=>{if(current===revision)status.textContent=count+" page preview"+(count===1?"":"s")+" ready"+(count===PDF_MERGER_LIMITS.previewPages?" · Preview limited to first 100 pages":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted){previews.replaceChildren();status.textContent="Page previews unavailable for one or more files. You can still merge them."}});
  }
- function acceptSelection(input){
-  previewController?.abort();revision++;pageOrder=[];clearResult();error.textContent="";
+ async function acceptSelection(input){
+  previewController?.abort();const selection=++revision;pageOrder=[];clearResult();error.textContent="";
+  await activeMergeZoom?.();
+  if(selection!==revision)return;
   try{files=validatePdfSelection(input);drawList();renderPreviews();status.textContent=files.length+" PDF files selected."}
   catch(e){files=[];drawList();previews.replaceChildren();status.textContent="";error.textContent=e.message}
  }
