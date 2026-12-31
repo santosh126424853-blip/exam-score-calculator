@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {SPLIT_PDF_LIMITS,parseSplitRanges,splitGroups} from "../tools/split-pdf.js";
+
+test("Split PDF limits are bounded",()=>{
+ assert.equal(SPLIT_PDF_LIMITS.maxBytes,80*1024*1024);
+ assert.equal(SPLIT_PDF_LIMITS.maxPages,100);
+ assert.equal(SPLIT_PDF_LIMITS.maxOutputBytes,120*1024*1024);
+});
+test("page ranges parse individual pages and ranges",()=>{
+ assert.deepEqual(parseSplitRanges("1-3,5,8-10",10),[{start:1,end:3},{start:5,end:5},{start:8,end:10}]);
+});
+test("page ranges reject malformed, reversed and out of bounds ranges",()=>{
+ assert.throws(()=>parseSplitRanges("",5),/Enter page/);
+ assert.throws(()=>parseSplitRanges("3-1",5),RangeError);
+ assert.throws(()=>parseSplitRanges("1-6",5),RangeError);
+ assert.throws(()=>parseSplitRanges("1,x",5),/Use page/);
+});
+test("overlapping ranges are rejected",()=>{
+ assert.throws(()=>parseSplitRanges("1-3,3-5",5),/overlap/);
+});
+test("individual-page mode creates one group per page",()=>{
+ assert.deepEqual(splitGroups(3,"pages",""),[{start:1,end:1},{start:2,end:2},{start:3,end:3}]);
+});
+test("range mode returns the selected groups",()=>{
+ assert.deepEqual(splitGroups(6,"ranges","2-4,6"),[{start:2,end:4},{start:6,end:6}]);
+});
+test("invalid split modes are rejected",()=>{
+ assert.throws(()=>splitGroups(3,"unknown",""),/valid split method/);
+});
