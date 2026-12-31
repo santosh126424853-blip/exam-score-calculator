@@ -47,7 +47,7 @@ async function renderPdfPreviews(files,host,signal){
    const task=getDocument({data:await file.arrayBuffer()});
    const doc=await task.promise;
    documents.push(doc);
-   for(let page=1;page<=doc.numPages&&queue.length<PDF_MERGER_LIMITS.previewPages;page++)queue.push({doc,page,fileName:file.name});
+   for(let page=1;page<=doc.numPages&&queue.length<PDF_MERGER_LIMITS.previewPages;page++)queue.push({doc,page,fileName:file.name,file});
    if(queue.length>=PDF_MERGER_LIMITS.previewPages)break;
   }
   let cursor=0;
@@ -63,7 +63,7 @@ async function renderPdfPreviews(files,host,signal){
      await renderTask.promise;
      if(signal.aborted)break;
      const tile=document.createElement("button");tile.type="button";tile.className="pdf-merge-page";tile.setAttribute("aria-label","Open "+item.fileName+" page "+item.page+" zoomed");
-     tile.addEventListener("click",()=>openMergePageZoom(files.find(file=>file.name===item.fileName)||files[0],item.page).catch(()=>{status.textContent="Could not open the zoomed page preview."}));
+     tile.addEventListener("click",()=>openMergePageZoom(item.file,item.page).catch(()=>{status.textContent="Could not open the zoomed page preview."}));
      const label=document.createElement("span");label.textContent=item.fileName+" · Page "+item.page;
      tile.append(canvas,label);host.append(tile);
     }finally{page?.cleanup?.()}
