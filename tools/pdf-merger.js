@@ -88,7 +88,9 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
     }finally{page?.cleanup?.()}
    }
   }
-  await Promise.all(Array.from({length:Math.min(PDF_MERGER_LIMITS.previewWorkers,queue.length)},worker));
+  const workerResults=await Promise.allSettled(Array.from({length:Math.min(PDF_MERGER_LIMITS.previewWorkers,queue.length)},worker));
+  const failedWorker=workerResults.find(result=>result.status==="rejected");
+  if(failedWorker)throw failedWorker.reason;
   checkAbort(signal);
   for(const tile of tiles)if(tile)host.append(tile);
   return queue.length;
