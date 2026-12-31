@@ -73,3 +73,16 @@
 .percentage-result span{font-size:12px;color:#71809b}
 .percentage-result strong{font:800 clamp(22px,4vw,30px) "Plus Jakarta Sans",sans-serif;color:#2448c9;overflow-wrap:anywhere}
 @media(max-width:560px){.percentage-fields{grid-template-columns:1fr}}
+
+/* GST Calculator */
+.gst-tool{display:grid;gap:14px}
+.gst-field{display:grid;gap:7px;color:#344158;font-size:12px;font-weight:700}
+.gst-field input,.gst-field select{width:100%;height:43px;border:1px solid #dce3ee;border-radius:9px;padding:0 12px;background:#fff;color:#24324a;font:500 13px "DM Sans",sans-serif}
+.gst-field input:focus,.gst-field select:focus{outline:0;border-color:#7895f5;box-shadow:0 0 0 3px #315ce81c}
+.gst-tool>.primary-button{justify-self:start}
+.gst-result{display:grid;gap:0;margin-top:17px;padding:12px 16px;background:#f1f5ff;border:1px solid #e0e8ff;border-radius:12px}
+.gst-result:empty{display:none}
+.gst-result-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #dfe7fa;font-size:13px}
+.gst-result-row:last-child{border-bottom:0}
+.gst-result-row span{color:#66748c}
+.gst-result-row strong{color:#2448c9;font-variant-numeric:tabular-nums}
