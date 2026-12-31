@@ -100,8 +100,8 @@ async function renderSplitPagePreviews(file,host,signal){
  }
 }
 let activeSplitZoom=null;
-function openSplitPageZoom(doc,pageNumber){
- activeSplitZoom?.();
+async function openSplitPageZoom(doc,pageNumber){
+ await activeSplitZoom?.();
  let zoom=1.35,renderTask=null,currentPage=null,closed=false,renderVersion=0;
  const overlay=document.createElement("div");overlay.className="split-pdf-zoom-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Zoomed PDF page "+pageNumber);
  const panel=document.createElement("div");panel.className="split-pdf-zoom-panel";
@@ -113,25 +113,32 @@ function openSplitPageZoom(doc,pageNumber){
  const stage=document.createElement("div");stage.className="split-pdf-zoom-stage";
  const canvas=document.createElement("canvas");stage.append(canvas);
  controls.append(minus,plus,close);panel.append(heading,controls,stage);overlay.append(panel);document.body.append(overlay);
- function dispose(){
-  if(closed)return;closed=true;renderVersion++;renderTask?.cancel?.();currentPage?.cleanup?.();currentPage=null;
+ async function dispose(){
+  if(closed)return;closed=true;renderVersion++;
+  const previous=renderTask;previous?.cancel?.();
+  if(previous){try{await previous.promise}catch{}}
+  currentPage?.cleanup?.();currentPage=null;renderTask=null;
   overlay.remove();if(activeSplitZoom===dispose)activeSplitZoom=null;
  }
- activeSplitZoom=dispose;close.addEventListener("click",dispose);overlay.addEventListener("click",event=>{if(event.target===overlay)dispose()});
+ activeSplitZoom=dispose;close.addEventListener("click",()=>{dispose()});overlay.addEventListener("click",event=>{if(event.target===overlay)dispose()});
  async function redraw(){
-  const version=++renderVersion;renderTask?.cancel?.();currentPage?.cleanup?.();currentPage=null;
+  const version=++renderVersion,previous=renderTask;
+  if(previous){previous.cancel?.();try{await previous.promise}catch{}if(renderTask===previous)renderTask=null}
+  if(closed||version!==renderVersion)return;
+  let page=null,task=null;
   try{
-   const page=await doc.getPage(pageNumber);
-   if(closed||version!==renderVersion){page.cleanup();return}
+   page=await doc.getPage(pageNumber);
+   if(closed||version!==renderVersion)return;
    currentPage=page;const viewport=page.getViewport({scale:zoom});
    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
    const context=canvas.getContext("2d",{alpha:false});
    if(!context)throw new Error("Canvas is not available.");
-   const task=page.render({canvasContext:context,viewport});renderTask=task;
+   task=page.render({canvasContext:context,viewport});renderTask=task;
    await task.promise;
-   if(version===renderVersion){page.cleanup();if(currentPage===page)currentPage=null;renderTask=null}
   }catch(error){
    if(error?.name!=="RenderingCancelledException"&&!closed&&version===renderVersion)heading.textContent="Unable to display this page.";
+  }finally{
+   page?.cleanup?.();if(currentPage===page)currentPage=null;if(renderTask===task)renderTask=null;
   }
  }
  minus.addEventListener("click",()=>{zoom=Math.max(.5,zoom-.25);redraw()});
