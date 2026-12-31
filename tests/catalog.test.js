@@ -113,3 +113,12 @@ test("PDF tools cancel stale work and ignore results after file selection change
   assert.match(source,/if\(operation!==revision\)return/);
  }
 });
+
+test("PDF zoom dialogs restore keyboard focus when closed",()=>{
+ const merger=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
+ const split=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");
+ for(const source of [merger,split]){
+  assert.match(source,/const returnFocus=document\.activeElement/);
+  assert.match(source,/overlay\.remove\(\);returnFocus\?\.focus\?\.\(\)/);
+ }
+});
