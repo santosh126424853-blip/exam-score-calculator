@@ -176,7 +176,7 @@ export function mountSplitPdf(container){
  const status=document.createElement("p");status.className="split-pdf-status";status.setAttribute("role","status");
  const error=document.createElement("p");error.className="split-pdf-error";error.setAttribute("role","alert");
  root.append(upload,previewTitle,previews,modeLabel,rangeLabel,note,run,cancel,download,status,error);container.replaceChildren(root);
- let file=null,result=null,controller=null,previewController=null,previewDoc=null;
+ let file=null,result=null,controller=null,previewController=null,previewDoc=null,selectionVersion=0;
  const invalidate=()=>{result=null;download.disabled=true};
  const updateMode=()=>{
   const rangeMode=mode.value==="ranges";rangeLabel.hidden=!rangeMode;invalidate();
@@ -185,11 +185,23 @@ export function mountSplitPdf(container){
  };
  mode.addEventListener("change",updateMode);updateMode();
  picker.addEventListener("change",async()=>{
-  invalidate();error.textContent="";previewController?.abort();await activeSplitZoom?.();await previewDoc?.destroy?.();previewDoc=null;previews.replaceChildren();
+  const selection=++selectionVersion;
+  invalidate();error.textContent="";previewController?.abort();await activeSplitZoom?.();
+  if(selection!==selectionVersion)return;
+  const oldPreview=previewDoc;previewDoc=null;await oldPreview?.destroy?.();
+  if(selection!==selectionVersion)return;
+  previews.replaceChildren();file=null;run.disabled=true;
   try{
-   file=picker.files?.length?validateSplitPdf(picker.files):null;title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 80 MB · Up to 100 pages";run.disabled=!file;status.textContent="";
-   if(file){previewController=new AbortController();status.textContent="Loading page previews…";previewDoc=await renderSplitPagePreviews(file,previews,previewController.signal);updateMode();status.textContent=previewDoc.numPages+" pages ready. Tap a page to zoom and read."}
-  }catch(e){if(e.name!=="AbortError")error.textContent=e.message;status.textContent="";file=null;run.disabled=true}
+   const selectedFile=picker.files?.length?validateSplitPdf(picker.files):null;
+   if(selection!==selectionVersion)return;
+   file=selectedFile;title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 80 MB · Up to 100 pages";run.disabled=!file;status.textContent="";
+   if(file){
+    const previewAbort=new AbortController();previewController=previewAbort;status.textContent="Loading page previews…";
+    const loadedPreview=await renderSplitPagePreviews(file,previews,previewAbort.signal);
+    if(selection!==selectionVersion||previewAbort.signal.aborted){await loadedPreview?.destroy?.();return}
+    previewDoc=loadedPreview;updateMode();status.textContent=previewDoc.numPages+" pages ready. Tap a page to zoom and read."
+   }
+  }catch(e){if(selection===selectionVersion){if(e.name!=="AbortError")error.textContent=e.message;status.textContent="";file=null;run.disabled=true}}
  });
  range.addEventListener("input",()=>{invalidate();if(previewDoc)syncSplitPageChecks(previews,range.value,previewDoc.numPages)});
  cancel.addEventListener("click",()=>{controller?.abort();cancel.hidden=true;status.textContent="Cancelling…"});
@@ -200,5 +212,5 @@ export function mountSplitPdf(container){
   finally{cancel.hidden=true;run.disabled=!file}
  });
  download.addEventListener("click",()=>{if(result)downloadBlob(result.blob,"examgati-split-pdfs.zip")});
- return()=>{controller?.abort();previewController?.abort();activeSplitZoom?.();previewDoc?.destroy?.();invalidate();file=null};
+ return()=>{selectionVersion++;controller?.abort();previewController?.abort();activeSplitZoom?.();const oldPreview=previewDoc;previewDoc=null;oldPreview?.destroy?.();invalidate();file=null};
 }
