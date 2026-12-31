@@ -120,13 +120,17 @@ async function openMergePageZoom(file,pageNumber){
  async function dispose(){if(closed)return;closed=true;renderTask?.cancel?.();overlay.remove();if(activeMergeZoom===dispose)activeMergeZoom=null;await doc.destroy()}
  activeMergeZoom=dispose;close.addEventListener("click",dispose);overlay.addEventListener("click",event=>{if(event.target===overlay)dispose()});
  async function redraw(){
-  renderTask?.cancel?.();
+  const previous=renderTask;
+  if(previous){previous.cancel?.();try{await previous.promise}catch{}if(renderTask===previous)renderTask=null}
+  if(closed)return;
+  let page=null,task=null;
   try{
-   const page=await doc.getPage(pageNumber);if(closed){page.cleanup();return}
+   page=await doc.getPage(pageNumber);if(closed)return;
    const viewport=page.getViewport({scale:zoom});canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-   const context=canvas.getContext("2d",{alpha:false});renderTask=page.render({canvasContext:context,viewport});
-   await renderTask.promise;page.cleanup();
+   const context=canvas.getContext("2d",{alpha:false});task=page.render({canvasContext:context,viewport});renderTask=task;
+   await task.promise;
   }catch(error){if(error?.name!=="RenderingCancelledException"&&!closed)heading.textContent="Unable to display this page."}
+  finally{page?.cleanup?.();if(renderTask===task)renderTask=null}
  }
  minus.addEventListener("click",()=>{zoom=Math.max(.5,zoom-.25);redraw()});
  plus.addEventListener("click",()=>{zoom=Math.min(4,zoom+.25);redraw()});
