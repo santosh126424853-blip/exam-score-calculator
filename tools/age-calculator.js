@@ -21,9 +21,6 @@ export function calculateAge(dateOfBirth,asOf=new Date()){
  const birth=dateOfBirth instanceof Date?utcDate(dateOfBirth.getUTCFullYear(),dateOfBirth.getUTCMonth()+1,dateOfBirth.getUTCDate()):parseDDMMYYYY(dateOfBirth);
  const today=asOf instanceof Date?utcDate(asOf.getFullYear(),asOf.getMonth()+1,asOf.getDate()):parseDDMMYYYY(asOf);
  if(today<birth)throw new Error("Date of birth cannot be in the future.");
- const birthMonth=birth.getUTCMonth()+1;
- const birthDay=birth.getUTCDate();
- const effectiveBirthDay=(birthMonth===2&&birthDay===29&&!isValidDate(today.getUTCFullYear(),2,29))?28:birthDay;
  let years=today.getUTCFullYear()-birth.getUTCFullYear();
  let anchor=addYearsClamped(birth,years);
  if(anchor>today){years--;anchor=addYearsClamped(birth,years)}
