@@ -52,6 +52,57 @@ export async function splitPdfFile(file,{mode="pages",ranges="",signal,onProgres
  checkAbort(signal);
  return {blob:createStoredZip(entries),count:entries.length,totalPages:total,outputBytes};
 }
+async function renderSplitPagePreviews(file,host,signal){
+ const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
+ GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
+ const doc=await getDocument({data:await file.arrayBuffer()}).promise;
+ try{
+  for(let number=1;number<=doc.numPages;number++){
+   if(signal.aborted)throw new DOMException("Preview cancelled.","AbortError");
+   const page=await doc.getPage(number),viewport=page.getViewport({scale:0.22});
+   const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
+   const context=canvas.getContext("2d",{alpha:false});
+   if(context)await page.render({canvasContext:context,viewport}).promise;
+   page.cleanup();
+   const tile=document.createElement("button");tile.type="button";tile.className="split-pdf-page";tile.setAttribute("aria-label","Open page "+number+" zoomed");
+   const label=document.createElement("span");label.textContent="Page "+number;
+   tile.append(canvas,label);host.append(tile);
+   tile.addEventListener("click",()=>openSplitPageZoom(doc,number));
+  }
+ }catch(error){await doc.destroy();throw error}
+ return doc;
+}
+let activeSplitZoom=null;
+function openSplitPageZoom(doc,pageNumber){
+ activeSplitZoom?.();
+ let zoom=1.35,renderTask=null,currentPage=null;
+ const overlay=document.createElement("div");overlay.className="split-pdf-zoom-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Zoomed PDF page "+pageNumber);
+ const panel=document.createElement("div");panel.className="split-pdf-zoom-panel";
+ const heading=document.createElement("strong");heading.textContent="Page "+pageNumber;
+ const controls=document.createElement("div");controls.className="split-pdf-zoom-controls";
+ const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.setAttribute("aria-label","Zoom out");
+ const plus=document.createElement("button");plus.type="button";plus.textContent="+";plus.setAttribute("aria-label","Zoom in");
+ const close=document.createElement("button");close.type="button";close.textContent="Close";close.setAttribute("aria-label","Close zoom view");
+ const stage=document.createElement("div");stage.className="split-pdf-zoom-stage";
+ const canvas=document.createElement("canvas");stage.append(canvas);
+ controls.append(minus,plus,close);panel.append(heading,controls,stage);overlay.append(panel);document.body.append(overlay);
+ function dispose(){renderTask?.cancel?.();overlay.remove();if(activeSplitZoom===dispose)activeSplitZoom=null}
+ activeSplitZoom=dispose;close.addEventListener("click",dispose);overlay.addEventListener("click",event=>{if(event.target===overlay)dispose()});
+ function redraw(){
+  renderTask?.cancel?.();
+  doc.getPage(pageNumber).then(page=>{
+   currentPage=page;const viewport=page.getViewport({scale:zoom});
+   canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+   const context=canvas.getContext("2d",{alpha:false});
+   renderTask=page.render({canvasContext:context,viewport});
+   return renderTask.promise.catch(error=>{if(error?.name!=="RenderingCancelledException")throw error});
+  }).catch(()=>{});
+ }
+ minus.addEventListener("click",()=>{zoom=Math.max(.5,zoom-.25);redraw()});
+ plus.addEventListener("click",()=>{zoom=Math.min(4,zoom+.25);redraw()});
+ overlay.addEventListener("keydown",event=>{if(event.key==="Escape")dispose()});
+ redraw();close.focus();
+}
 export function mountSplitPdf(container){
  const root=document.createElement("section");root.className="split-pdf";
  const upload=document.createElement("label");upload.className="split-pdf-upload";
@@ -64,18 +115,26 @@ export function mountSplitPdf(container){
  modeLabel.append(mode);
  const rangeLabel=document.createElement("label");rangeLabel.className="split-pdf-field";rangeLabel.textContent="Page ranges";
  const range=document.createElement("input");range.type="text";range.placeholder="Example: 1-3,5,8-10";range.value="1-3";rangeLabel.append(range);
+ const previewTitle=document.createElement("h2");previewTitle.className="split-pdf-preview-title";previewTitle.textContent="Page preview · Tap a page to zoom and read";
+ const previews=document.createElement("div");previews.className="split-pdf-previews";
  const note=document.createElement("p");note.className="split-pdf-note";note.textContent="Each output is a separate PDF. All split PDFs are packed into one ZIP file. Files are processed locally in your browser.";
  const run=document.createElement("button");run.type="button";run.className="primary-button";run.textContent="Split PDF";run.disabled=true;
  const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary-button";cancel.textContent="Cancel";cancel.hidden=true;
  const download=document.createElement("button");download.type="button";download.className="secondary-button";download.textContent="Download split PDFs (ZIP)";download.disabled=true;
  const status=document.createElement("p");status.className="split-pdf-status";status.setAttribute("role","status");
  const error=document.createElement("p");error.className="split-pdf-error";error.setAttribute("role","alert");
- root.append(upload,modeLabel,rangeLabel,note,run,cancel,download,status,error);container.replaceChildren(root);
- let file=null,result=null,controller=null;
+ root.append(upload,previewTitle,previews,modeLabel,rangeLabel,note,run,cancel,download,status,error);container.replaceChildren(root);
+ let file=null,result=null,controller=null,previewController=null,previewDoc=null;
  const invalidate=()=>{result=null;download.disabled=true};
  const updateMode=()=>{rangeLabel.hidden=mode.value!=="ranges";invalidate()};
  mode.addEventListener("change",updateMode);updateMode();
- picker.addEventListener("change",()=>{invalidate();error.textContent="";try{file=picker.files?.length?validateSplitPdf(picker.files):null;title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 80 MB · Up to 100 pages";run.disabled=!file;status.textContent=""}catch(e){file=null;run.disabled=true;title.textContent="Choose a PDF file";error.textContent=e.message}});
+ picker.addEventListener("change",async()=>{
+  invalidate();error.textContent="";previewController?.abort();await previewDoc?.destroy?.();previewDoc=null;previews.replaceChildren();
+  try{
+   file=picker.files?.length?validateSplitPdf(picker.files):null;title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 80 MB · Up to 100 pages";run.disabled=!file;status.textContent="";
+   if(file){previewController=new AbortController();status.textContent="Loading page previews…";previewDoc=await renderSplitPagePreviews(file,previews,previewController.signal);status.textContent=previewDoc.numPages+" pages ready. Select any page to zoom and read."}
+  }catch(e){if(e.name!=="AbortError")error.textContent=e.message;status.textContent="";file=null;run.disabled=true}
+ });
  range.addEventListener("input",invalidate);
  cancel.addEventListener("click",()=>{controller?.abort();cancel.hidden=true;status.textContent="Cancelling…"});
  run.addEventListener("click",async()=>{
@@ -85,5 +144,5 @@ export function mountSplitPdf(container){
   finally{cancel.hidden=true;run.disabled=!file}
  });
  download.addEventListener("click",()=>{if(result)downloadBlob(result.blob,"examgati-split-pdfs.zip")});
- return()=>{controller?.abort();invalidate();file=null};
+ return()=>{controller?.abort();previewController?.abort();activeSplitZoom?.();previewDoc?.destroy?.();invalidate();file=null};
 }
