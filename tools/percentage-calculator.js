@@ -1,0 +1,38 @@
+const MAX_VALUE=1e15;
+function finiteNumber(value,label){
+ const n=Number(value);
+ if(value===""||value===null||!Number.isFinite(n)||Math.abs(n)>MAX_VALUE)throw new Error(label+" must be a valid number.");
+ return n;
+}
+export function calculatePercentage(mode,firstValue,secondValue){
+ const first=finiteNumber(firstValue,"First value");
+ const second=finiteNumber(secondValue,"Second value");
+ if(mode==="of")return {value:first/100*second,label:first+"% of "+second};
+ if(mode==="is-what") {
+  if(second===0)throw new Error("The total cannot be zero.");
+  return {value:first/second*100,label:first+" is what percent of "+second};
+ }
+ if(mode==="change"){
+  if(first===0)throw new Error("The original value cannot be zero.");
+  const change=(second-first)/Math.abs(first)*100;
+  return {value:change,label:"Percentage change"};
+ }
+ throw new Error("Choose a valid calculation.");
+}
+export function mountPercentageCalculator(container){
+ const wrap=document.createElement("form");wrap.className="percentage-tool";wrap.noValidate=true;
+ const modeLabel=document.createElement("label");modeLabel.className="percentage-field";modeLabel.htmlFor="percentage-mode";modeLabel.textContent="Calculation";
+ const mode=document.createElement("select");mode.id="percentage-mode";
+ [["of","What is X% of Y?"],["is-what","X is what percent of Y?"],["change","Percentage increase or decrease"]].forEach(([value,label])=>{const o=document.createElement("option");o.value=value;o.textContent=label;mode.append(o)});
+ modeLabel.append(mode);
+ const fields=document.createElement("div");fields.className="percentage-fields";
+ const makeField=(id,labelText)=>{const label=document.createElement("label");label.className="percentage-field";label.htmlFor=id;label.append(document.createTextNode(labelText));const input=document.createElement("input");input.id=id;input.type="number";input.inputMode="decimal";input.step="any";input.required=true;input.placeholder="Enter a number";label.append(input);fields.append(label);return input};
+ const first=makeField("percentage-first","Percentage (X)");const second=makeField("percentage-second","Number (Y)");
+ const submit=document.createElement("button");submit.type="submit";submit.className="primary-button";submit.textContent="Calculate";
+ const error=document.createElement("p");error.className="form-error";error.setAttribute("role","alert");
+ const result=document.createElement("section");result.className="percentage-result";result.setAttribute("aria-live","polite");
+ function updateLabels(){const change=mode.value==="change";fields.children[0].firstChild.textContent=change?"Original value":"First value (X)";fields.children[1].firstChild.textContent=change?"New value":"Second value (Y)";first.placeholder=change?"e.g. 100":"Enter a number";second.placeholder=change?"e.g. 125":"Enter a number";result.replaceChildren();error.textContent=""}
+ mode.addEventListener("change",updateLabels);
+ wrap.addEventListener("submit",event=>{event.preventDefault();error.textContent="";result.replaceChildren();try{const answer=calculatePercentage(mode.value,first.value,second.value);if(!Number.isFinite(answer.value))throw new Error("The result is outside the supported range.");const heading=document.createElement("span");heading.textContent=answer.label;const value=document.createElement("strong");value.textContent=Number(answer.value.toFixed(8)).toLocaleString("en-IN")+"%".replace(mode.value==="of"?"%":"", "");result.append(heading,value)}catch(err){error.textContent=err.message}});
+ wrap.append(modeLabel,fields,submit,error);container.replaceChildren(wrap,result);updateLabels();
+}
