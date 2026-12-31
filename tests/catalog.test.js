@@ -36,3 +36,10 @@ test("every public tool route is present in the sitemap and Pages fallback exist
  assert.match(sitemap,/\/privacy-policy/);
  assert.match(redirects,/\/\* \/index\.html 200/);
 });
+
+test("lazy-loaded tools mount only for the latest active route",()=>{
+ const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+ assert.match(app,/function renderRoute\(path\)\s*\{\s*const thisRoute=\+\+routeVersion;/);
+ assert.equal((app.match(/thisRoute===routeVersion/g)||[]).length,15);
+ assert.doesNotMatch(app,/currentRoute/);
+});
