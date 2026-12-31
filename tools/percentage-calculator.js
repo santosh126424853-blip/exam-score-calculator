@@ -16,7 +16,7 @@ export function calculatePercentage(mode,firstValue,secondValue){
   if(first===0)throw new Error("The original value cannot be zero.");
   value=(second-first)/Math.abs(first)*100;label="Percentage change";
  }else throw new Error("Choose a valid calculation.");
- if(!Number.isFinite(value))throw new Error("The result is outside the supported range.");
+ if(!Number.isFinite(value)||Math.abs(value)>MAX_VALUE)throw new Error("The result is outside the supported range.");
  return {value,label};
 }
 export function mountPercentageCalculator(container){
