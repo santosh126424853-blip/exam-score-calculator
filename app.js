@@ -70,6 +70,8 @@ function renderRoute(path){
   import("./tools/word-counter.js").then(module=>{if(workspace.isConnected)module.mountWordCounter(workspace)}).catch(showError);
  }else if(tool.id==="qr-code-generator"){
   import("./tools/qr-generator-ui.js").then(module=>{if(workspace.isConnected)module.mountQRGenerator(workspace)}).catch(showError);
+ }else if(tool.id==="photo-signature-resizer"){
+  import("./tools/photo-resizer.js").then(module=>{if(workspace.isConnected)activeToolCleanup=module.mountPhotoResizer(workspace)}).catch(showError);
  }else{
   const note=document.createElement("div");note.className="tool-note";note.textContent="This tool is being built on the new ExamGati processing engine. It will be marked ready only after functionality and edge-case tests pass.";workspace.append(note);
  }
