@@ -36,20 +36,20 @@ export function parseAnswerPairs(source) {
 export function calculateScore(candidate, official, positive = 1, negative = 0.25) {
   if (!(candidate instanceof Map) || !(official instanceof Map)) throw new TypeError("Candidate and official answers must be maps.");
   if (!Number.isFinite(positive) || positive < 0 || !Number.isFinite(negative) || negative < 0) throw new Error("Marks must be valid non-negative numbers.");
-  const questionNumbers = [...new Set([...candidate.keys(), ...official.keys()])].sort((a,b)=>a-b);
+  const questionNumbers = [...official.keys()].sort((a,b)=>a-b);
   let correct = 0, wrong = 0, skipped = 0, correctMarks = 0, negativeMarks = 0;
   const details = [];
   for (const number of questionNumbers) {
     const given = candidate.get(number) ?? null;
-    const expected = official.get(number) ?? null;
-    let status = "unmatched";
-    if (given == null) { skipped++; status = "skipped"; }
-    else if (expected == null) { status = "missing-key"; }
+    const expected = official.get(number);
+    let status = "skipped";
+    if (given == null) skipped++;
     else if (given === expected) { correct++; correctMarks += positive; status = "correct"; }
     else { wrong++; negativeMarks += negative; status = "wrong"; }
     if (details.length < MAX_DETAIL_ROWS) details.push({ number, given, expected, status });
   }
-  return { totalQuestions: questionNumbers.length, correct, wrong, skipped, correctMarks, negativeMarks, score: correctMarks-negativeMarks, details, detailsTruncated: questionNumbers.length > MAX_DETAIL_ROWS };
+  const unmatchedCandidate = [...candidate.keys()].filter(number=>!official.has(number)).length;
+  return { totalQuestions: questionNumbers.length, correct, wrong, skipped, unmatchedCandidate, correctMarks, negativeMarks, score: correctMarks-negativeMarks, details, detailsTruncated: questionNumbers.length > MAX_DETAIL_ROWS };
 }
 
 function decodeHtml(html) {
@@ -170,7 +170,7 @@ export function mountScoreCalculator(root) {
 
 function renderResult(result, output) {
   const summary=document.createElement("div"); summary.className="score-summary";
-  const metrics=[["Final score",result.score.toFixed(2)],["Correct",result.correct],["Wrong",result.wrong],["Unattempted",result.skipped],["Questions detected",result.totalQuestions]];
+  const metrics=[["Final score",result.score.toFixed(2)],["Correct",result.correct],["Wrong",result.wrong],["Unattempted",result.skipped],["Questions in key",result.totalQuestions],["Answers without key",result.unmatchedCandidate]];
   for(const [label,value] of metrics){const card=document.createElement("div");card.className="score-metric";const name=document.createElement("span");name.textContent=label;const val=document.createElement("strong");val.textContent=String(value);card.append(name,val);summary.append(card);}
   const note=document.createElement("p");note.className="score-help";note.textContent="Score = correct answers × positive marks − wrong answers × penalty. Unattempted answers carry 0 marks.";
   const table=document.createElement("table");table.className="score-detail-table";
