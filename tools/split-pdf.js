@@ -185,7 +185,7 @@ export function mountSplitPdf(container){
  };
  mode.addEventListener("change",updateMode);updateMode();
  picker.addEventListener("change",async()=>{
-  const selection=++selectionVersion;
+  const selection=++selectionVersion;controller?.abort();
   invalidate();error.textContent="";previewController?.abort();await activeSplitZoom?.();
   if(selection!==selectionVersion)return;
   const oldPreview=previewDoc;previewDoc=null;await oldPreview?.destroy?.();
