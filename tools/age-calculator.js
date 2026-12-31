@@ -11,6 +11,12 @@ export function parseDDMMYYYY(value){
  if(year<1||year>9999||!isValidDate(year,month,day))throw new Error("Enter a valid calendar date.");
  return utcDate(year,month,day);
 }
+function addYearsClamped(date,years){return addMonthsClamped(date,years*12)}
+function addMonthsClamped(date,months){
+ const first= new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+months,1));
+ const lastDay=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();
+ return utcDate(first.getUTCFullYear(),first.getUTCMonth()+1,Math.min(date.getUTCDate(),lastDay));
+}
 export function calculateAge(dateOfBirth,asOf=new Date()){
  const birth=dateOfBirth instanceof Date?utcDate(dateOfBirth.getUTCFullYear(),dateOfBirth.getUTCMonth()+1,dateOfBirth.getUTCDate()):parseDDMMYYYY(dateOfBirth);
  const today=asOf instanceof Date?utcDate(asOf.getFullYear(),asOf.getMonth()+1,asOf.getDate()):parseDDMMYYYY(asOf);
@@ -19,10 +25,12 @@ export function calculateAge(dateOfBirth,asOf=new Date()){
  const birthDay=birth.getUTCDate();
  const effectiveBirthDay=(birthMonth===2&&birthDay===29&&!isValidDate(today.getUTCFullYear(),2,29))?28:birthDay;
  let years=today.getUTCFullYear()-birth.getUTCFullYear();
- let months=today.getUTCMonth()-(birth.getUTCMonth());
- let days=today.getUTCDate()-effectiveBirthDay;
- if(days<0){months--;const daysInPreviousMonth=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),0)).getUTCDate();days+=daysInPreviousMonth}
- if(months<0){years--;months+=12}
+ let anchor=addYearsClamped(birth,years);
+ if(anchor>today){years--;anchor=addYearsClamped(birth,years)}
+ let months=(today.getUTCFullYear()-anchor.getUTCFullYear())*12+(today.getUTCMonth()-anchor.getUTCMonth());
+ let monthAnchor=addMonthsClamped(anchor,months);
+ if(monthAnchor>today){months--;monthAnchor=addMonthsClamped(anchor,months)}
+ const days=Math.floor((today-monthAnchor)/DAY_MS);
  const totalDays=Math.floor((today-birth)/DAY_MS);
  return {years,months,days,totalDays,nextBirthdayDays:daysUntilNextBirthday(birth,today)};
 }
