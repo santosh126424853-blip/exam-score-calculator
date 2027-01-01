@@ -20,12 +20,15 @@ export function getTypingPassage(level="medium",index=0){
  const list=pool.length?pool:PASSAGE_BANK;
  return list[((Math.trunc(index)%list.length)+list.length)%list.length].text;
 }
-export function createTypingPassageQueue(duration=120,topic="All topics",random=Math.random){
+export function createTypingPassageQueue(duration=120,topic="All topics",random=Math.random,level="all",previousId=""){
  const count=({60:1,120:2,300:5,600:10})[duration]||2;
- const pool=PASSAGE_BANK.filter(p=>topic==="All topics"||p.topic===topic);
- const source=pool.length?pool:PASSAGE_BANK;
+ const topicPool=PASSAGE_BANK.filter(p=>topic==="All topics"||p.topic===topic);
+ const base=topicPool.length?topicPool:PASSAGE_BANK;
+ const levelPool=level==="all"?base:base.filter(p=>p.level===level);
+ const source=levelPool.length?levelPool:base;
  const shuffled=[...source];
  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+ if(previousId&&shuffled.length>1&&shuffled[0].id===previousId){const swap=shuffled.findIndex((item,index)=>index>0&&item.id!==previousId);if(swap>0)[shuffled[0],shuffled[swap]]=[shuffled[swap],shuffled[0]]}
  return shuffled.slice(0,Math.min(count,shuffled.length));
 }
 export function scoreTypingPassage(target,typed){
@@ -46,7 +49,7 @@ export function calculateTypingStats(target,typed,elapsedSeconds){
  return {correctCharacters:score.correctCharacters,typedCharacters:score.typedCharacters,accuracy:score.typedCharacters?Math.round(score.correctCharacters/score.typedCharacters*100):0,wpm:Math.round((score.correctCharacters/5)/minutes)};
 }
 export function mountTypingTest(container){
- let duration=120,topic="All topics",queue=[],queueIndex=0,passage="",startedAt=0,timer=null,finished=false,lastScrolledWord=-1;
+ let duration=120,topic="All topics",level="all",queue=[],queueIndex=0,passage="",startedAt=0,timer=null,finished=false,lastScrolledWord=-1;
  let completedCorrectChars=0,completedTypedChars=0,completedCorrectWords=0,completedWrongWords=0,completedMissedWords=0;
  const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node};
  const wrap=el("section","typing-tool"),controls=el("div","typing-controls");
@@ -54,9 +57,11 @@ export function mountTypingTest(container){
  [[60,"1 minute"],[120,"2 minutes"],[300,"5 minutes"],[600,"10 minutes"]].forEach(([v,l])=>{const o=el("option","",l);o.value=String(v);durationSelect.append(o)});
  const topicLabel=el("label","","Passage topic"),topicSelect=el("select");topicSelect.setAttribute("aria-label","Passage topic");
  TYPING_TOPICS.forEach(t=>{const o=el("option","",t);o.value=t;topicSelect.append(o)});
- durationLabel.append(durationSelect);topicLabel.append(topicSelect);
+ const levelLabel=el("label","","Difficulty"),levelSelect=el("select");levelSelect.setAttribute("aria-label","Passage difficulty");
+ [["all","All levels"],["easy","Easy"],["medium","Medium"],["hard","Hard"]].forEach(([v,l])=>{const o=el("option","",l);o.value=v;levelSelect.append(o)});
+ durationLabel.append(durationSelect);topicLabel.append(topicSelect);levelLabel.append(levelSelect);
  const clock=el("div","typing-clock","02:00");clock.setAttribute("role","timer");clock.setAttribute("aria-label","Time remaining");
- controls.append(durationLabel,topicLabel,clock);
+ controls.append(durationLabel,topicLabel,levelLabel,clock);
  const metrics=el("div","typing-metrics");
  const metric=(label,value)=>{const card=el("div","typing-metric");card.append(el("span","",label),el("strong","",value));metrics.append(card);return card.querySelector("strong")};
  const timeValue=metric("Time","02:00"),wpmValue=metric("WPM","0"),accuracyValue=metric("Accuracy","100%"),correctValue=metric("Correct words","0"),wrongValue=metric("Wrong words","0");
@@ -107,22 +112,22 @@ export function mountTypingTest(container){
  }
  function stop(message){
   if(timer!==null){clearInterval(timer);timer=null}
-  finished=true;input.disabled=true;durationSelect.disabled=false;topicSelect.disabled=false;status.textContent=message;renderPassage();updateStats();
+  finished=true;input.disabled=true;durationSelect.disabled=false;topicSelect.disabled=false;levelSelect.disabled=false;status.textContent=message;renderPassage();updateStats();
   const t=totals(),stats=calculateTypingSessionStats(t.correctChars,t.typedChars,elapsed());results.replaceChildren();
   [["Net speed",stats.wpm+" WPM"],["Accuracy",stats.accuracy+"%"],["Correct words",t.correctWords],["Wrong words",t.wrongWords],["Missed words",t.missedWords],["Correct characters",t.correctChars],["Wrong characters",stats.wrongCharacters],["Duration",fmt(Math.round(elapsed()))]].forEach(([label,value])=>{const card=el("div","typing-stat");card.append(el("span","",label),el("strong","",String(value)));results.append(card)});
  }
  function tick(){updateStats();if(elapsed()>=duration)stop("Time is up. Review your result below.")}
  function nextPassage(){
   queueIndex++;
-  if(queueIndex>=queue.length){queue=createTypingPassageQueue(duration,topic);queueIndex=0}
+  if(queueIndex>=queue.length){queue=createTypingPassageQueue(duration,topic,Math.random,level,queue[queueIndex]?.id||"");queueIndex=0}
   setPassage(queue[queueIndex]);
  }
  function reset(){
-  if(timer!==null)clearInterval(timer);timer=null;duration=Number(durationSelect.value);topic=topicSelect.value;
+  if(timer!==null)clearInterval(timer);timer=null;duration=Number(durationSelect.value);topic=topicSelect.value;level=levelSelect.value;
   if(!TYPING_DURATIONS.includes(duration))duration=120;
-  queue=createTypingPassageQueue(duration,topic);queueIndex=0;startedAt=0;finished=false;
+  queue=createTypingPassageQueue(duration,topic,Math.random,level);queueIndex=0;startedAt=0;finished=false;
   completedCorrectChars=0;completedTypedChars=0;completedCorrectWords=0;completedWrongWords=0;completedMissedWords=0;
-  input.disabled=false;durationSelect.disabled=false;topicSelect.disabled=false;clock.textContent=fmt(duration);
+  input.disabled=false;durationSelect.disabled=false;topicSelect.disabled=false;levelSelect.disabled=false;clock.textContent=fmt(duration);
   timeValue.textContent=fmt(duration);wpmValue.textContent="0";accuracyValue.textContent="100%";correctValue.textContent="0";wrongValue.textContent="0";
   status.textContent="Random exam-oriented passages. Your time starts with the first character.";results.replaceChildren();setPassage(queue[0]);
  }
@@ -131,7 +136,7 @@ export function mountTypingTest(container){
   const cleaned=input.value.replace(/[\r\n]+/g," ").replace(/ {2,}/g," ");
   if(cleaned!==input.value){const pos=input.selectionStart;input.value=cleaned;input.setSelectionRange(Math.min(pos,cleaned.length),Math.min(pos,cleaned.length))}
   if(input.value.length>passage.length+1)input.value=input.value.slice(0,passage.length+1);
-  if(input.value.length&&!startedAt){startedAt=Date.now();durationSelect.disabled=true;topicSelect.disabled=true;timer=setInterval(tick,200)}
+  if(input.value.length&&!startedAt){startedAt=Date.now();durationSelect.disabled=true;topicSelect.disabled=true;levelSelect.disabled=true;timer=setInterval(tick,200)}
   const s=currentScore();
   if(input.value.endsWith(" ")&&input.value.trim().split(/\s+/).length>=passage.trim().split(/\s+/).length){
    completedCorrectChars+=s.correctCharacters;completedTypedChars+=s.typedCharacters;completedCorrectWords+=s.correctWords;completedWrongWords+=s.wrongWords;
@@ -141,7 +146,7 @@ export function mountTypingTest(container){
   if(startedAt)status.textContent="Live speed and accuracy are updating. Keep the current word in view.";
  }
  input.addEventListener("input",onInput);
- restart.addEventListener("click",reset);durationSelect.addEventListener("change",reset);topicSelect.addEventListener("change",reset);
+ restart.addEventListener("click",reset);durationSelect.addEventListener("change",reset);topicSelect.addEventListener("change",reset);levelSelect.addEventListener("change",reset);
  reset();
  return ()=>{if(timer!==null)clearInterval(timer);timer=null;input.disabled=true};
 }
