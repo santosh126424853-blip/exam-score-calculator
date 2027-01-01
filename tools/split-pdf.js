@@ -177,8 +177,8 @@ export function mountSplitPdf(container){
  const status=document.createElement("p");status.className="split-pdf-status";status.setAttribute("role","status");
  const error=document.createElement("p");error.className="split-pdf-error";error.setAttribute("role","alert");
  root.append(upload,previewTitle,previews,modeLabel,rangeLabel,note,run,cancel,download,status,error);container.replaceChildren(root);
- let file=null,result=null,controller=null,previewController=null,previewDoc=null,selectionVersion=0;
- const invalidate=()=>{result=null;download.disabled=true};
+ let file=null,result=null,controller=null,previewController=null,previewDoc=null,selectionVersion=0,operationVersion=0;
+ const invalidate=()=>{operationVersion++;controller?.abort();result=null;download.disabled=true;cancel.hidden=true;run.disabled=!file};
  const updateMode=()=>{
   const rangeMode=mode.value==="ranges";rangeLabel.hidden=!rangeMode;invalidate();
   previews.querySelectorAll(".split-pdf-page-pick").forEach(label=>{label.hidden=!rangeMode});
@@ -186,8 +186,7 @@ export function mountSplitPdf(container){
  };
  mode.addEventListener("change",updateMode);updateMode();
  picker.addEventListener("change",async()=>{
-  const selection=++selectionVersion;controller?.abort();
-  invalidate();error.textContent="";previewController?.abort();await activeSplitZoom?.();
+  const selection=++selectionVersion;invalidate();error.textContent="";previewController?.abort();await activeSplitZoom?.();
   if(selection!==selectionVersion)return;
   const oldPreview=previewDoc;previewDoc=null;await oldPreview?.destroy?.();
   if(selection!==selectionVersion)return;
@@ -205,13 +204,13 @@ export function mountSplitPdf(container){
   }catch(e){if(selection===selectionVersion){if(e.name!=="AbortError")error.textContent=e.message;status.textContent="";file=null;run.disabled=true}}
  });
  range.addEventListener("input",()=>{invalidate();if(previewDoc)syncSplitPageChecks(previews,range.value,previewDoc.numPages)});
- cancel.addEventListener("click",()=>{controller?.abort();cancel.hidden=true;status.textContent="Cancelling…"});
+ cancel.addEventListener("click",()=>{operationVersion++;controller?.abort();cancel.hidden=true;run.disabled=!file;status.textContent="Cancelling…"});
  run.addEventListener("click",async()=>{
-  if(!file)return;controller?.abort();controller=new AbortController();invalidate();error.textContent="";run.disabled=true;cancel.hidden=false;
-  try{result=await splitPdfFile(file,{mode:mode.value,ranges:range.value,signal:controller.signal,onProgress:({current,total})=>{status.textContent="Creating PDF "+current+" of "+total+"…"}});status.textContent=result.count+" PDF file"+(result.count===1?"":"s")+" ready · "+formatBytes(result.blob.size)+" ZIP.";download.disabled=false}
-  catch(e){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}
-  finally{cancel.hidden=true;run.disabled=!file}
+  if(!file)return;controller?.abort();controller=new AbortController();const operation=++operationVersion;const selectedFile=file,selectedMode=mode.value,selectedRanges=range.value;result=null;download.disabled=true;error.textContent="";run.disabled=true;cancel.hidden=false;
+  try{const splitResult=await splitPdfFile(selectedFile,{mode:selectedMode,ranges:selectedRanges,signal:controller.signal,onProgress:({current,total})=>{if(operation===operationVersion)status.textContent="Creating PDF "+current+" of "+total+"…"}});if(operation!==operationVersion)return;result=splitResult;status.textContent=result.count+" PDF file"+(result.count===1?"":"s")+" ready · "+formatBytes(result.blob.size)+" ZIP.";download.disabled=false}
+  catch(e){if(operation===operationVersion){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}}
+  finally{if(operation===operationVersion){cancel.hidden=true;run.disabled=!file}}
  });
  download.addEventListener("click",()=>{if(result)downloadBlob(result.blob,"examgati-split-pdfs.zip")});
- return async()=>{selectionVersion++;controller?.abort();previewController?.abort();await activeSplitZoom?.();const oldPreview=previewDoc;previewDoc=null;await oldPreview?.destroy?.();invalidate();file=null};
+ return async()=>{selectionVersion++;operationVersion++;controller?.abort();previewController?.abort();await activeSplitZoom?.();const oldPreview=previewDoc;previewDoc=null;await oldPreview?.destroy?.();invalidate();file=null};
 }
