@@ -39,7 +39,7 @@ function renderNavigation(){
  const mobileCats=document.querySelector("#mobile-category-links");mobileCats.replaceChildren();
  categories.forEach(c=>{const b=document.createElement("button");b.className="mobile-category-link";b.type="button";b.textContent=c.name;b.addEventListener("click",()=>{activeCategory=c.id;renderTools();mobileNav.hidden=true;document.querySelector("#mobile-menu-button").setAttribute("aria-expanded","false");document.querySelector("#tools").scrollIntoView({behavior:"smooth"})});mobileCats.append(b)});
 }
-function closeMenus(){menu.hidden=true;document.querySelector("#all-tools-trigger").setAttribute("aria-expanded","false");mobileNav.hidden=true;document.querySelector("#mobile-menu-button").setAttribute("aria-expanded","false")}
+function closeMenus({restoreFocus=false}={}){const desktopWasOpen=!menu.hidden,mobileWasOpen=!mobileNav.hidden;menu.hidden=true;document.querySelector("#all-tools-trigger").setAttribute("aria-expanded","false");mobileNav.hidden=true;const mobileButton=document.querySelector("#mobile-menu-button");mobileButton.setAttribute("aria-expanded","false");mobileButton.setAttribute("aria-label","Open navigation");if(restoreFocus){if(mobileWasOpen)mobileButton.focus();else if(desktopWasOpen)document.querySelector("#all-tools-trigger").focus()}}
 function renderRoute(path){
  const thisRoute=++routeVersion;
  if(activeToolCleanup){activeToolCleanup();activeToolCleanup=null;}
@@ -112,9 +112,12 @@ document.addEventListener("click",e=>{
  const scrollLink=e.target.closest("[data-scroll-tools]");if(scrollLink){e.preventDefault();closeMenus();if(location.pathname!=="/")router.navigate("/");document.querySelector("#tools").scrollIntoView({behavior:"smooth"});}
 });
 filters.addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(!b)return;activeCategory=b.dataset.category;renderTools()});
-document.querySelector("#all-tools-trigger").addEventListener("click",()=>{const open=menu.hidden;menu.hidden=!open;document.querySelector("#all-tools-trigger").setAttribute("aria-expanded",String(open))});
-document.querySelector("#mobile-menu-button").addEventListener("click",()=>{const open=mobileNav.hidden;mobileNav.hidden=!open;document.querySelector("#mobile-menu-button").setAttribute("aria-expanded",String(open))});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenus()});
+const desktopMenuTrigger=document.querySelector("#all-tools-trigger");
+const mobileMenuTrigger=document.querySelector("#mobile-menu-button");
+desktopMenuTrigger.addEventListener("click",()=>{const open=menu.hidden;closeMenus();if(open){menu.hidden=false;desktopMenuTrigger.setAttribute("aria-expanded","true")}});
+mobileMenuTrigger.addEventListener("click",()=>{const open=mobileNav.hidden;closeMenus();if(open){mobileNav.hidden=false;mobileMenuTrigger.setAttribute("aria-expanded","true");mobileMenuTrigger.setAttribute("aria-label","Close navigation")}});
+document.addEventListener("click",e=>{if(!e.target.closest(".site-header"))closeMenus()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(!menu.hidden||!mobileNav.hidden)){e.preventDefault();closeMenus({restoreFocus:true})}});
 window.addEventListener("error",e=>showError(e.error||new Error(e.message)));
 window.addEventListener("unhandledrejection",e=>showError(e.reason));
 renderNavigation();renderTools();document.querySelector("#year").textContent=new Date().getFullYear();router.start();
