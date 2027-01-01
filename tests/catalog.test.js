@@ -167,7 +167,7 @@ test("PDF conversion and split tools invalidate stale results when options chang
 
 test("PDF Merger cancels active merge when page order changes or user cancels",()=>{
  const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
- assert.match(source,/pageOrder=order;clearResult\(\);cancel\.hidden=true;merge\.disabled=files\.length<2/);
+ assert.match(source,/cancel\.hidden=true;pageOrder=order;clearResult\(\);merge\.disabled=files\.length<2/);
  assert.match(source,/cancel\.addEventListener\("click",\(\)=>\{revision\+\+;controller\?\.abort\(\)/);
 });
 
