@@ -122,3 +122,13 @@ test("PDF zoom dialogs restore keyboard focus when closed",()=>{
   assert.match(source,/overlay\.remove\(\);returnFocus\?\.focus\?\.\(\)/);
  }
 });
+
+test("Score Calculator ignores stale async results after mode or input changes and does not advertise PDF uploads",()=>{
+ const score=readFileSync(new URL("../tools/score-calculator.js",import.meta.url),"utf8");
+ assert.match(score,/let operation = 0;\s*let disposed = false;/);
+ assert.match(score,/function invalidate\(\)\{\s*operation\+\+;/);
+ assert.match(score,/if\(disposed\|\|currentOperation!==operation\)return/);
+ assert.match(score,/if\(!disposed&&currentOperation===operation\)/);
+ assert.match(score,/return \(\) => \{ disposed=true; operation\+\+;/);
+ assert.doesNotMatch(score,/makeFileInput\("\.html,\.htm,\.txt,\.pdf,text\/html,text\/plain,application\/pdf"\)/);
+});
