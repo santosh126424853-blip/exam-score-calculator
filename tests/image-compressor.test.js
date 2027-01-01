@@ -10,3 +10,22 @@ test("preserves aspect ratio while applying width and pixel limits",()=>{const d
 test("rejects invalid or oversized source dimensions",()=>{assert.throws(()=>calculateCompressionDimensions(0,100,1000));assert.throws(()=>calculateCompressionDimensions(10000,5000,10000))});
 
 test("Image compressor prevents overlapping work after settings or file changes",async()=>{const source=await (await import("node:fs/promises")).readFile(new URL("../tools/image-compressor.js",import.meta.url),"utf8");assert.match(source,/processing=false/);assert.match(source,/run\.disabled=processing\|\|!source/);assert.match(source,/if\(!source\|\|processing\)return;processing=true/);assert.match(source,/finally\{processing=false;run\.disabled=!source\}/)});
+
+
+test("image compression releases its canvas and bitmap after successful encoding",async()=>{
+ const originalDocument=globalThis.document,originalCreateImageBitmap=globalThis.createImageBitmap;
+ let closed=0,canvas;
+ globalThis.createImageBitmap=async()=>({width:800,height:600,close(){closed++}});
+ globalThis.document={createElement(name){assert.equal(name,"canvas");canvas={width:0,height:0,getContext(){return {fillRect(){},drawImage(){}}},toBlob(callback){callback(new Blob([new Uint8Array([1,2,3])],{type:"image/jpeg"}))}};return canvas}};
+ try{const {compressImage}=await import("../tools/image-compressor.js");const result=await compressImage(new Blob([new Uint8Array([1,2,3,4])]),{quality:75,width:500,format:"image/jpeg"});assert.equal(result.width,500);assert.equal(closed,1);assert.equal(canvas.width,1);assert.equal(canvas.height,1)}
+ finally{if(originalDocument===undefined)delete globalThis.document;else globalThis.document=originalDocument;if(originalCreateImageBitmap===undefined)delete globalThis.createImageBitmap;else globalThis.createImageBitmap=originalCreateImageBitmap}
+});
+
+test("image compression releases its canvas and bitmap when encoding fails",async()=>{
+ const originalDocument=globalThis.document,originalCreateImageBitmap=globalThis.createImageBitmap;
+ let closed=0,canvas;
+ globalThis.createImageBitmap=async()=>({width:800,height:600,close(){closed++}});
+ globalThis.document={createElement(){canvas={width:0,height:0,getContext(){return {fillRect(){},drawImage(){}}},toBlob(callback){callback(null)}};return canvas}};
+ try{const {compressImage}=await import("../tools/image-compressor.js");await assert.rejects(compressImage(new Blob([new Uint8Array([1])]),{quality:75,width:500,format:"image/jpeg"}),/could not create this image format/);assert.equal(closed,1);assert.equal(canvas.width,1);assert.equal(canvas.height,1)}
+ finally{if(originalDocument===undefined)delete globalThis.document;else globalThis.document=originalDocument;if(originalCreateImageBitmap===undefined)delete globalThis.createImageBitmap;else globalThis.createImageBitmap=originalCreateImageBitmap}
+});

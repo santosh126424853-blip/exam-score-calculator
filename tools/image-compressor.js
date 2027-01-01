@@ -23,17 +23,18 @@ export async function compressImage(file,options){
  const settings=validateCompressionOptions(options);
  let bitmap;
  try{bitmap=await createImageBitmap(file,{imageOrientation:"from-image"})}catch{throw new Error("This image could not be opened. Try another JPG, PNG or WebP file.")}
+ let canvas;
  try{
   const dimensions=calculateCompressionDimensions(bitmap.width,bitmap.height,settings.maxWidth);
   const {width,height}=dimensions;
-  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+  canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
   const ctx=canvas.getContext("2d",{alpha:settings.format==="image/png"});
   if(!ctx)throw new Error("Canvas is not available in this browser.");
   if(settings.format!=="image/png"){ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height)}
   ctx.drawImage(bitmap,0,0,width,height);
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Your browser could not create this image format.")),settings.format,settings.quality));
   return {blob,width,height,format:settings.format,originalBytes:file.size,savedBytes:Math.max(0,file.size-blob.size)};
- }finally{bitmap.close?.()}
+ }finally{if(canvas){canvas.width=1;canvas.height=1}bitmap.close?.()}
 }
 export function mountImageCompressor(container){
  const root=document.createElement("section");root.className="image-compressor";
