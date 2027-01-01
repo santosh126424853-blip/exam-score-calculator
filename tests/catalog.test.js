@@ -142,3 +142,17 @@ test("Image tools invalidate in-flight and completed output when settings change
  assert.match(compressor,/function invalidateResult\(\)\{\s*operationId\+\+;result=null;download\.disabled=true;run\.disabled=!source/);
  assert.match(compressor,/const selectedSource=source;const settings=\{quality:quality\.value,width:width\.value,format:format\.value\}/);
 });
+
+test("PDF conversion and split tools invalidate stale results when options change",()=>{
+ const split=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");
+ const jpg=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");
+ const compressor=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");
+ assert.match(split,/let file=null,result=null,controller=null,previewController=null,previewDoc=null,selectionVersion=0,operationVersion=0/);
+ assert.match(split,/const invalidate=\(\)=>\{operationVersion\+\+;controller\?\.abort\(\)/);
+ assert.match(split,/const operation=\+\+operationVersion;const selectedFile=file,selectedMode=mode\.value,selectedRanges=range\.value/);
+ assert.match(split,/if\(operation!==operationVersion\)return;result=splitResult/);
+ assert.match(jpg,/const invalidate=\(\)=>\{revision\+\+;controller\?\.abort\(\)/);
+ assert.match(jpg,/const operation=\+\+revision;const selectedFile=file;const selection=pageInput\.value/);
+ assert.match(compressor,/function invalidate\(\)\{revision\+\+;controller\?\.abort\(\)/);
+ assert.match(compressor,/const operation=\+\+revision;const selectedFile=file;const selectedQuality=Number\(range\.value\)\/100/);
+});
