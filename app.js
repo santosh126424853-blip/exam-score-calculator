@@ -37,7 +37,7 @@ function renderNavigation(){
   menuContent.append(group);
  });
  const mobileCats=document.querySelector("#mobile-category-links");mobileCats.replaceChildren();
- categories.forEach(c=>{const b=document.createElement("button");b.className="mobile-category-link";b.type="button";b.textContent=c.name;b.addEventListener("click",()=>{activeCategory=c.id;renderTools();mobileNav.hidden=true;document.querySelector("#mobile-menu-button").setAttribute("aria-expanded","false");document.querySelector("#tools").scrollIntoView({behavior:"smooth"})});mobileCats.append(b)});
+ categories.forEach(c=>{const b=document.createElement("button");b.className="mobile-category-link";b.type="button";b.textContent=c.name;b.addEventListener("click",()=>{activeCategory=c.id;renderTools();mobileNav.hidden=true;document.querySelector("#mobile-menu-button").setAttribute("aria-expanded","false");document.querySelector("#mobile-menu-button").setAttribute("aria-label","Open navigation");document.querySelector("#tools").scrollIntoView({behavior:"smooth"})});mobileCats.append(b)});
 }
 function closeMenus({restoreFocus=false}={}){const desktopWasOpen=!menu.hidden,mobileWasOpen=!mobileNav.hidden;menu.hidden=true;document.querySelector("#all-tools-trigger").setAttribute("aria-expanded","false");mobileNav.hidden=true;const mobileButton=document.querySelector("#mobile-menu-button");mobileButton.setAttribute("aria-expanded","false");mobileButton.setAttribute("aria-label","Open navigation");if(restoreFocus){if(mobileWasOpen)mobileButton.focus();else if(desktopWasOpen)document.querySelector("#all-tools-trigger").focus()}}
 function renderRoute(path){
