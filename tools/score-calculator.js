@@ -71,12 +71,12 @@ async function readTextFile(file) {
   return /\.html?$/i.test(file.name) || /text\/html/i.test(file.type) ? decodeHtml(raw) : raw;
 }
 
-async function fetchAnswerKey(url) {
+async function fetchAnswerKey(url, signal) {
   let parsed;
   try { parsed = new URL(url); } catch { throw new Error("Enter a valid answer-key URL."); }
   if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Only HTTP and HTTPS answer-key links are supported.");
   let response;
-  try { response = await fetch(parsed.href, { mode: "cors", credentials: "omit" }); }
+  try { response = await fetch(parsed.href, { mode: "cors", credentials: "omit", signal }); }
   catch { throw new Error("This website blocked browser access (CORS/login restriction). Download the answer key and upload its HTML/TXT file instead."); }
   if (!response.ok) throw new Error("Answer-key website returned an error (" + response.status + ").");
   const length = Number(response.headers.get("content-length") || 0);
@@ -162,9 +162,12 @@ export function mountScoreCalculator(root) {
   shell.append(intro,modeRow,...panels.values(),settings,run,status,results,output); root.append(shell);
   let activeMode = "url";
   let operation = 0;
+  let activeController = null;
   let disposed = false;
   function invalidate() {
     operation++;
+    activeController?.abort();
+    activeController = null;
     if (!disposed) { run.disabled=false; run.textContent="Calculate score"; }
   }
   function setMode(mode) {
@@ -178,6 +181,9 @@ export function mountScoreCalculator(root) {
   for (const control of [url,positive,negative]) control.addEventListener("input",invalidate);
   for (const control of [urlCandidate,officialFile,candidateFile,candidateKeyFile,officialKeyFile]) control.addEventListener("change",invalidate);
   run.addEventListener("click",async()=>{
+    activeController?.abort();
+    const controller=new AbortController();
+    activeController=controller;
     const currentOperation=++operation;
     const mode=activeMode;
     const answerUrl=url.value.trim();
@@ -194,7 +200,7 @@ export function mountScoreCalculator(root) {
       if(mode==="url") {
         if(!answerUrl) throw new Error("Enter the answer-key URL.");
         if(!selectedUrlCandidate) throw new Error("Upload your response sheet (HTML or TXT).");
-        [official,candidate]=await Promise.all([fetchAnswerKey(answerUrl).then(t=>parseOrThrow(t,"answer key")),readTextFile(selectedUrlCandidate).then(t=>parseOrThrow(t,"response sheet"))]);
+        [official,candidate]=await Promise.all([fetchAnswerKey(answerUrl,controller.signal).then(t=>parseOrThrow(t,"answer key")),readTextFile(selectedUrlCandidate).then(t=>parseOrThrow(t,"response sheet"))]);
       } else if(mode==="files") {
         if(!selectedOfficial||!selectedCandidate) throw new Error("Choose both the official answer key and your response sheet.");
         [official,candidate]=await Promise.all([readTextFile(selectedOfficial).then(t=>parseOrThrow(t,"official answer key")),readTextFile(selectedCandidate).then(t=>parseOrThrow(t,"response sheet"))]);
@@ -208,11 +214,11 @@ export function mountScoreCalculator(root) {
     } catch(error) {
       if(!disposed&&currentOperation===operation){status.textContent=error instanceof Error?error.message:"Could not calculate the score."; status.classList.add("is-error");}
     } finally {
-      if(!disposed&&currentOperation===operation){run.disabled=false; run.textContent="Calculate score";}
+      if(!disposed&&currentOperation===operation){activeController=null;run.disabled=false; run.textContent="Calculate score";}
     }
   });
   setMode("url");
-  return () => { disposed=true; operation++; root.replaceChildren(); };
+  return () => { disposed=true; operation++; activeController?.abort(); activeController=null; root.replaceChildren(); };
 }
 
 function renderResult(result, output) {
