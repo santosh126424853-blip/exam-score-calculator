@@ -1,5 +1,35 @@
 const MAX_URL_BYTES = 15 * 1024 * 1024;
 const MAX_TEXT_BYTES = 20 * 1024 * 1024;
+const MAX_PDF_BYTES = 50 * 1024 * 1024;
+const MAX_PDF_PAGES = 200;
+let pdfjsPromise;
+async function getPdfJs(){
+  pdfjsPromise ??= import("../vendor/pdf.mjs").then(module=>{
+    module.GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
+    return module;
+  });
+  return pdfjsPromise;
+}
+
+export async function extractPdfText(file,getDocument,signal){
+  if(!file||!Number.isFinite(file.size)||file.size>MAX_PDF_BYTES)throw new Error("PDF must be 50 MB or smaller.");
+  const {loadPdfDocument}=await import("../core/pdf-loader.js");
+  const pdf=await loadPdfDocument(file,getDocument,signal);
+  try{
+    if(!Number.isInteger(pdf.numPages)||pdf.numPages<1)throw new Error("This PDF has no readable pages.");
+    if(pdf.numPages>MAX_PDF_PAGES)throw new Error("PDF has more than 200 pages. Split it into smaller files first.");
+    const pages=[];
+    for(let number=1;number<=pdf.numPages;number++){
+      if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError");
+      const page=await pdf.getPage(number);
+      try{
+        const content=await page.getTextContent();
+        pages.push((content.items||[]).map(item=>String(item.str||"")).join(" "));
+      }finally{page.cleanup?.()}
+    }
+    return pages.join("\\n");
+  }finally{await pdf.destroy?.().catch?.(()=>{})}
+}
 const MAX_DETAIL_ROWS = 500;
 
 export function parseAnswerPairs(source) {
@@ -66,10 +96,13 @@ export function isPdfAnswerFile(file) {
   return Boolean(file && (file.type === "application/pdf" || /\.pdf$/i.test(String(file.name || ""))));
 }
 
-async function readTextFile(file) {
+async function readTextFile(file,signal) {
   if (!file) throw new Error("Please choose a file.");
   const isPdf = isPdfAnswerFile(file);
-  if (isPdf) throw new Error("PDF reading is not available yet. Please upload an HTML or TXT answer sheet instead.");
+  if (isPdf) {
+    const pdfjs=await getPdfJs();
+    return extractPdfText(file,pdfjs.getDocument,signal);
+  }
   if (file.size > MAX_TEXT_BYTES) throw new Error("HTML/TXT file must be 20 MB or smaller.");
   const raw = await file.text();
   return /\.html?$/i.test(file.name) || /text\/html/i.test(file.type) ? decodeHtml(raw) : raw;
@@ -148,16 +181,16 @@ export function mountScoreCalculator(root) {
   const urlPanel = makePanel("url");
   const url = input("url", ""); url.placeholder = "https://example.com/answer-key"; url.autocomplete = "url";
   urlPanel.append(field("Answer key link",url));
-  const urlCandidate = makeFileInput(".html,.htm,.txt,text/html,text/plain");
-  urlPanel.append(field("Your response / attempted answers (HTML or TXT)",urlCandidate));
+  const urlCandidate = makeFileInput(".html,.htm,.txt,.pdf,application/pdf,text/html,text/plain");
+  urlPanel.append(field("Your response / attempted answers (PDF, HTML or TXT)",urlCandidate));
   const filePanel = makePanel("files");
   const officialFile = makeFileInput(".html,.htm,.txt,text/html,text/plain");
   const candidateFile = makeFileInput(".html,.htm,.txt,text/html,text/plain");
-  filePanel.append(field("Official answer key (HTML or TXT)",officialFile),field("Your response sheet (HTML or TXT)",candidateFile));
+  filePanel.append(field("Official answer key (PDF, HTML or TXT)",officialFile),field("Your response sheet (PDF, HTML or TXT)",candidateFile));
   const comparePanel = makePanel("compare");
   const candidateKeyFile = makeFileInput(".html,.htm,.txt,text/html,text/plain");
   const officialKeyFile = makeFileInput(".html,.htm,.txt,text/html,text/plain");
-  comparePanel.append(field("Candidate answer key (HTML or TXT)",candidateKeyFile),field("Official answer key (HTML or TXT)",officialKeyFile));
+  comparePanel.append(field("Candidate answer key (PDF, HTML or TXT)",candidateKeyFile),field("Official answer key (PDF, HTML or TXT)",officialKeyFile));
   const settings = document.createElement("div"); settings.className = "score-settings";
   const positive = input("number","1",0,"0.01"), negative = input("number","0.25",0,"0.01");
   settings.append(field("Marks for each correct answer",positive),field("Penalty for each wrong answer",negative));
@@ -204,13 +237,13 @@ export function mountScoreCalculator(root) {
       if(mode==="url") {
         if(!answerUrl) throw new Error("Enter the answer-key URL.");
         if(!selectedUrlCandidate) throw new Error("Upload your response sheet (HTML or TXT).");
-        [official,candidate]=await Promise.all([fetchAnswerKey(answerUrl,controller.signal).then(t=>parseOrThrow(t,"answer key")),readTextFile(selectedUrlCandidate).then(t=>parseOrThrow(t,"response sheet"))]);
+        [official,candidate]=await Promise.all([fetchAnswerKey(answerUrl,controller.signal).then(t=>parseOrThrow(t,"answer key")),readTextFile(selectedUrlCandidate,controller.signal).then(t=>parseOrThrow(t,"response sheet"))]);
       } else if(mode==="files") {
         if(!selectedOfficial||!selectedCandidate) throw new Error("Choose both the official answer key and your response sheet.");
-        [official,candidate]=await Promise.all([readTextFile(selectedOfficial).then(t=>parseOrThrow(t,"official answer key")),readTextFile(selectedCandidate).then(t=>parseOrThrow(t,"response sheet"))]);
+        [official,candidate]=await Promise.all([readTextFile(selectedOfficial,controller.signal).then(t=>parseOrThrow(t,"official answer key")),readTextFile(selectedCandidate,controller.signal).then(t=>parseOrThrow(t,"response sheet"))]);
       } else {
         if(!selectedCandidateKey||!selectedOfficialKey) throw new Error("Choose both candidate and official answer-key files.");
-        [candidate,official]=await Promise.all([readTextFile(selectedCandidateKey).then(t=>parseOrThrow(t,"candidate key")),readTextFile(selectedOfficialKey).then(t=>parseOrThrow(t,"official key"))]);
+        [candidate,official]=await Promise.all([readTextFile(selectedCandidateKey,controller.signal).then(t=>parseOrThrow(t,"candidate key")),readTextFile(selectedOfficialKey,controller.signal).then(t=>parseOrThrow(t,"official key"))]);
       }
       if(disposed||currentOperation!==operation)return;
       const result=calculateScore(candidate,official,pos,neg);
