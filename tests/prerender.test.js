@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { tools } from "../tools/catalog.js";
 
-const readRoute = path => readFile(new URL("../" + path.replace(/^\\//, "") + "/index.html", import.meta.url), "utf8");
+const readRoute = path => readFile(new URL("../" + path.slice(1) + "/index.html", import.meta.url), "utf8");
 
 test("build emits crawlable route HTML with unique canonical and social metadata for every tool", async () => {
   for (const tool of tools) {
