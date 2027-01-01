@@ -13,9 +13,12 @@ let activeCategory="all";
 let activeToolCleanup=null;
 let routeVersion=0;
 
+const toolIconPaths=Object.freeze({"score-check":"M9 12l2 2 4-4 M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z","image-resize":"M4 4h16v16H4z M8 9h.01 M20 15l-5-5-7 7","pdf-merge":"M7 3h7l4 4v14H7z M14 3v5h5 M4 8v13 M2 10l2-2 2 2","pdf-compress":"M7 3h7l4 4v14H7z M14 3v5h5 M10 13h4 M12 11v4 M10 13l2-2 2 2","image-pdf":"M4 4h10l6 6v10H4z M14 4v6h6 M8 15l2-2 2 2 2-2 2 2","pdf-image":"M7 3h7l4 4v14H7z M14 3v5h5 M9 15l2-2 2 2 2-2","pdf-split":"M7 3h10v18H7z M10 8h4 M10 12h4 M10 16h4 M4 8v8 M2 10l2-2 2 2 M2 14l2 2 2-2","image-compress":"M4 4h16v16H4z M8 9h.01 M20 15l-5-5-7 7 M2 2l4 4 M2 2v4 M2 2h4","age-calendar":"M7 3v4 M17 3v4 M4 7h16v14H4z M4 11h16 M12 14v3l2 1","typing-keyboard":"M3 6h18v12H3z M7 10h.01 M11 10h.01 M15 10h.01 M19 10h.01 M7 14h.01 M11 14h.01 M15 14h.01 M19 14h.01 M9 16h6","qr-code":"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h2v2h-2z M18 14h2v2h-2z M14 18h2v2h-2z M18 18h2v2h-2z","gst-percent":"M19 5L5 19 M7 7h.01 M17 17h.01 M5 5h4v4H5z M15 15h4v4h-4z","emi-calculator":"M5 3h14v18H5z M8 7h8 M8 11h2 M14 11h2 M8 15h2 M14 15h2 M8 18h8","percentage":"M4 4h16v16H4z M8 16l8-8 M8 8h.01 M16 16h.01","word-counter":"M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h5"});
 function card(tool){
  const a=document.createElement("a"); a.className="tool-card"; a.href=tool.path; a.dataset.route=tool.path;
- const icon=document.createElement("span"); icon.className="tool-icon tone-"+tool.tone; icon.setAttribute("aria-hidden","true"); icon.textContent=tool.icon;
+ const icon=document.createElement("span"); icon.className="tool-icon tone-"+tool.tone; icon.setAttribute("aria-hidden","true");
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width","22");svg.setAttribute("height","22");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.8");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("focusable","false");
+ const glyph=toolIconPaths[tool.icon];if(glyph){const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d",glyph);svg.append(path)}icon.append(svg);
  const title=document.createElement("h3"); title.textContent=tool.name;
  const desc=document.createElement("p"); desc.textContent=tool.description;
  a.append(icon,title,desc); return a;

@@ -83,3 +83,20 @@ test("tool cards use consistent larger icon sizing and responsive footer layout"
  assert.ok(css.includes("@media(max-width:680px)"));
  assert.ok(css.includes(".footer-main{padding:34px 20px 28px;grid-template-columns:repeat(2,minmax(0,1fr))"));
 });
+
+
+test("all 15 tools use named vector icons with a matching SVG path definition",async()=>{
+ const catalog=await read("tools/catalog.js");
+ const app=await read("app.js");
+ const icons=[...catalog.slice(catalog.indexOf("export const tools = [")).matchAll(/icon:"([^"]+)"/g)].map(match=>match[1]);
+ assert.equal(icons.length,15);
+ assert.equal(new Set(icons).size,15,"Tool icons should be individually named");
+ for(const icon of icons)assert.ok(app.includes('"'+icon+'":'),"Missing vector icon path: "+icon);
+ assert.ok(app.includes('createElementNS("http://www.w3.org/2000/svg","svg")'));
+ assert.ok(app.includes('setAttribute("aria-hidden","true")'));
+});
+
+test("footer includes a direct navigation link for every catalog tool",async()=>{
+ const html=await read("index.html");
+ for(const tool of tools)assert.ok(html.includes('href="'+tool.path+'" data-route="'+tool.path+'"'),"Footer or site navigation is missing "+tool.path);
+});
