@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateScore, parseAnswerPairs } from "../tools/score-calculator.js";
+import { calculateScore, parseAnswerPairs, isPdfAnswerFile } from "../tools/score-calculator.js";
 
 test("parses direct numbered answers",()=>{
  const parsed=parseAnswerPairs("1. A\n2. C\n3. D");
@@ -62,4 +62,11 @@ test("recognizes candidate marked-answer labels",()=>{
 
 test("rejects zero positive marks",()=>{
  assert.throws(()=>calculateScore(new Map(),new Map(),0,0.25),/greater than zero/);
+});
+
+test("detects PDF answer files by MIME type or filename extension",()=>{
+ assert.equal(isPdfAnswerFile({type:"application/pdf",name:"scan"}),true);
+ assert.equal(isPdfAnswerFile({type:"",name:"answer.PDF"}),true);
+ assert.equal(isPdfAnswerFile({type:"text/plain",name:"answers.txt"}),false);
+ assert.equal(isPdfAnswerFile(null),false);
 });

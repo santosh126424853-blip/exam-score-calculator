@@ -62,9 +62,13 @@ function decodeHtml(html) {
   return (doc.body?.innerText || doc.body?.textContent || html).replace(/\u00a0/g, " ");
 }
 
+export function isPdfAnswerFile(file) {
+  return Boolean(file && (file.type === "application/pdf" || /\.pdf$/i.test(String(file.name || ""))));
+}
+
 async function readTextFile(file) {
   if (!file) throw new Error("Please choose a file.");
-  const isPdf = file.type === "application/pdf" || /\\.pdf$/i.test(file.name);
+  const isPdf = isPdfAnswerFile(file);
   if (isPdf) throw new Error("PDF reading is not available yet. Please upload an HTML or TXT answer sheet instead.");
   if (file.size > MAX_TEXT_BYTES) throw new Error("HTML/TXT file must be 20 MB or smaller.");
   const raw = await file.text();
