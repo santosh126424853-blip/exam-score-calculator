@@ -307,3 +307,41 @@
 .related-tool-links a:hover{border-color:#bdcbfa;background:#f8faff;color:#315ce8}
 .related-tool-links a span{flex:0 0 auto;color:#8b98ad}
 @media(max-width:680px){.tool-page{padding:28px 17px 52px}.tool-page-heading{margin-bottom:19px}.tool-breadcrumbs{margin-bottom:21px}.tool-page-description{font-size:13px}.tool-workspace{padding:17px;border-radius:16px}.related-tools{margin-top:26px;padding-top:20px}.related-tool-links{grid-template-columns:1fr}.related-tool-links a{min-height:44px}}
+
+
+/* Shared upload-zone treatment across PDF and image tools */
+:where(.pdf-merge-drop,.pdf-compress-upload,.pdf-jpg-upload,.split-pdf-upload,.image-to-pdf-upload,.image-compressor-upload,.photo-upload){
+ min-height:116px;
+ border:2px dashed #c7d3e8;
+ border-radius:15px;
+ background:linear-gradient(145deg,#f8faff,#f2f6ff);
+ color:#344158;
+ transition:border-color .18s,background .18s,box-shadow .18s;
+}
+:where(.pdf-merge-drop,.pdf-compress-upload,.pdf-jpg-upload,.split-pdf-upload,.image-to-pdf-upload,.image-compressor-upload,.photo-upload):hover{
+ border-color:#9db2f3;
+ background:#f0f4ff;
+}
+:where(.pdf-merge-drop,.pdf-compress-upload,.pdf-jpg-upload,.split-pdf-upload,.image-to-pdf-upload,.image-compressor-upload,.photo-upload):focus-within{
+ border-color:#5579ed;
+ background:#eef3ff;
+ box-shadow:0 0 0 3px rgba(49,92,232,.10);
+ outline:none;
+}
+:where(.pdf-compress-upload,.pdf-jpg-upload,.split-pdf-upload,.image-to-pdf-upload,.image-compressor-upload,.photo-upload) input[type=file]{
+ max-width:min(100%,360px);
+ color:#53617a;
+ font:500 11px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+:where(.image-compressor-upload,.photo-upload){
+ display:grid;
+ place-content:center;
+ justify-items:center;
+ gap:9px;
+ padding:16px;
+ text-align:center;
+ color:#315ce8;
+}
+@media(max-width:520px){
+ :where(.pdf-merge-drop,.pdf-compress-upload,.pdf-jpg-upload,.split-pdf-upload,.image-to-pdf-upload,.image-compressor-upload,.photo-upload){min-height:108px;padding:16px}
+}

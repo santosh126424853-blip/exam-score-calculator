@@ -119,3 +119,14 @@ test("tool page controls receive consistent focus, touch and responsive styling"
  assert.ok(css.includes(".related-tool-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))"));
  assert.ok(css.includes(".related-tool-links{grid-template-columns:1fr}"));
 });
+
+
+test("PDF and image file pickers share consistent accessible upload-zone styling",async()=>{
+ const css=await read("styles.css");
+ const uploadClasses=["pdf-merge-drop","pdf-compress-upload","pdf-jpg-upload","split-pdf-upload","image-to-pdf-upload","image-compressor-upload","photo-upload"];
+ const shared=css.slice(css.indexOf("/* Shared upload-zone treatment across PDF and image tools */"));
+ assert.ok(shared.includes("border:2px dashed"),"Upload zones should share a visible dashed boundary");
+ assert.ok(shared.includes(":focus-within"),"Upload zones should show keyboard focus");
+ assert.ok(shared.includes(":hover"),"Upload zones should have a hover state");
+ for(const name of uploadClasses)assert.ok(shared.includes("."+name),"Missing shared upload styling for "+name);
+});
