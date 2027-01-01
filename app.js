@@ -73,35 +73,35 @@ function renderRoute(path){
  const workspace=document.createElement("div");workspace.className="tool-workspace";
  view.append(back,h,p,workspace);setPageMetadata(tool.name+" — ExamGati",tool.description+" Free online tool.");
  if(tool.id==="age-calculator"){
-  import("./tools/age-calculator.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountAgeCalculator(workspace)}).catch(showError);
+  import("./tools/age-calculator.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountAgeCalculator(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="typing-test"){
-  import("./tools/typing-test.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountTypingTest(workspace)}).catch(showError);
+  import("./tools/typing-test.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountTypingTest(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="score-calculator"){
-  import("./tools/score-calculator.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountScoreCalculator(workspace)}).catch(showError);
+  import("./tools/score-calculator.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountScoreCalculator(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="percentage-calculator"){
-  import("./tools/percentage-calculator.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)module.mountPercentageCalculator(workspace)}).catch(showError);
+  import("./tools/percentage-calculator.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)module.mountPercentageCalculator(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="gst-calculator"){
-  import("./tools/gst-calculator.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)module.mountGSTCalculator(workspace)}).catch(showError);
+  import("./tools/gst-calculator.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)module.mountGSTCalculator(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="emi-calculator"){
-  import("./tools/emi-calculator.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)module.mountEMICalculator(workspace)}).catch(showError);
+  import("./tools/emi-calculator.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)module.mountEMICalculator(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="word-counter"){
-  import("./tools/word-counter.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)module.mountWordCounter(workspace)}).catch(showError);
+  import("./tools/word-counter.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)module.mountWordCounter(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="qr-code-generator"){
-  import("./tools/qr-generator-ui.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)module.mountQRGenerator(workspace)}).catch(showError);
+  import("./tools/qr-generator-ui.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)module.mountQRGenerator(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="photo-signature-resizer"){
-  import("./tools/photo-resizer.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountPhotoResizer(workspace)}).catch(showError);
+  import("./tools/photo-resizer.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountPhotoResizer(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="image-compressor"){
-  import("./tools/image-compressor.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountImageCompressor(workspace)}).catch(showError);
+  import("./tools/image-compressor.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountImageCompressor(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="pdf-merger"){
-  import("./tools/pdf-merger.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountPdfMerger(workspace)}).catch(showError);
+  import("./tools/pdf-merger.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountPdfMerger(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="pdf-compressor"){
-  import("./tools/pdf-compressor.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountPdfCompressor(workspace)}).catch(showError);
+  import("./tools/pdf-compressor.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountPdfCompressor(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="pdf-to-jpg"){
-  import("./tools/pdf-to-jpg.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountPdfToJpg(workspace)}).catch(showError);
+  import("./tools/pdf-to-jpg.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountPdfToJpg(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="split-pdf"){
-  import("./tools/split-pdf.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountSplitPdf(workspace)}).catch(showError);
+  import("./tools/split-pdf.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountSplitPdf(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="image-to-pdf"){
-  import("./tools/image-to-pdf.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountImageToPdf(workspace)}).catch(showError);
+  import("./tools/image-to-pdf.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountImageToPdf(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else{
   const note=document.createElement("div");note.className="tool-note";note.textContent="This tool is being built on the new ExamGati processing engine. It will be marked ready only after functionality and edge-case tests pass.";workspace.append(note);
  }
