@@ -7,7 +7,7 @@ const MIME_EXTENSIONS=Object.freeze({
 function matchesFileType(file,name,type,rule){
  const expected=String(rule).toLowerCase();
  if(expected.startsWith("."))return name.endsWith(expected);
- if(expected.endsWith("/*"))return type.startsWith(expected.slice(0,-1));
+ if(expected.endsWith("/*")){const prefix=expected.slice(0,-1);return type?type.startsWith(prefix):Object.entries(MIME_EXTENSIONS).some(([mime,extensions])=>mime.startsWith(prefix)&&extensions.some(extension=>name.endsWith(extension)))}
  if(expected.endsWith("/"))return type.startsWith(expected);
  if(type)return type===expected;
  return (MIME_EXTENSIONS[expected]||[]).some(extension=>name.endsWith(extension));

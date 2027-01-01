@@ -14,6 +14,9 @@ test("accepts common supported extensions when browser MIME type is empty",()=>{
 });
 test("supports MIME wildcards and explicit extension rules",()=>{
  assert.equal(validateFiles([{name:"photo.webp",type:"image/webp",size:1}],{accept:["image/*"]}).length,1);
+ assert.equal(validateFiles([{name:"photo.jpg",type:"",size:1}],{accept:["image/*"]}).length,1);
+ assert.equal(validateFiles([{name:"photo.png",type:"",size:1}],{accept:["image/*"]}).length,1);
+ assert.throws(()=>validateFiles([{name:"notes.txt",type:"",size:1}],{accept:["image/*"]}),/Unsupported file type/);
  assert.equal(validateFiles([{name:"doc.pdf",type:"",size:1}],{accept:[".pdf"]}).length,1);
 });
 test("does not allow a misleading extension when a conflicting MIME type is present",()=>{
