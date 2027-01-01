@@ -12,6 +12,7 @@ export function getImageEmbeddingFormat(file){
  if(type==="image/webp"||(!type&&name.endsWith(".webp")))return "png";
  throw new Error("Use a JPG, PNG or WebP image.");
 }
+function checkAbort(signal){if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError")}
 export async function createImagePdf(items,{pageSize="a4",signal,onProgress}={}){
  const list=Array.from(items||[]);
  if(!list.length||list.length>IMAGE_TO_PDF_LIMITS.maxFiles)throw new RangeError("Choose between 1 and 50 images.");
@@ -19,7 +20,7 @@ export async function createImagePdf(items,{pageSize="a4",signal,onProgress}={})
  const {PDFDocument}=await import("../vendor/pdf-lib.esm.min.js");
  const pdf=await PDFDocument.create();let totalPixels=0;
  for(let i=0;i<list.length;i++){
-  if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError");
+  checkAbort(signal);
   const {file,rotation=0}=list[i];
   if(file.size>IMAGE_TO_PDF_LIMITS.maxFileBytes)throw new RangeError(file.name+" exceeds 20 MB.");
   const format=getImageEmbeddingFormat(file);
@@ -27,13 +28,15 @@ export async function createImagePdf(items,{pageSize="a4",signal,onProgress}={})
   try{bitmap=await createImageBitmap(file,{imageOrientation:"from-image"})}
   catch{throw new Error(file.name+" could not be opened as an image.")}
   try{
+   checkAbort(signal);
    const rot=((Number(rotation)||0)%360+360)%360;
    const dims=imagePageDimensions(bitmap.width,bitmap.height,pageSize,rot);
    totalPixels+=bitmap.width*bitmap.height;
    if(totalPixels>IMAGE_TO_PDF_LIMITS.maxTotalPixels)throw new RangeError("Combined image dimensions exceed 80 megapixels.");
    let image;
    if(format==="png"&&rot===0){
-    image=await pdf.embedPng(new Uint8Array(await file.arrayBuffer()));
+    const sourceBytes=await file.arrayBuffer();checkAbort(signal);
+    image=await pdf.embedPng(new Uint8Array(sourceBytes));
    }else{
     const swap=rot===90||rot===270,canvas=document.createElement("canvas");
     canvas.width=swap?bitmap.height:bitmap.width;canvas.height=swap?bitmap.width:bitmap.height;
@@ -45,10 +48,12 @@ export async function createImagePdf(items,{pageSize="a4",signal,onProgress}={})
     const mime=format==="png"?"image/png":"image/jpeg";
     let blob;
     try{blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Could not prepare "+file.name)),mime,format==="jpeg"?.92:undefined));
-     const bytes=new Uint8Array(await blob.arrayBuffer());
+     const encodedBytes=await blob.arrayBuffer();checkAbort(signal);
+     const bytes=new Uint8Array(encodedBytes);
      image=format==="png"?await pdf.embedPng(bytes):await pdf.embedJpg(bytes);
     }finally{canvas.width=canvas.height=1}
    }
+   checkAbort(signal);
    const page=pdf.addPage([dims.width,dims.height]);
    const iw=dims.imageWidth||dims.width,ih=dims.imageHeight||dims.height;
    page.drawImage(image,{x:(dims.width-iw)/2,y:(dims.height-ih)/2,width:iw,height:ih});

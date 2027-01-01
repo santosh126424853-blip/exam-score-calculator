@@ -32,6 +32,7 @@ export async function splitPdfFile(file,{mode="pages",ranges="",signal,onProgres
  let source;
  try{source=await PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:false,updateMetadata:false})}
  catch{throw new Error("This PDF could not be opened. It may be damaged or password-protected.")}
+ checkAbort(signal);
  const total=source.getPageCount();
  if(total<1||total>SPLIT_PDF_LIMITS.maxPages)throw new RangeError("Split PDF supports 1 to 100 pages.");
  const groups=splitGroups(total,mode,ranges);

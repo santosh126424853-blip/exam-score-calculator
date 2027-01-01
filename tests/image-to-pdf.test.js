@@ -48,3 +48,6 @@ test("Image to PDF zoom dialog traps keyboard focus and restores its opener",()=
  assert.match(source,/first\.focus\(\)/);
  assert.match(source,/returnFocus\?\.focus\?\.\(\)/);
 });
+
+
+test("Image to PDF checks cancellation after asynchronous image decoding and encoding",()=>{const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");assert.ok(source.includes("await createImageBitmap(file,{imageOrientation:\"from-image\"})\n  catch"));assert.ok(source.includes("try{\n   checkAbort(signal);"));assert.ok(source.includes("const sourceBytes=await file.arrayBuffer();checkAbort(signal);"));assert.ok(source.includes("const encodedBytes=await blob.arrayBuffer();checkAbort(signal);"));});
