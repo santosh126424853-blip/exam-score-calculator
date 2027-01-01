@@ -130,3 +130,12 @@ test("PDF and image file pickers share consistent accessible upload-zone styling
  assert.ok(shared.includes(":hover"),"Upload zones should have a hover state");
  for(const name of uploadClasses)assert.ok(shared.includes("."+name),"Missing shared upload styling for "+name);
 });
+
+
+test("tool result and error feedback has consistent readable visual treatment",async()=>{
+ const css=await read("styles.css");
+ assert.ok(css.includes('.tool-workspace :where([role="status"])'));
+ assert.ok(css.includes('.tool-workspace :where([role="alert"])'));
+ assert.ok(css.includes('overflow-wrap:anywhere'));
+ assert.ok(css.includes(':where([role="status"],[role="alert"]):empty{display:none}'));
+});

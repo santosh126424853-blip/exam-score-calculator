@@ -345,3 +345,20 @@
 @media(max-width:520px){
  :where(.pdf-merge-drop,.pdf-compress-upload,.pdf-jpg-upload,.split-pdf-upload,.image-to-pdf-upload,.image-compressor-upload,.photo-upload){min-height:108px;padding:16px}
 }
+
+
+/* Consistent tool feedback: readable progress, success and error messages */
+.tool-workspace :where([role="status"]){
+ color:#64728a;
+ font-size:12px;
+ line-height:1.65;
+ overflow-wrap:anywhere;
+}
+.tool-workspace :where([role="alert"]){
+ color:#b93848;
+ font-size:12px;
+ line-height:1.6;
+ overflow-wrap:anywhere;
+}
+.tool-workspace :where([role="status"],[role="alert"]):empty{display:none}
+.tool-workspace :where([role="status"],[role="alert"])+:where([role="status"],[role="alert"]){margin-top:4px}
