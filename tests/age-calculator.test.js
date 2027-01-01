@@ -28,3 +28,13 @@ test("handles leap-day birthday in a non-leap year",()=>{
  assert.equal(age.months,0);
  assert.equal(age.days,1);
 });
+test("supports calendar years below 100 without JavaScript Date year remapping",()=>{
+ const date=parseDDMMYYYY("01/01/0099");
+ assert.equal(date.getUTCFullYear(),99);
+ const age=calculateAge("01/01/0099","01/01/0100");
+ assert.deepEqual({years:age.years,months:age.months,days:age.days},{years:1,months:0,days:0});
+});
+test("rejects invalid Date objects instead of returning NaN age values",()=>{
+ assert.throws(()=>calculateAge(new Date("invalid"),new Date("2026-01-01")),/valid dates/);
+ assert.throws(()=>calculateAge("01/01/2000",new Date("invalid")),/valid dates/);
+});

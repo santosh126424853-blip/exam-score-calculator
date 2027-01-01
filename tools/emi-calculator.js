@@ -11,8 +11,8 @@ export function calculateEMI(principalValue,annualRateValue,yearsValue){
  const months=Math.round(years*12);
  if(!Number.isSafeInteger(months)||months<1||months>1200)throw new Error("Loan tenure must represent between 1 and 1,200 monthly payments.");
  const monthlyRate=annualRate/1200;
- const factor=monthlyRate===0?1:Math.pow(1+monthlyRate,months);
- const emi=monthlyRate===0?principal/months:principal*monthlyRate*factor/(factor-1);
+ const growth=monthlyRate===0?0:Math.expm1(months*Math.log1p(monthlyRate));
+ const emi=monthlyRate===0?principal/months:principal*monthlyRate*(1+growth)/growth;
  const totalPayment=emi*months;
  const totalInterest=totalPayment-principal;
  if(![emi,totalPayment,totalInterest].every(Number.isFinite))throw new Error("The result is outside the supported range.");

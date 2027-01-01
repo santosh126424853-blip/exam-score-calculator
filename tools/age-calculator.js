@@ -1,5 +1,5 @@
 const DAY_MS=86400000;
-function utcDate(year,month,day){return new Date(Date.UTC(year,month-1,day))}
+function utcDate(year,month,day){const date=new Date(0);date.setUTCHours(0,0,0,0);date.setUTCFullYear(year,month-1,day);return date}
 function isValidDate(year,month,day){
  const d=utcDate(year,month,day);
  return d.getUTCFullYear()===year&&d.getUTCMonth()===month-1&&d.getUTCDate()===day;
@@ -13,13 +13,14 @@ export function parseDDMMYYYY(value){
 }
 function addYearsClamped(date,years){return addMonthsClamped(date,years*12)}
 function addMonthsClamped(date,months){
- const first= new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+months,1));
- const lastDay=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();
+ const first=utcDate(date.getUTCFullYear(),date.getUTCMonth()+months+1,1);
+ const lastDay=utcDate(first.getUTCFullYear(),first.getUTCMonth()+2,0).getUTCDate();
  return utcDate(first.getUTCFullYear(),first.getUTCMonth()+1,Math.min(date.getUTCDate(),lastDay));
 }
 export function calculateAge(dateOfBirth,asOf=new Date()){
  const birth=dateOfBirth instanceof Date?utcDate(dateOfBirth.getUTCFullYear(),dateOfBirth.getUTCMonth()+1,dateOfBirth.getUTCDate()):parseDDMMYYYY(dateOfBirth);
  const today=asOf instanceof Date?utcDate(asOf.getFullYear(),asOf.getMonth()+1,asOf.getDate()):parseDDMMYYYY(asOf);
+ if(!Number.isFinite(birth.getTime())||!Number.isFinite(today.getTime()))throw new Error("Enter valid dates.");
  if(today<birth)throw new Error("Date of birth cannot be in the future.");
  let years=today.getUTCFullYear()-birth.getUTCFullYear();
  let anchor=addYearsClamped(birth,years);

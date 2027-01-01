@@ -19,3 +19,10 @@ test("rejects a positive tenure shorter than one monthly instalment",()=>{
 test("rejects whitespace-only numeric input",()=>{
  assert.throws(()=>calculateEMI("   ",8,2));
 });
+
+test("handles extremely small positive interest rates without numeric cancellation",()=>{
+ const r=calculateEMI(120000,1e-12,10);
+ assert.ok(Number.isFinite(r.emi));
+ assert.ok(Math.abs(r.emi-1000)<1e-8);
+ assert.ok(r.totalInterest>=0);
+});
