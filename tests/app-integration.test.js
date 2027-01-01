@@ -45,7 +45,7 @@ test("sitemap contains every tool URL and privacy policy",async()=>{
 test("route cleanup failures are handled and modified link clicks remain native",async()=>{
  const app=await readFile(new URL("../app.js",import.meta.url),"utf8");
  assert.match(app,/Promise\.resolve\(cleanup\(\)\)\.catch\(showError\)/);
- for(const guard of ["event.button===0","!event.metaKey","!event.ctrlKey","!event.shiftKey","!event.altKey",'link.target==="_self"',"!link.hasAttribute("download")"]){
+ for(const guard of ["event.button===0","!event.metaKey","!event.ctrlKey","!event.shiftKey","!event.altKey",'link.target==="_self"','!link.hasAttribute("download")']){
   assert.ok(app.includes(guard),"Missing navigation guard: "+guard);
  }
 });
