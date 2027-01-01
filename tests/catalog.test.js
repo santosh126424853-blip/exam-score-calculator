@@ -144,7 +144,7 @@ test("Score Calculator ignores stale async results after mode or input changes a
 test("Image tools invalidate in-flight and completed output when settings change",()=>{
  const photo=readFileSync(new URL("../tools/photo-resizer.js",import.meta.url),"utf8");
  const compressor=readFileSync(new URL("../tools/image-compressor.js",import.meta.url),"utf8");
- assert.match(photo,/function invalidateSettings\(\)\{\s*operationId\+\+;clearResult\(\);run\.disabled=!source/);
+ assert.match(photo,/function invalidateSettings\\(\\)\\{\\s*operationId\\+\\+;clearResult\\(\\);run\\.disabled=processing\\|\\|!source/);
  assert.match(photo,/for\(const control of \[width,height,target,format\]\)control\.addEventListener\("input",invalidateSettings\)/);
  assert.match(photo,/const selectedSource=source;const settings=\{width:width\.value,height:height\.value,targetKB:target\.value,format:format\.value\}/);
  assert.match(compressor,/function invalidateResult\(\)\{\s*operationId\+\+;result=null;download\.disabled=true;run\.disabled=!source/);
