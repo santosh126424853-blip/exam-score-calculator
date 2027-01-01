@@ -40,3 +40,5 @@ test("Split PDF checks cancellation after asynchronous document loading",()=>{co
 test("Split PDF keeps Run locked while an aborted operation is still settling",()=>{const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");assert.match(source,/if\(!file\|\|processing\)return/);assert.match(source,/run\.disabled=processing\|\|!file;status\.textContent=""/);assert.match(source,/finally\{processing=false;if\(operation===operationVersion\)cancel\.hidden=true;run\.disabled=processing\|\|!file\}/)});
 
 test("Split PDF checks cancellation after copying and saving each output group",()=>{const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");assert.ok(source.includes("const pages=await doc.copyPages(source,indices);\n  checkAbort(signal);"));assert.ok(source.includes("const saved=await doc.save({useObjectStreams:true});\n  checkAbort(signal);"))});
+
+test("Split PDF preserves AbortError from file reads instead of reporting a damaged PDF",()=>{const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");assert.ok(source.includes('catch(error){if(error?.name==="AbortError")throw error;'))});

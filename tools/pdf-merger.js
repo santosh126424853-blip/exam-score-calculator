@@ -38,7 +38,7 @@ export async function mergePdfFiles(files,{signal,pageOrder=[]}={}){
   for(let fileIndex=0;fileIndex<selected.length;fileIndex++){
    checkAbort(signal);const file=selected[fileIndex];let source;
    try{source=await PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:false,updateMetadata:false})}
-   catch(error){if(error?.name==="PasswordException"||/password|encrypted/i.test(error?.message||""))throw new Error(file.name+" is password-protected. Remove its password and try again.");throw new Error(file.name+" could not be read. It may be damaged or unsupported.")}
+   catch(error){if(error?.name==="AbortError")throw error;if(error?.name==="PasswordException"||/password|encrypted/i.test(error?.message||""))throw new Error(file.name+" is password-protected. Remove its password and try again.");throw new Error(file.name+" could not be read. It may be damaged or unsupported.")}
    checkAbort(signal);
    pageCount+=source.getPageCount();if(pageCount>PDF_MERGER_LIMITS.maxPages)throw new RangeError("The combined PDF must contain no more than 500 pages.");sources.push(source);
   }
