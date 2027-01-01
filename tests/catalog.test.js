@@ -181,7 +181,7 @@ test("download object URLs remain available long enough for slower browsers and 
 test("Score Calculator aborts answer-key network requests when inputs change or tool closes",()=>{
  const score=readFileSync(new URL("../tools/score-calculator.js",import.meta.url),"utf8");
  assert.match(score,/async function fetchAnswerKey\(url, signal\)/);
- assert.match(score,/credentials: "omit", signal/);
+ assert.match(score,/credentials: "omit", referrerPolicy: "no-referrer", signal/);
  assert.match(score,/referrerPolicy: "no-referrer", signal/);
  assert.match(score,/let activeController = null/);
  assert.match(score,/activeController\?\.abort\(\)/);
