@@ -63,8 +63,8 @@ export function mountPhotoResizer(container){
  let source=null,result=null,previewURL=null,operationId=0;
  const clearResult=()=>{result=null;download.disabled=true};
  function invalidateSettings(){
-  operationId++;clearResult();run.disabled=!source;
-  if(source)status.textContent="Settings changed. Resize the image again to apply them.";
+  operationId++;clearResult();run.disabled=!source;error.textContent="";
+  if(source)status.textContent="Settings changed. Resize the image again to apply them.";else status.textContent="";
  }
  for(const control of [width,height,target,format])control.addEventListener("input",invalidateSettings);
  format.addEventListener("change",invalidateSettings);

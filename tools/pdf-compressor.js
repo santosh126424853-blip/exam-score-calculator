@@ -86,7 +86,7 @@ export function mountPdfCompressor(container){
   try{file=picker.files?.length?validatePdfForCompression(picker.files):null;title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 80 MB · Up to 100 pages";run.disabled=!file;status.textContent=""}
   catch(e){file=null;run.disabled=true;title.textContent="Choose a PDF file";hint.textContent="Maximum 80 MB · Up to 100 pages";status.textContent="";error.textContent=e.message}
  });
- range.addEventListener("input",()=>{value.textContent=range.value+"%";invalidate()});
+ range.addEventListener("input",()=>{value.textContent=range.value+"%";invalidate();error.textContent="";status.textContent=file?"Settings changed. Compress the PDF again.":""});
  cancel.addEventListener("click",()=>{revision++;controller?.abort();cancel.hidden=true;run.disabled=!file;status.textContent="Cancelling…"});
  run.addEventListener("click",async()=>{
   if(!file)return;controller?.abort();controller=new AbortController();const operation=++revision;const selectedFile=file;const selectedQuality=Number(range.value)/100;result=null;download.disabled=true;error.textContent="";run.disabled=true;cancel.hidden=false;
