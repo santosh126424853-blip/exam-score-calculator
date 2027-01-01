@@ -48,6 +48,31 @@ export async function mergePdfFiles(files,{signal,pageOrder=[]}={}){
   checkAbort(signal);const bytes=await output.save({useObjectStreams:true});checkAbort(signal);return new Blob([bytes],{type:"application/pdf"});
  }finally{sources.length=0}
 }
+function enablePointerPageReorder(handle,tile,host,onPageOrder){
+ let active=false,pointerId=null;
+ const finish=event=>{
+  if(!active||event.pointerId!==pointerId)return;
+  active=false;pointerId=null;tile.classList.remove("is-dragging");
+  if(handle.hasPointerCapture?.(event.pointerId))handle.releasePointerCapture(event.pointerId);
+  onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey));
+ };
+ handle.addEventListener("pointerdown",event=>{
+  if(event.pointerType==="mouse"&&event.button!==0)return;
+  active=true;pointerId=event.pointerId;tile.classList.add("is-dragging");
+  handle.setPointerCapture?.(pointerId);event.preventDefault();
+ });
+ handle.addEventListener("pointermove",event=>{
+  if(!active||event.pointerId!==pointerId)return;
+  const target=document.elementFromPoint(event.clientX,event.clientY)?.closest(".pdf-merge-page");
+  if(!target||target===tile||target.parentElement!==host)return;
+  const rect=target.getBoundingClientRect();
+  const after=event.clientY>rect.top+rect.height/2;
+  host.insertBefore(tile,after?target.nextSibling:target);
+ });
+ handle.addEventListener("pointerup",finish);
+ handle.addEventListener("pointercancel",finish);
+ handle.addEventListener("lostpointercapture",event=>{if(active)finish(event)});
+}
 function syncPdfPageMoveControls(host){
  const tiles=Array.from(host.children);
  tiles.forEach((el,index)=>{
@@ -94,10 +119,13 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
      const label=document.createElement("span");label.textContent=item.fileName+" · Page "+item.page;open.append(label);
      open.addEventListener("click",()=>openMergePageZoom(item.file,item.page).catch(()=>{onPageOrder?.(null,"Could not open the zoomed page preview.")}));
      const controls=document.createElement("div");controls.className="pdf-merge-page-controls";
+     const drag=document.createElement("button");drag.type="button";drag.className="pdf-merge-drag-handle";drag.textContent="↕ Drag";drag.setAttribute("aria-label","Drag to reorder "+item.fileName+" page "+item.page);drag.title="Drag to reorder page";
+     enablePointerPageReorder(drag,tile,host,onPageOrder);
+
      const up=document.createElement("button");up.type="button";up.textContent="← Move";up.setAttribute("aria-label","Move "+item.fileName+" page "+item.page+" earlier");
      const down=document.createElement("button");down.type="button";down.textContent="Move →";down.setAttribute("aria-label","Move "+item.fileName+" page "+item.page+" later");
      const move=step=>{const siblings=Array.from(host.children),from=siblings.indexOf(tile),to=Math.max(0,Math.min(siblings.length-1,from+step));if(to===from)return;if(step<0)host.insertBefore(tile,siblings[to]);else host.insertBefore(tile,siblings[to]?.nextSibling||null);syncPdfPageMoveControls(host);onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey))};
-     up.addEventListener("click",()=>move(-1));down.addEventListener("click",()=>move(1));controls.append(up,down);tile.append(open,controls);tile.draggable=true;
+     up.addEventListener("click",()=>move(-1));down.addEventListener("click",()=>move(1));controls.append(drag,up,down);tile.append(open,controls);tile.draggable=true;
      tile.addEventListener("dragstart",event=>{event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",tile.dataset.pageKey);tile.classList.add("is-dragging")});
      tile.addEventListener("dragend",()=>tile.classList.remove("is-dragging"));
      tile.addEventListener("dragover",event=>event.preventDefault());
