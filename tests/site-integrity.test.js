@@ -53,6 +53,7 @@ test("homepage visual styles provide catalog icon tones and compact responsive h
  for(const tone of ["blue","orange","purple","green"])assert.match(css,new RegExp("\\.tool-icon\\.tone-"+tone+"\\s*\\{"),"Missing "+tone+" tool icon styling");
  assert.match(css,/@media\(min-width:681px\)\s*\{\s*\.hero\{min-height:390px/);
  assert.match(css,/@media\(max-width:680px\)\s*\{\s*\.hero\{padding-top:42px/);
- assert.match(css,/@media\(max-width:680px\)\s*\{[^}]*\.hero-art\{display:none\}/);
+ const mobileStyles=css.slice(css.lastIndexOf("@media(max-width:680px)"));
+ assert.match(mobileStyles,/\.hero-art\{display:none\}/);
  assert.match(css,/\.tool-card:focus-visible\{/);
 });
