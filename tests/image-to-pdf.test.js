@@ -1,4 +1,4 @@
-import test from "node:test";import {readFileSync} from "node:fs";import assert from "node:assert/strict";import {IMAGE_TO_PDF_LIMITS,reorderImages,imagePageDimensions,getImageEmbeddingFormat} from "../tools/image-to-pdf.js";
+import test from "node:test";import {readFileSync} from "node:fs";import assert from "node:assert/strict";import {IMAGE_TO_PDF_LIMITS,reorderImages,imagePageDimensions,getImageEmbeddingFormat,validateImageSelection} from "../tools/image-to-pdf.js";
 test("Image to PDF safety limits",()=>{assert.equal(IMAGE_TO_PDF_LIMITS.maxFiles,50);assert.equal(IMAGE_TO_PDF_LIMITS.maxBytes,80*1024*1024);assert.equal(IMAGE_TO_PDF_LIMITS.maxOutputBytes,120*1024*1024)});
 test("image reorder preserves all items",()=>assert.deepEqual(reorderImages(["a","b","c"],0,2),["b","c","a"]));
 test("invalid reorder positions are rejected",()=>assert.throws(()=>reorderImages(["a"],0,1),RangeError));
@@ -51,3 +51,12 @@ test("Image to PDF zoom dialog traps keyboard focus and restores its opener",()=
 
 
 test("Image to PDF checks cancellation after asynchronous image decoding and encoding",()=>{const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");assert.ok(source.includes("try{bitmap=await createImageBitmap(file,{imageOrientation:\"from-image\"})}\n  catch"));assert.ok(source.includes("try{\n   checkAbort(signal);"));assert.ok(source.includes("const sourceBytes=await file.arrayBuffer();checkAbort(signal);"));assert.ok(source.includes("const encodedBytes=await blob.arrayBuffer();checkAbort(signal);"));});
+
+test("Image to PDF rejects non-quarter-turn rotations",()=>assert.throws(()=>imagePageDimensions(100,100,"a4",45),/multiple of 90/));
+test("Image to PDF accepts supported quarter-turn rotations",()=>assert.deepEqual(imagePageDimensions(800,1200,"original",270),{width:1200,height:800}));
+test("Image to PDF validates individual and combined file sizes and formats",()=>{
+ assert.equal(validateImageSelection([{name:"a.png",type:"image/png",size:100}]).length,1);
+ assert.throws(()=>validateImageSelection([{name:"a.gif",type:"image/gif",size:100}]),/Unsupported file type/);
+ assert.throws(()=>validateImageSelection([{name:"a.png",type:"image/png",size:IMAGE_TO_PDF_LIMITS.maxFileBytes+1}]),/larger than/);
+ assert.throws(()=>validateImageSelection(Array.from({length:5},(_,i)=>({name:i+".jpg",type:"image/jpeg",size:17*1024*1024}))),/Combined image size/);
+});

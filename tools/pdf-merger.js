@@ -20,7 +20,7 @@ export function reorderItems(items,fromIndex,toIndex){
 export function sortPageReferences(pageReferences,pageOrder=[]){
  const result=Array.from(pageReferences).sort((a,b)=>a.fileIndex-b.fileIndex||a.page-b.page);
  const byKey=new Map(result.map((item,index)=>[item.key,{item,index}]));
- const selected=Array.from(pageOrder,key=>byKey.get(key)).filter(Boolean);
+ const seen=new Set();\n const selected=Array.from(pageOrder,key=>{if(seen.has(key))return null;seen.add(key);return byKey.get(key)}).filter(Boolean);
  const positions=selected.map(entry=>entry.index).sort((a,b)=>a-b);
  selected.forEach((entry,index)=>{result[positions[index]]=entry.item});
  return result;

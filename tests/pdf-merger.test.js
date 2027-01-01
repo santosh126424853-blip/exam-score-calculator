@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {SPLIT_PDF_LIMITS,parseSplitRanges,splitGroups} from "../tools/split-pdf.js";
+import {SPLIT_PDF_LIMITS,parseSplitRanges,splitGroups} from "../tools/split-pdf.js";\nimport {PDF_MERGER_LIMITS,reorderItems,sortPageReferences,validatePdfSelection} from "../tools/pdf-merger.js";
 
 test("Split PDF limits are bounded",()=>{
  assert.equal(SPLIT_PDF_LIMITS.maxBytes,80*1024*1024);
@@ -40,3 +40,24 @@ test("PDF merger checks cancellation after asynchronous page acquisition",()=>{c
 
 
 test("PDF merger checks cancellation after asynchronous document loading",()=>{const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");assert.ok(source.includes("could not be read. It may be damaged or unsupported.\")}\n   checkAbort(signal);\n   pageCount+="));});
+
+test("PDF merger limits and file selection validation",()=>{
+ assert.equal(PDF_MERGER_LIMITS.maxFiles,30);
+ assert.equal(PDF_MERGER_LIMITS.maxBytes,100*1024*1024);
+ assert.deepEqual(validatePdfSelection([{name:"a.pdf",type:"application/pdf",size:100}]).map(x=>x.name),["a.pdf"]);
+ assert.throws(()=>validatePdfSelection([{name:"a.txt",type:"text/plain",size:10}]),/Unsupported file type/);
+ assert.throws(()=>validatePdfSelection(Array.from({length:31},(_,i)=>({name:i+".pdf",type:"application/pdf",size:1}))),/up to 30/);
+});
+test("PDF merger file and page reorder preserve exact order",()=>{
+ assert.deepEqual(reorderItems(["a","b","c"],2,0),["c","a","b"]);
+ const pages=[{key:"0:1",fileIndex:0,page:1},{key:"0:2",fileIndex:0,page:2},{key:"1:1",fileIndex:1,page:1}];
+ assert.deepEqual(sortPageReferences(pages,["1:1","0:2"]).map(x=>x.key),["1:1","0:2","0:1"]);
+});
+test("PDF merger ignores duplicate and unknown page-order keys",()=>{
+ const pages=[{key:"0:1",fileIndex:0,page:1},{key:"0:2",fileIndex:0,page:2},{key:"1:1",fileIndex:1,page:1}];
+ assert.deepEqual(sortPageReferences(pages,["1:1","1:1","missing"]).map(x=>x.key),["1:1","0:1","0:2"]);
+});
+test("PDF merger rejects invalid file and page reorder positions",()=>{
+ assert.throws(()=>reorderItems(["a"],0,1),RangeError);
+ assert.throws(()=>reorderItems(["a"],-1,0),RangeError);
+});
