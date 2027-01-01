@@ -40,7 +40,8 @@ test("every public tool route is present in the sitemap and Pages fallback exist
 test("lazy-loaded tools mount only for the latest active route",()=>{
  const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
  assert.match(app,/function renderRoute\(path\)\s*\{\s*const thisRoute=\+\+routeVersion;/);
- assert.equal((app.match(/thisRoute===routeVersion/g)||[]).length,30);\n assert.equal((app.match(/catch\(error=>\{if\(thisRoute===routeVersion\)showError\(error\)\}\)/g)||[]).length,15);
+ assert.equal((app.match(/thisRoute===routeVersion/g)||[]).length,30);
+ assert.equal((app.match(/catch\(error=>\{if\(thisRoute===routeVersion\)showError\(error\)\}\)/g)||[]).length,15);
  assert.doesNotMatch(app,/currentRoute/);
 });
 
