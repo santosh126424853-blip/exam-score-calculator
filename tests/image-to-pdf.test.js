@@ -60,3 +60,5 @@ test("Image to PDF validates individual and combined file sizes and formats",()=
  assert.throws(()=>validateImageSelection([{name:"a.png",type:"image/png",size:IMAGE_TO_PDF_LIMITS.maxFileBytes+1}]),/larger than/);
  assert.throws(()=>validateImageSelection(Array.from({length:5},(_,i)=>({name:i+".jpg",type:"image/jpeg",size:17*1024*1024}))),/Combined image size/);
 });
+
+test("Image to PDF provides pointer-based touch reordering with a dedicated handle",()=>{const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");assert.ok(source.includes("function enableImagePointerReorder(handle,item,host,onReorder)"));assert.ok(source.includes('drag.className="image-to-pdf-drag-handle"'));assert.ok(source.includes('handle.addEventListener("pointermove"'));assert.ok(source.includes('handle.setPointerCapture?.(pointerId)'));assert.ok(source.includes('handle.addEventListener("pointercancel",finish)'))});
