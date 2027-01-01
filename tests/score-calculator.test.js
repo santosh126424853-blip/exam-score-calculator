@@ -69,6 +69,9 @@ test("detects PDF answer files by MIME type or filename extension",()=>{
  assert.equal(isPdfAnswerFile({type:"application/pdf",name:"scan"}),true);
  assert.equal(isPdfAnswerFile({type:"",name:"answer.PDF"}),true);
  assert.equal(isPdfAnswerFile({type:"text/plain",name:"answers.txt"}),false);
+ assert.equal(isPdfAnswerFile({type:"text/plain",name:"misleading.pdf"}),false);
+ assert.equal(isPdfAnswerFile({type:"application/octet-stream",name:"answers.pdf"}),false);
+ assert.equal(isPdfAnswerFile({type:"",name:"answers.txt"}),false);
  assert.equal(isPdfAnswerFile(null),false);
 });
 

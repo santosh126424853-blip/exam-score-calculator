@@ -93,7 +93,10 @@ function decodeHtml(html) {
 }
 
 export function isPdfAnswerFile(file) {
-  return Boolean(file && (file.type === "application/pdf" || /\.pdf$/i.test(String(file.name || ""))));
+  if (!file) return false;
+  const type=String(file.type||"").trim().toLowerCase();
+  if (type) return type==="application/pdf";
+  return /\.pdf$/i.test(String(file.name||""));
 }
 
 async function readTextFile(file,signal) {
