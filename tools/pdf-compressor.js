@@ -28,6 +28,7 @@ export async function compressPdfFile(file,{quality=0.62,signal,onProgress}={}){
    const cancelRender=()=>renderTask?.cancel?.();
    signal?.addEventListener("abort",cancelRender,{once:true});
    try{
+    checkAbort(signal);
     const base=page.getViewport({scale:1});
     const scale=calculateRenderScale(base.width,base.height);
     const viewport=page.getViewport({scale});

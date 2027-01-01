@@ -78,6 +78,7 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
     const itemIndex=cursor++;const item=queue[itemIndex];let page,renderTask;
     try{
      page=await item.doc.getPage(item.page);
+     checkAbort(signal);
      const viewport=page.getViewport({scale:0.22});
      const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
      const context=canvas.getContext("2d",{alpha:false});if(!context)continue;

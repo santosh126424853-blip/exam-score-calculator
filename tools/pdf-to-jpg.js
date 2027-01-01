@@ -67,6 +67,7 @@ export async function convertPdfToJpg(file,{pages="all",quality=0.9,signal,onPro
    const cancelRender=()=>renderTask?.cancel?.();
    signal?.addEventListener("abort",cancelRender,{once:true});
    try{
+    checkAbort(signal);
     const base=page.getViewport({scale:1}),scale=calculateJpgScale(base.width,base.height),viewport=page.getViewport({scale});
     const width=Math.max(1,Math.ceil(viewport.width)),height=Math.max(1,Math.ceil(viewport.height)),pixels=width*height;
     totalPixels+=pixels;if(totalPixels>PDF_TO_JPG_LIMITS.maxTotalPixels)throw new RangeError("Selected pages exceed the 80 megapixel processing limit. Select fewer pages.");
