@@ -147,7 +147,7 @@ test("Image tools invalidate in-flight and completed output when settings change
  assert.match(photo,/function invalidateSettings\\(\\)\\{\\s*operationId\\+\\+;clearResult\\(\\);run\\.disabled=processing\\|\\|!source/);
  assert.match(photo,/for\(const control of \[width,height,target,format\]\)control\.addEventListener\("input",invalidateSettings\)/);
  assert.match(photo,/const selectedSource=source;const settings=\{width:width\.value,height:height\.value,targetKB:target\.value,format:format\.value\}/);
- assert.match(compressor,/function invalidateResult\(\)\{\s*operationId\+\+;result=null;download\.disabled=true;run\.disabled=!source/);
+ assert.match(compressor,/function invalidateResult\(\)\{\s*operationId\+\+;result=null;download\.disabled=true;run\.disabled=processing\|\|!source/);
  assert.match(compressor,/const selectedSource=source;const settings=\{quality:quality\.value,width:width\.value,format:format\.value\}/);
 });
 
