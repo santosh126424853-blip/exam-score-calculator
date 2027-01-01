@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {SPLIT_PDF_LIMITS,parseSplitRanges,splitGroups} from "../tools/split-pdf.js";\nimport {PDF_MERGER_LIMITS,reorderItems,sortPageReferences,validatePdfSelection} from "../tools/pdf-merger.js";
+import {SPLIT_PDF_LIMITS,parseSplitRanges,splitGroups} from "../tools/split-pdf.js";
+import {PDF_MERGER_LIMITS,reorderItems,sortPageReferences,validatePdfSelection} from "../tools/pdf-merger.js";
 
 test("Split PDF limits are bounded",()=>{
  assert.equal(SPLIT_PDF_LIMITS.maxBytes,80*1024*1024);
