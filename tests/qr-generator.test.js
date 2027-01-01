@@ -40,3 +40,5 @@ test("UPI amount uses exact paise and rejects fractions beyond two decimal place
 test("UPI amount rejects unsafe integer paise instead of rounding a large payment",()=>{
  assert.throws(()=>buildQRPayload("upi",{payeeAddress:"demo@upi",amount:"90071992547409.92"}),/supported range/);
 });
+
+test("Email and Contact QR reject URI query and fragment injection in email fields",()=>{for(const email of ["a@example.com?cc=attacker@example.net","a@example.com#fragment","a@example.com&bcc=x@example.net"]){assert.throws(()=>buildQRPayload("email",{email}),/valid email address/);assert.throws(()=>buildQRPayload("contact",{name:"Asha",email}),/valid contact email/)}assert.match(buildQRPayload("email",{email:"student+exam@example.com"}),/^mailto:/)});
