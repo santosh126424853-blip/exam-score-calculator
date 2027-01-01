@@ -231,3 +231,9 @@ test("site scrolling respects reduced-motion accessibility preferences",()=>{
  const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
  assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*html\s*\{\s*scroll-behavior:\s*auto\s*\}\s*\}/);
 });
+
+test("interactive controls have visible keyboard focus and forced-colors support",()=>{
+ const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
+ assert.match(css,/:where\(a,button,input,select,textarea,\[tabindex\]\):focus-visible\{outline:3px solid #315ce8;outline-offset:3px\}/);
+ assert.match(css,/@media\(forced-colors:active\)\{[^}]*focus-visible\{outline:2px solid Highlight\}/);
+});
