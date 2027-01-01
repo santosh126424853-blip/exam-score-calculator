@@ -40,9 +40,18 @@ function renderNavigation(){
  categories.forEach(c=>{const b=document.createElement("button");b.className="mobile-category-link";b.type="button";b.textContent=c.name;b.addEventListener("click",()=>{activeCategory=c.id;renderTools();mobileNav.hidden=true;document.querySelector("#mobile-menu-button").setAttribute("aria-expanded","false");document.querySelector("#mobile-menu-button").setAttribute("aria-label","Open navigation");document.querySelector("#tools").scrollIntoView({behavior:"smooth"})});mobileCats.append(b)});
 }
 function closeMenus({restoreFocus=false}={}){const desktopWasOpen=!menu.hidden,mobileWasOpen=!mobileNav.hidden;menu.hidden=true;document.querySelector("#all-tools-trigger").setAttribute("aria-expanded","false");mobileNav.hidden=true;const mobileButton=document.querySelector("#mobile-menu-button");mobileButton.setAttribute("aria-expanded","false");mobileButton.setAttribute("aria-label","Open navigation");if(restoreFocus){if(mobileWasOpen)mobileButton.focus();else if(desktopWasOpen)document.querySelector("#all-tools-trigger").focus()}}
+function disposeActiveTool(){
+ const cleanup=activeToolCleanup;
+ activeToolCleanup=null;
+ if(!cleanup)return;
+ try{Promise.resolve(cleanup()).catch(showError)}catch(error){showError(error)}
+}
+function isPlainPrimaryClick(event,link){
+ return !event.defaultPrevented&&event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&(!link.target||link.target==="_self")&&!link.hasAttribute("download");
+}
 function renderRoute(path){
  const thisRoute=++routeVersion;
- if(activeToolCleanup){activeToolCleanup();activeToolCleanup=null;}
+ disposeActiveTool();
  const tool=tools.find(t=>t.path===path);
  const hero=document.querySelector("#home-hero"),section=document.querySelector("#tools"),privacy=document.querySelector(".privacy-strip");
  if(path==="/"||path==="/index.html"){hero.hidden=false;section.hidden=false;privacy.hidden=false;document.querySelector("#route-view")?.remove();setPageMetadata("ExamGati — Free Online Tools","Free browser-based PDF, image and everyday utility tools.");return}
@@ -108,8 +117,8 @@ function renderRoute(path){
 }
 const router=createRouter(renderRoute);
 document.addEventListener("click",e=>{
- const routeLink=e.target.closest("[data-route]");if(routeLink){e.preventDefault();closeMenus();router.navigate(routeLink.dataset.route);return}
- const scrollLink=e.target.closest("[data-scroll-tools]");if(scrollLink){e.preventDefault();closeMenus();if(location.pathname!=="/")router.navigate("/");document.querySelector("#tools").scrollIntoView({behavior:"smooth"});}
+ const routeLink=e.target.closest("[data-route]");if(routeLink&&isPlainPrimaryClick(e,routeLink)){e.preventDefault();closeMenus();router.navigate(routeLink.dataset.route);return}
+ const scrollLink=e.target.closest("[data-scroll-tools]");if(scrollLink&&isPlainPrimaryClick(e,scrollLink)){e.preventDefault();closeMenus();if(location.pathname!=="/")router.navigate("/");document.querySelector("#tools").scrollIntoView({behavior:"smooth"});}
 });
 filters.addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(!b)return;activeCategory=b.dataset.category;renderTools()});
 const desktopMenuTrigger=document.querySelector("#all-tools-trigger");
