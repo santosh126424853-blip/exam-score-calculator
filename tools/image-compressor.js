@@ -57,25 +57,25 @@ export function mountImageCompressor(container){
  const download=document.createElement("button");download.type="button";download.className="secondary-button";download.textContent="Download compressed image";download.disabled=true;
  const status=document.createElement("p");status.className="image-compressor-status";status.setAttribute("role","status");
  const error=document.createElement("p");error.className="image-compressor-error";error.setAttribute("role","alert");
- let source=null,result=null,previewURL=null,operationId=0;
+ let source=null,result=null,previewURL=null,operationId=0,processing=false;
  function invalidateResult(){
-  operationId++;result=null;download.disabled=true;run.disabled=!source;
+  operationId++;result=null;download.disabled=true;run.disabled=processing||!source;error.textContent="";
   if(source)status.textContent="Settings changed. Compress the image again to apply them.";
  }
  quality.addEventListener("input",invalidateResult);
  width.addEventListener("input",invalidateResult);
  format.addEventListener("change",invalidateResult);
  picker.addEventListener("change",()=>{
-  operationId++;run.disabled=false;
+  operationId++;run.disabled=processing;
   source=null;result=null;run.disabled=true;download.disabled=true;status.textContent="";error.textContent="";
   if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null}
-  try{source=validateFiles(picker.files,{accept:["image/jpeg","image/png","image/webp"],maxCount:1,maxBytes:MAX_INPUT_BYTES})[0];previewURL=URL.createObjectURL(source);const img=document.createElement("img");img.src=previewURL;img.alt="Selected image preview";preview.replaceChildren(img);status.textContent=source.name+" · "+formatBytes(source.size);run.disabled=false}
+  try{source=validateFiles(picker.files,{accept:["image/jpeg","image/png","image/webp"],maxCount:1,maxBytes:MAX_INPUT_BYTES})[0];previewURL=URL.createObjectURL(source);const img=document.createElement("img");img.src=previewURL;img.alt="Selected image preview";preview.replaceChildren(img);status.textContent=source.name+" · "+formatBytes(source.size);run.disabled=processing}
   catch(e){error.textContent=e.message;preview.textContent="Image preview"}
  });
  run.addEventListener("click",async()=>{
-  if(!source)return;const current=++operationId;const selectedSource=source;const settings={quality:quality.value,width:width.value,format:format.value};run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Compressing…";
+  if(!source||processing)return;processing=true;const current=++operationId;const selectedSource=source;const settings={quality:quality.value,width:width.value,format:format.value};run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Compressing…";
   try{const output=await compressImage(selectedSource,settings);if(current!==operationId)return;result=output;status.textContent=formatBytes(result.originalBytes)+" → "+formatBytes(result.blob.size)+" · "+(result.savedBytes?formatBytes(result.savedBytes)+" smaller":"No size reduction");download.disabled=result.blob.size>=source.size}
-  catch(e){if(current===operationId){error.textContent=e.message;status.textContent=""}}finally{if(current===operationId)run.disabled=false}
+  catch(e){if(current===operationId){error.textContent=e.message;status.textContent=""}}finally{processing=false;run.disabled=!source}
  });
  download.addEventListener("click",()=>{if(!result||!source||result.blob.size>=source.size)return;const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[result.format];downloadBlob(result.blob,"examgati-compressed-image."+ext)});
  root.append(upload,note,preview,controls,run,download,status,error);container.replaceChildren(root);

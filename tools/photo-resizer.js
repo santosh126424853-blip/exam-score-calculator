@@ -60,28 +60,28 @@ export function mountPhotoResizer(container){
  const error=document.createElement("p");error.className="photo-error";error.setAttribute("role","alert");
  const run=document.createElement("button");run.type="button";run.className="primary-button";run.textContent="Resize image";run.disabled=true;
  const download=document.createElement("button");download.type="button";download.className="secondary-button";download.textContent="Download resized image";download.disabled=true;
- let source=null,result=null,previewURL=null,operationId=0;
+ let source=null,result=null,previewURL=null,operationId=0,processing=false;
  const clearResult=()=>{result=null;download.disabled=true};
  function invalidateSettings(){
-  operationId++;clearResult();run.disabled=!source;error.textContent="";
+  operationId++;clearResult();run.disabled=processing||!source;error.textContent="";
   if(source)status.textContent="Settings changed. Resize the image again to apply them.";else status.textContent="";
  }
  for(const control of [width,height,target,format])control.addEventListener("input",invalidateSettings);
  format.addEventListener("change",invalidateSettings);
  picker.addEventListener("change",()=>{
-  operationId++;run.disabled=false;
+  operationId++;run.disabled=processing;
   error.textContent="";status.textContent="";clearResult();source=null;
   if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null}
   try{
    const files=validateFiles(picker.files,{accept:["image/jpeg","image/png","image/webp"],maxCount:1,maxBytes:40*1024*1024});
    source=files[0];previewURL=URL.createObjectURL(source);const img=document.createElement("img");img.alt="Selected image preview";img.src=previewURL;preview.replaceChildren(img);
-   status.textContent=source.name+" · "+formatBytes(source.size);run.disabled=false;
+   status.textContent=source.name+" · "+formatBytes(source.size);run.disabled=processing;
   }catch(e){error.textContent=e.message;status.textContent="";run.disabled=true;preview.textContent="Your image preview will appear here."}
  });
  run.addEventListener("click",async()=>{
-  if(!source)return;const current=++operationId;const selectedSource=source;const settings={width:width.value,height:height.value,targetKB:target.value,format:format.value};run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Processing image…";
+  if(!source||processing)return;processing=true;const current=++operationId;const selectedSource=source;const settings={width:width.value,height:height.value,targetKB:target.value,format:format.value};run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Processing image…";
   try{const output=await resizeImage(selectedSource,settings);if(current!==operationId)return;result=output;status.textContent=result.width+" × "+result.height+" px · "+formatBytes(result.blob.size);download.disabled=false}
-  catch(e){if(current===operationId){error.textContent=e.message;status.textContent=""}}finally{if(current===operationId)run.disabled=false}
+  catch(e){if(current===operationId){error.textContent=e.message;status.textContent=""}}finally{processing=false;run.disabled=!source}
  });
  download.addEventListener("click",()=>{if(!result)return;const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[result.format];downloadBlob(result.blob,"examgati-resized-image."+ext)});
  root.append(pickerLabel,note,preview,fields,run,download,status,error);container.replaceChildren(root);
