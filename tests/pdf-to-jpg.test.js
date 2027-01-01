@@ -38,3 +38,5 @@ test("ZIP archive includes local and central directory records",async()=>{
 });
 
 test("PDF to JPG shows a completed cancellation status",()=>{const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");assert.ok(source.includes('status.textContent="Cancelled."'))});
+
+test("PDF to JPG cancellation releases its controller reference",()=>{const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");assert.ok(source.includes('controller?.abort();controller=null;cancel.hidden=true;run.disabled=!file;status.textContent="Cancelled."'))});

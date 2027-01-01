@@ -87,7 +87,7 @@ export function mountPdfCompressor(container){
   catch(e){file=null;run.disabled=true;title.textContent="Choose a PDF file";hint.textContent="Maximum 80 MB · Up to 100 pages";status.textContent="";error.textContent=e.message}
  });
  range.addEventListener("input",()=>{value.textContent=range.value+"%";invalidate();error.textContent="";status.textContent=file?"Settings changed. Compress the PDF again.":""});
- cancel.addEventListener("click",()=>{revision++;controller?.abort();cancel.hidden=true;run.disabled=!file;status.textContent="Cancelling…"});
+ cancel.addEventListener("click",()=>{revision++;controller?.abort();controller=null;cancel.hidden=true;run.disabled=!file;status.textContent="Cancelled."});
  run.addEventListener("click",async()=>{
   if(!file)return;controller?.abort();controller=new AbortController();const operation=++revision;const selectedFile=file;const selectedQuality=Number(range.value)/100;result=null;download.disabled=true;error.textContent="";run.disabled=true;cancel.hidden=false;
   try{const compressed=await compressPdfFile(selectedFile,{quality:selectedQuality,signal:controller.signal,onProgress:({current,total})=>{if(operation===revision)status.textContent="Processing page "+current+" of "+total+"…"}});if(operation!==revision)return;result=compressed;const saved=result.size;const smaller=saved<selectedFile.size;status.textContent=smaller?"Reduced from "+formatBytes(selectedFile.size)+" to "+formatBytes(saved)+" ("+Math.round((1-saved/selectedFile.size)*100)+"% smaller).":"The result is "+formatBytes(saved)+", not smaller than the original. Original is recommended.";download.disabled=!smaller;if(!smaller)result=null}

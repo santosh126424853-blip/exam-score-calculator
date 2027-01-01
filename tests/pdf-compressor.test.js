@@ -20,3 +20,5 @@ test("render scale rejects invalid page dimensions",()=>{
  assert.throws(()=>calculateRenderScale(0,100),RangeError);
  assert.throws(()=>calculateRenderScale(NaN,100),RangeError);
 });
+
+test("PDF compressor cancellation releases its controller and reports completion",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.ok(source.includes('controller?.abort();controller=null;cancel.hidden=true;run.disabled=!file;status.textContent="Cancelled."'))});
