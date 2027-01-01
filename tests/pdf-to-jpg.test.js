@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {PDF_TO_JPG_LIMITS,parsePageSelection,calculateJpgScale,crc32,createStoredZip} from "../tools/pdf-to-jpg.js";
+import {PDF_TO_JPG_LIMITS,parsePageSelection,validatePdfForJpg,calculateJpgScale,crc32,createStoredZip} from "../tools/pdf-to-jpg.js";
 
 test("PDF to JPG limits are explicit",()=>{
  assert.equal(PDF_TO_JPG_LIMITS.maxBytes,50*1024*1024);
@@ -52,3 +52,5 @@ test("JPG render scale rejects invalid pixel ceilings",()=>assert.throws(()=>cal
 test("PDF to JPG delegates loading-stage cancellation to the shared PDF loader",()=>{const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");assert.match(source,/loadPdfDocument\(file,getDocument,signal\)/);assert.match(source,/finally\{await doc\.destroy\(\)\}/)});
 
 test("PDF to JPG stops after an in-flight JPEG encode when cancelled",()=>{const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");assert.ok(source.includes(")),\"image/jpeg\",quality));\n    checkAbort(signal);\n    const data=new Uint8Array(await blob.arrayBuffer());checkAbort(signal);"))});
+
+test("PDF to JPG rejects conflicting MIME types but accepts blank browser MIME",()=>{assert.throws(()=>validatePdfForJpg([{name:"fake.pdf",type:"text/plain",size:100}]),/Unsupported file type/);assert.equal(validatePdfForJpg([{name:"scan.pdf",type:"",size:100}]).name,"scan.pdf")});

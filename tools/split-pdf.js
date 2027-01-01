@@ -23,7 +23,7 @@ export function splitGroups(totalPages,mode,rangeText){
  if(mode!=="ranges")throw new Error("Choose a valid split method.");
  return parseSplitRanges(rangeText,totalPages);
 }
-export function validateSplitPdf(files){return validateFiles(files,{accept:["application/pdf",".pdf"],maxCount:1,maxBytes:SPLIT_PDF_LIMITS.maxBytes})[0]}
+export function validateSplitPdf(files){return validateFiles(files,{accept:["application/pdf"],maxCount:1,maxBytes:SPLIT_PDF_LIMITS.maxBytes})[0]}
 function checkAbort(signal){if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError")}
 export async function splitPdfFile(file,{mode="pages",ranges="",signal,onProgress}={}){
  if(!file||!Number.isFinite(file.size)||file.size>SPLIT_PDF_LIMITS.maxBytes)throw new RangeError("Choose one PDF up to 80 MB.");

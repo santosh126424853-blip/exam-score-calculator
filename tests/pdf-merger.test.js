@@ -46,6 +46,8 @@ test("PDF merger limits and file selection validation",()=>{
  assert.equal(PDF_MERGER_LIMITS.maxFiles,30);
  assert.equal(PDF_MERGER_LIMITS.maxBytes,100*1024*1024);
  assert.deepEqual(validatePdfSelection([{name:"a.pdf",type:"application/pdf",size:100}]).map(x=>x.name),["a.pdf"]);
+ assert.throws(()=>validatePdfSelection([{name:"fake.pdf",type:"text/plain",size:100}]),/Unsupported file type/);
+ assert.deepEqual(validatePdfSelection([{name:"blank-mime.pdf",type:"",size:100}]).map(x=>x.name),["blank-mime.pdf"]);
  assert.throws(()=>validatePdfSelection([{name:"a.txt",type:"text/plain",size:10}]),/Unsupported file type/);
  assert.throws(()=>validatePdfSelection(Array.from({length:31},(_,i)=>({name:i+".pdf",type:"application/pdf",size:1}))),/up to 30/);
 });

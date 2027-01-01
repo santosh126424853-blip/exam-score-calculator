@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {PDF_COMPRESSOR_LIMITS,calculateRenderScale} from "../tools/pdf-compressor.js";
+import {PDF_COMPRESSOR_LIMITS,calculateRenderScale,validatePdfForCompression} from "../tools/pdf-compressor.js";
 
 test("PDF compressor resource limits are bounded",()=>{
  assert.equal(PDF_COMPRESSOR_LIMITS.maxBytes,80*1024*1024);
@@ -35,3 +35,5 @@ test("PDF compressor render scale rejects invalid pixel ceilings",()=>assert.thr
 test("PDF compressor delegates loading-stage cancellation to the shared PDF loader",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.match(source,/loadPdfDocument\(file,getDocument,signal\)/);assert.match(source,/finally\{await source\.destroy\(\)\}/)});
 
 test("PDF compressor stops after an in-flight JPEG encode when cancelled",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.ok(source.includes(")),\"image/jpeg\",quality));\n    checkAbort(signal);\n    const bytes=new Uint8Array(await data.arrayBuffer());\n    checkAbort(signal);"))});
+
+test("PDF compressor rejects conflicting MIME types but accepts blank browser MIME",()=>{assert.throws(()=>validatePdfForCompression([{name:"fake.pdf",type:"text/plain",size:100}]),/Unsupported file type/);assert.equal(validatePdfForCompression([{name:"scan.pdf",type:"",size:100}]).name,"scan.pdf")});

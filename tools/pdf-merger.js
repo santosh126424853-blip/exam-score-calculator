@@ -3,7 +3,7 @@ import {validateFiles,formatBytes} from "../core/file-manager.js";
 
 export const PDF_MERGER_LIMITS=Object.freeze({maxFiles:30,maxBytes:100*1024*1024,maxPages:500,previewPages:100,previewWorkers:3});
 export function validatePdfSelection(fileList){
- return validateFiles(fileList,{accept:["application/pdf",".pdf"],maxCount:PDF_MERGER_LIMITS.maxFiles,maxBytes:PDF_MERGER_LIMITS.maxBytes});
+ return validateFiles(fileList,{accept:["application/pdf"],maxCount:PDF_MERGER_LIMITS.maxFiles,maxBytes:PDF_MERGER_LIMITS.maxBytes});
 }
 export function createSerialTaskQueue(){
  let pending=Promise.resolve();

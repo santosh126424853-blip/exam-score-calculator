@@ -51,7 +51,7 @@ export function createStoredZip(entries){
  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,entries.length,true);ev.setUint16(10,entries.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);
  return new Blob([...parts,...central,end],{type:"application/zip"});
 }
-export function validatePdfForJpg(files){return validateFiles(files,{accept:["application/pdf",".pdf"],maxCount:1,maxBytes:PDF_TO_JPG_LIMITS.maxBytes})[0]}
+export function validatePdfForJpg(files){return validateFiles(files,{accept:["application/pdf"],maxCount:1,maxBytes:PDF_TO_JPG_LIMITS.maxBytes})[0]}
 function checkAbort(signal){if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError")}
 export async function convertPdfToJpg(file,{pages="all",quality=0.9,signal,onProgress}={}){
  if(!file||!Number.isFinite(file.size)||file.size>PDF_TO_JPG_LIMITS.maxBytes)throw new RangeError("Choose one PDF up to 50 MB.");

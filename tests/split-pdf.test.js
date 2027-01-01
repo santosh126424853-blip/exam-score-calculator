@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {SPLIT_PDF_LIMITS,parseSplitRanges,splitGroups} from "../tools/split-pdf.js";
+import {SPLIT_PDF_LIMITS,parseSplitRanges,splitGroups,validateSplitPdf} from "../tools/split-pdf.js";
 
 test("Split PDF limits are bounded",()=>{
  assert.equal(SPLIT_PDF_LIMITS.maxBytes,80*1024*1024);
@@ -42,3 +42,5 @@ test("Split PDF keeps Run locked while an aborted operation is still settling",(
 test("Split PDF checks cancellation after copying and saving each output group",()=>{const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");assert.ok(source.includes("const pages=await doc.copyPages(source,indices);\n  checkAbort(signal);"));assert.ok(source.includes("const saved=await doc.save({useObjectStreams:true});\n  checkAbort(signal);"))});
 
 test("Split PDF preserves AbortError from file reads instead of reporting a damaged PDF",()=>{const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");assert.ok(source.includes('catch(error){if(error?.name==="AbortError")throw error;'))});
+
+test("Split PDF rejects conflicting MIME types but accepts blank browser MIME",()=>{assert.throws(()=>validateSplitPdf([{name:"fake.pdf",type:"text/plain",size:100}]),/Unsupported file type/);assert.equal(validateSplitPdf([{name:"scan.pdf",type:"",size:100}]).name,"scan.pdf")});
