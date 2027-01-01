@@ -1,5 +1,6 @@
 import {downloadBlob} from "../core/download-manager.js";
 import {validateFiles,formatBytes} from "../core/file-manager.js";
+import {loadPdfDocument} from "../core/pdf-loader.js";
 
 export const PDF_COMPRESSOR_LIMITS=Object.freeze({maxBytes:80*1024*1024,maxPages:100,maxPagePixels:9_000_000,maxTotalPixels:80_000_000,maxOutputBytes:120*1024*1024});
 export function validatePdfForCompression(files){return validateFiles(files,{accept:["application/pdf",".pdf"],maxCount:1,maxBytes:PDF_COMPRESSOR_LIMITS.maxBytes})[0]}
@@ -18,14 +19,12 @@ export async function compressPdfFile(file,{quality=0.62,signal,onProgress}={}){
  const [{PDFDocument},{getDocument,GlobalWorkerOptions}]=await Promise.all([import("../vendor/pdf-lib.esm.min.js"),import("../vendor/pdf.mjs")]);
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
  checkAbort(signal);
- const task=getDocument({data:await file.arrayBuffer()});
- let source;
- try{source=await task.promise}catch{try{await task.destroy()}catch{}throw new Error("This PDF could not be opened. It may be damaged or password-protected.")}
+ const source=await loadPdfDocument(file,getDocument,signal);
  const pageCount=source.numPages;
  if(pageCount>PDF_COMPRESSOR_LIMITS.maxPages){await source.destroy();throw new RangeError("This PDF has more than 100 pages.")}
- const output=await PDFDocument.create();
- let totalPixels=0;
+ let output,totalPixels=0;
  try{
+  output=await PDFDocument.create();
   for(let index=1;index<=pageCount;index++){
    checkAbort(signal);
    const page=await source.getPage(index);let canvas,renderTask;

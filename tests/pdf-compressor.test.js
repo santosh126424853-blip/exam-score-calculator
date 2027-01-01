@@ -31,3 +31,5 @@ test("PDF compressor invalidation releases the aborted controller reference",()=
 
 test("PDF compressor render scale keeps rounded fractional canvas dimensions within the pixel limit",()=>{const width=10000.5,height=899.5,scale=calculateRenderScale(width,height,9_000_000);assert.ok(Math.ceil(width*scale)*Math.ceil(height*scale)<=9_000_000)});
 test("PDF compressor render scale rejects invalid pixel ceilings",()=>assert.throws(()=>calculateRenderScale(100,100,0),RangeError));
+
+test("PDF compressor delegates loading-stage cancellation to the shared PDF loader",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.match(source,/loadPdfDocument\(file,getDocument,signal\)/);assert.match(source,/finally\{await source\.destroy\(\)\}/)});

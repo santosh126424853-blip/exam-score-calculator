@@ -1,5 +1,6 @@
 import {downloadBlob} from "../core/download-manager.js";
 import {validateFiles,formatBytes} from "../core/file-manager.js";
+import {loadPdfDocument} from "../core/pdf-loader.js";
 
 export const PDF_TO_JPG_LIMITS=Object.freeze({maxBytes:50*1024*1024,maxPages:100,maxPagePixels:16_000_000,maxTotalPixels:80_000_000,maxOutputBytes:120*1024*1024});
 export function parsePageSelection(input,totalPages){
@@ -58,8 +59,7 @@ export async function convertPdfToJpg(file,{pages="all",quality=0.9,signal,onPro
  const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
  checkAbort(signal);
- const task=getDocument({data:await file.arrayBuffer()});let doc;
- try{doc=await task.promise}catch{try{await task.destroy()}catch{}throw new Error("This PDF could not be opened. It may be damaged or password-protected.")}
+ const doc=await loadPdfDocument(file,getDocument,signal);
  const count=doc.numPages;
  if(count>PDF_TO_JPG_LIMITS.maxPages){await doc.destroy();throw new RangeError("This PDF has more than 100 pages.")}
  const entries=[];let totalPixels=0,totalBytes=0;
