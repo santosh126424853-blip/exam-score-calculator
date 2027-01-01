@@ -3,6 +3,10 @@ import {validateFiles,formatBytes} from "../core/file-manager.js";
 export const IMAGE_TO_PDF_LIMITS=Object.freeze({maxFiles:50,maxBytes:80*1024*1024,maxFileBytes:20*1024*1024,maxPixelsPerImage:16_000_000,maxTotalPixels:80_000_000,maxOutputBytes:120*1024*1024});
 export function validateImageSelection(files){const selected=validateFiles(files,{accept:["image/jpeg","image/png","image/webp"],maxCount:IMAGE_TO_PDF_LIMITS.maxFiles,maxBytes:IMAGE_TO_PDF_LIMITS.maxFileBytes});if(selected.reduce((s,f)=>s+f.size,0)>IMAGE_TO_PDF_LIMITS.maxBytes)throw new RangeError("Combined image size must be 80 MB or less.");return selected}
 export function reorderImages(items,from,to){const list=Array.from(items||[]);if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=list.length||to>=list.length)throw new RangeError("Invalid image position.");const [item]=list.splice(from,1);list.splice(to,0,item);return list}
+export function shouldInsertAfterImage(sourceRect,targetRect,clientX,clientY){
+ const sameRow=sourceRect.bottom>targetRect.top&&sourceRect.top<targetRect.bottom;
+ return sameRow?clientX>targetRect.left+targetRect.width/2:clientY>targetRect.top+targetRect.height/2;
+}
 export function imagePageDimensions(width,height,mode="a4",rotation=0){if(!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1||width*height>IMAGE_TO_PDF_LIMITS.maxPixelsPerImage)throw new RangeError("Image exceeds the 16-megapixel limit.");if(!Number.isFinite(rotation)||rotation%90!==0)throw new RangeError("Image rotation must be a multiple of 90 degrees.");const swap=Math.abs(rotation)%180===90,w=swap?height:width,h=swap?width:height;if(mode==="original")return {width:w,height:h};if(mode!=="a4")throw new Error("Choose A4 or original image size.");const a4w=595.28,a4h=841.89,landscape=w>h,pageW=landscape?a4h:a4w,pageH=landscape?a4w:a4h,scale=Math.min(pageW/w,pageH/h);return {width:pageW,height:pageH,imageWidth:w*scale,imageHeight:h*scale}}
 export function getImageEmbeddingFormat(file){
  const name=String(file?.name||"").toLowerCase();
@@ -82,8 +86,8 @@ function enableImagePointerReorder(handle,item,host,onReorder){
   if(!active||event.pointerId!==pointerId)return;
   const target=document.elementFromPoint(event.clientX,event.clientY)?.closest(".image-to-pdf-item");
   if(!target||target===item||target.parentElement!==host)return;
-  const rect=target.getBoundingClientRect();
-  host.insertBefore(item,event.clientY>rect.top+rect.height/2?target.nextSibling:target);
+  const rect=target.getBoundingClientRect(),sourceRect=item.getBoundingClientRect();
+  host.insertBefore(item,shouldInsertAfterImage(sourceRect,rect,event.clientX,event.clientY)?target.nextSibling:target);
  });
  handle.addEventListener("pointerup",finish);
  handle.addEventListener("pointercancel",finish);

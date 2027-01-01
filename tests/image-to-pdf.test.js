@@ -1,4 +1,4 @@
-import test from "node:test";import {readFileSync} from "node:fs";import assert from "node:assert/strict";import {IMAGE_TO_PDF_LIMITS,reorderImages,imagePageDimensions,getImageEmbeddingFormat,validateImageSelection} from "../tools/image-to-pdf.js";
+import test from "node:test";import {readFileSync} from "node:fs";import assert from "node:assert/strict";import {IMAGE_TO_PDF_LIMITS,reorderImages,shouldInsertAfterImage,imagePageDimensions,getImageEmbeddingFormat,validateImageSelection} from "../tools/image-to-pdf.js";
 test("Image to PDF safety limits",()=>{assert.equal(IMAGE_TO_PDF_LIMITS.maxFiles,50);assert.equal(IMAGE_TO_PDF_LIMITS.maxBytes,80*1024*1024);assert.equal(IMAGE_TO_PDF_LIMITS.maxOutputBytes,120*1024*1024)});
 test("image reorder preserves all items",()=>assert.deepEqual(reorderImages(["a","b","c"],0,2),["b","c","a"]));
 test("invalid reorder positions are rejected",()=>assert.throws(()=>reorderImages(["a"],0,1),RangeError));
@@ -64,3 +64,14 @@ test("Image to PDF validates individual and combined file sizes and formats",()=
 test("Image to PDF provides pointer-based touch reordering with a dedicated handle",()=>{const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");assert.ok(source.includes("function enableImagePointerReorder(handle,item,host,onReorder)"));assert.ok(source.includes('drag.className="image-to-pdf-drag-handle"'));assert.ok(source.includes('handle.addEventListener("pointermove"'));assert.ok(source.includes('handle.setPointerCapture?.(pointerId)'));assert.ok(source.includes('handle.addEventListener("pointercancel",finish)'))});
 
 test("Image to PDF provides an accessible per-image remove action and releases its preview URL",()=>{const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");assert.ok(source.includes('remove.className="secondary-button image-to-pdf-remove"'));assert.ok(source.includes('remove.setAttribute("aria-label","Remove "+item.file.name)'));assert.ok(source.includes("URL.revokeObjectURL(item.url)"));assert.ok(source.includes("items=items.filter(entry=>entry!==item)"))});
+
+test("Image to PDF drag uses horizontal position within a grid row",()=>{
+ const source={top:10,bottom:110},target={left:120,top:10,bottom:110,width:100,height:100};
+ assert.equal(shouldInsertAfterImage(source,target,190,35),true);
+ assert.equal(shouldInsertAfterImage(source,target,140,85),false);
+});
+test("Image to PDF drag uses vertical position between grid rows",()=>{
+ const source={top:10,bottom:110},target={left:10,top:130,bottom:230,width:100,height:100};
+ assert.equal(shouldInsertAfterImage(source,target,35,190),true);
+ assert.equal(shouldInsertAfterImage(source,target,85,150),false);
+});
