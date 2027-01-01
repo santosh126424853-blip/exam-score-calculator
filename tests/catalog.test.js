@@ -105,7 +105,7 @@ test("PDF tools cancel stale work and ignore results after file selection change
  assert.match(merger,/async function acceptSelection\(input\)\{\s*controller\?\.abort\(\)/);
  assert.match(merger,/const operation=revision;const selectedFiles=files\.slice\(\)/);
  assert.match(merger,/if\(operation!==revision\)return;result=merged/);
- assert.match(split,/const selection=\+\+selectionVersion;controller\?\.abort\(\)/);
+ assert.match(split,/const selection=\+\+selectionVersion;invalidate\(\)/);
  assert.match(split,/if\(selection!==selectionVersion\)return/);
  for(const source of [jpg,compressor]){
   assert.match(source,/revision\+\+;controller\?\.abort\(\)/);
