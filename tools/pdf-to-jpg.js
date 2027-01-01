@@ -108,17 +108,17 @@ export function mountPdfToJpg(container){
  const status=document.createElement("p");status.className="pdf-jpg-status";status.setAttribute("role","status");
  const error=document.createElement("p");error.className="pdf-jpg-error";error.setAttribute("role","alert");
  root.append(upload,pageLabel,qualityLabel,note,run,cancel,download,status,error);container.replaceChildren(root);
- let file=null,result=null,controller=null,revision=0;
- const invalidate=()=>{revision++;controller?.abort();controller=null;result=null;download.disabled=true;cancel.hidden=true;run.disabled=!file};
- picker.addEventListener("change",()=>{revision++;controller?.abort();invalidate();error.textContent="";try{file=picker.files?.length?validatePdfForJpg(picker.files):null;title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 50 MB · Up to 100 pages";run.disabled=!file;status.textContent=""}catch(e){file=null;run.disabled=true;title.textContent="Choose a PDF file";hint.textContent="Maximum 50 MB · Up to 100 pages";status.textContent="";error.textContent=e.message}});
+ let file=null,result=null,controller=null,revision=0,processing=false;
+ const invalidate=()=>{revision++;controller?.abort();controller=null;result=null;download.disabled=true;cancel.hidden=true;run.disabled=processing||!file};
+ picker.addEventListener("change",()=>{revision++;controller?.abort();invalidate();error.textContent="";try{file=picker.files?.length?validatePdfForJpg(picker.files):null;title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 50 MB · Up to 100 pages";run.disabled=processing||!file;status.textContent=""}catch(e){file=null;run.disabled=true;title.textContent="Choose a PDF file";hint.textContent="Maximum 50 MB · Up to 100 pages";status.textContent="";error.textContent=e.message}});
  quality.addEventListener("input",()=>{qualityValue.textContent=quality.value+"%";invalidate();error.textContent="";status.textContent=file?"Settings changed. Convert the PDF again.":""});
  pageInput.addEventListener("input",()=>{invalidate();error.textContent="";status.textContent=file?"Page selection changed. Convert the PDF again.":""});
- cancel.addEventListener("click",()=>{revision++;controller?.abort();controller=null;cancel.hidden=true;run.disabled=!file;status.textContent="Cancelled."});
+ cancel.addEventListener("click",()=>{revision++;controller?.abort();controller=null;cancel.hidden=true;run.disabled=processing||!file;status.textContent="Cancelled."});
  run.addEventListener("click",async()=>{
-  if(!file)return;controller?.abort();controller=new AbortController();const operation=++revision;const selectedFile=file;const selection=pageInput.value.trim().toLowerCase()==="all"?"all":pageInput.value;const selectedQuality=Number(quality.value)/100;result=null;download.disabled=true;error.textContent="";run.disabled=true;cancel.hidden=false;
+  if(!file||processing)return;processing=true;controller?.abort();controller=new AbortController();const operation=++revision;const selectedFile=file;const selection=pageInput.value.trim().toLowerCase()==="all"?"all":pageInput.value;const selectedQuality=Number(quality.value)/100;result=null;download.disabled=true;error.textContent="";run.disabled=true;cancel.hidden=false;
   try{const converted=await convertPdfToJpg(selectedFile,{pages:selection,quality:selectedQuality,signal:controller.signal,onProgress:({current,total})=>{if(operation===revision)status.textContent="Converting page "+current+" of "+total+"…"}});if(operation!==revision)return;result=converted;status.textContent=result.count+" page"+(result.count===1?"":"s")+" converted · "+formatBytes(result.blob.size)+" ZIP ready.";download.disabled=false}
   catch(e){if(operation===revision){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}}
-  finally{if(operation===revision){cancel.hidden=true;run.disabled=!file}}
+  finally{processing=false;if(operation===revision)cancel.hidden=true;run.disabled=!file}
  });
  download.addEventListener("click",()=>{if(result)downloadBlob(result.blob,"examgati-jpg-pages.zip")});
  return()=>{revision++;controller?.abort();invalidate();file=null};

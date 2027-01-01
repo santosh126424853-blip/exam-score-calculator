@@ -178,8 +178,8 @@ export function mountSplitPdf(container){
  const status=document.createElement("p");status.className="split-pdf-status";status.setAttribute("role","status");
  const error=document.createElement("p");error.className="split-pdf-error";error.setAttribute("role","alert");
  root.append(upload,previewTitle,previews,modeLabel,rangeLabel,note,run,cancel,download,status,error);container.replaceChildren(root);
- let file=null,result=null,controller=null,previewController=null,previewDoc=null,selectionVersion=0,operationVersion=0;
- const invalidate=()=>{operationVersion++;controller?.abort();controller=null;result=null;download.disabled=true;cancel.hidden=true;run.disabled=!file};
+ let file=null,result=null,controller=null,previewController=null,previewDoc=null,selectionVersion=0,operationVersion=0,processing=false;
+ const invalidate=()=>{operationVersion++;controller?.abort();controller=null;result=null;download.disabled=true;cancel.hidden=true;run.disabled=processing||!file};
  const updateMode=()=>{
   const rangeMode=mode.value==="ranges";rangeLabel.hidden=!rangeMode;invalidate();
   previews.querySelectorAll(".split-pdf-page-pick").forEach(label=>{label.hidden=!rangeMode});
@@ -205,12 +205,12 @@ export function mountSplitPdf(container){
   }catch(e){if(selection===selectionVersion){if(e.name!=="AbortError")error.textContent=e.message;status.textContent="";file=null;title.textContent="Choose a PDF file";hint.textContent="Maximum 80 MB · Up to 100 pages";run.disabled=true}}
  });
  range.addEventListener("input",()=>{invalidate();if(previewDoc)syncSplitPageChecks(previews,range.value,previewDoc.numPages)});
- cancel.addEventListener("click",()=>{operationVersion++;controller?.abort();controller=null;cancel.hidden=true;run.disabled=!file;status.textContent="Cancelled."});
+ cancel.addEventListener("click",()=>{operationVersion++;controller?.abort();controller=null;cancel.hidden=true;run.disabled=processing||!file;status.textContent="Cancelled."});
  run.addEventListener("click",async()=>{
-  if(!file)return;controller?.abort();controller=new AbortController();const operation=++operationVersion;const selectedFile=file,selectedMode=mode.value,selectedRanges=range.value;result=null;download.disabled=true;error.textContent="";run.disabled=true;cancel.hidden=false;
+  if(!file||processing)return;processing=true;controller?.abort();controller=new AbortController();const operation=++operationVersion;const selectedFile=file,selectedMode=mode.value,selectedRanges=range.value;result=null;download.disabled=true;error.textContent="";run.disabled=true;cancel.hidden=false;
   try{const splitResult=await splitPdfFile(selectedFile,{mode:selectedMode,ranges:selectedRanges,signal:controller.signal,onProgress:({current,total})=>{if(operation===operationVersion)status.textContent="Creating PDF "+current+" of "+total+"…"}});if(operation!==operationVersion)return;result=splitResult;status.textContent=result.count+" PDF file"+(result.count===1?"":"s")+" ready · "+formatBytes(result.blob.size)+" ZIP.";download.disabled=false}
   catch(e){if(operation===operationVersion){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}}
-  finally{if(operation===operationVersion){cancel.hidden=true;run.disabled=!file}}
+  finally{processing=false;if(operation===operationVersion)cancel.hidden=true;run.disabled=!file}
  });
  download.addEventListener("click",()=>{if(result)downloadBlob(result.blob,"examgati-split-pdfs.zip")});
  return async()=>{selectionVersion++;operationVersion++;controller?.abort();previewController?.abort();await activeSplitZoom?.();const oldPreview=previewDoc;previewDoc=null;await oldPreview?.destroy?.();invalidate();file=null};
