@@ -80,17 +80,17 @@ export function mountPdfCompressor(container){
  const error=document.createElement("p");error.className="pdf-compress-error";error.setAttribute("role","alert");
  root.append(upload,controls,note,run,cancel,download,status,error);container.replaceChildren(root);
  let file=null,result=null,controller=null,revision=0;
- function invalidate(){result=null;download.disabled=true}
+ function invalidate(){revision++;controller?.abort();result=null;download.disabled=true;cancel.hidden=true;run.disabled=!file}
  picker.addEventListener("change",()=>{
-  revision++;controller?.abort();invalidate();error.textContent="";
+  invalidate();error.textContent="";
   try{file=picker.files?.length?validatePdfForCompression(picker.files):null;title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 80 MB · Up to 100 pages";run.disabled=!file;status.textContent=""}
   catch(e){file=null;run.disabled=true;title.textContent="Choose a PDF file";error.textContent=e.message}
  });
  range.addEventListener("input",()=>{value.textContent=range.value+"%";invalidate()});
- cancel.addEventListener("click",()=>{controller?.abort();cancel.hidden=true;status.textContent="Cancelling…"});
+ cancel.addEventListener("click",()=>{revision++;controller?.abort();cancel.hidden=true;run.disabled=!file;status.textContent="Cancelling…"});
  run.addEventListener("click",async()=>{
-  if(!file)return;controller?.abort();controller=new AbortController();const operation=revision;const selectedFile=file;invalidate();error.textContent="";run.disabled=true;cancel.hidden=false;
-  try{const compressed=await compressPdfFile(selectedFile,{quality:Number(range.value)/100,signal:controller.signal,onProgress:({current,total})=>{if(operation===revision)status.textContent="Processing page "+current+" of "+total+"…"}});if(operation!==revision)return;result=compressed;const saved=result.size;const smaller=saved<selectedFile.size;status.textContent=smaller?"Reduced from "+formatBytes(selectedFile.size)+" to "+formatBytes(saved)+" ("+Math.round((1-saved/selectedFile.size)*100)+"% smaller).":"The result is "+formatBytes(saved)+", not smaller than the original. Original is recommended.";download.disabled=!smaller;if(!smaller)result=null}
+  if(!file)return;controller?.abort();controller=new AbortController();const operation=++revision;const selectedFile=file;const selectedQuality=Number(range.value)/100;result=null;download.disabled=true;error.textContent="";run.disabled=true;cancel.hidden=false;
+  try{const compressed=await compressPdfFile(selectedFile,{quality:selectedQuality,signal:controller.signal,onProgress:({current,total})=>{if(operation===revision)status.textContent="Processing page "+current+" of "+total+"…"}});if(operation!==revision)return;result=compressed;const saved=result.size;const smaller=saved<selectedFile.size;status.textContent=smaller?"Reduced from "+formatBytes(selectedFile.size)+" to "+formatBytes(saved)+" ("+Math.round((1-saved/selectedFile.size)*100)+"% smaller).":"The result is "+formatBytes(saved)+", not smaller than the original. Original is recommended.";download.disabled=!smaller;if(!smaller)result=null}
   catch(e){if(operation===revision){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}}
   finally{if(operation===revision){cancel.hidden=true;run.disabled=!file}}
  });
