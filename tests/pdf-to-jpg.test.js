@@ -45,3 +45,6 @@ test("PDF to JPG checks cancellation after asynchronous page acquisition",()=>{c
 
 
 test("PDF to JPG invalidation releases the aborted controller reference",()=>{const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");assert.ok(source.includes("const invalidate=()=>{revision++;controller?.abort();controller=null;result=null;download.disabled=true;cancel.hidden=true;run.disabled=!file}"))});
+
+test("JPG render scale keeps rounded fractional canvas dimensions within the pixel limit",()=>{const width=10000.5,height=1599.5,scale=calculateJpgScale(width,height,16_000_000);assert.ok(Math.ceil(width*scale)*Math.ceil(height*scale)<=16_000_000)});
+test("JPG render scale rejects invalid pixel ceilings",()=>assert.throws(()=>calculateJpgScale(100,100,0),RangeError));

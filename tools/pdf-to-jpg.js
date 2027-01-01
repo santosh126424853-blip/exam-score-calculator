@@ -19,8 +19,12 @@ export function parsePageSelection(input,totalPages){
  return [...selected].sort((a,b)=>a-b);
 }
 export function calculateJpgScale(width,height,maxPixels=PDF_TO_JPG_LIMITS.maxPagePixels){
- if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw new RangeError("Invalid PDF page dimensions.");
- return Math.min(2,Math.sqrt(maxPixels/(width*height)));
+ if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0||!Number.isFinite(maxPixels)||maxPixels<1)throw new RangeError("Invalid PDF page dimensions or pixel limit.");
+ const initial=Math.min(2,Math.sqrt(maxPixels/(width*height)));
+ if(Math.ceil(width*initial)*Math.ceil(height*initial)<=maxPixels)return initial;
+ let low=0,high=initial;
+ for(let i=0;i<60;i++){const mid=(low+high)/2;if(Math.ceil(width*mid)*Math.ceil(height*mid)<=maxPixels)low=mid;else high=mid}
+ return low;
 }
 export function crc32(bytes){
  let crc=0xffffffff;

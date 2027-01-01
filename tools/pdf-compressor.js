@@ -4,8 +4,12 @@ import {validateFiles,formatBytes} from "../core/file-manager.js";
 export const PDF_COMPRESSOR_LIMITS=Object.freeze({maxBytes:80*1024*1024,maxPages:100,maxPagePixels:9_000_000,maxTotalPixels:80_000_000,maxOutputBytes:120*1024*1024});
 export function validatePdfForCompression(files){return validateFiles(files,{accept:["application/pdf",".pdf"],maxCount:1,maxBytes:PDF_COMPRESSOR_LIMITS.maxBytes})[0]}
 export function calculateRenderScale(width,height,maxPixels=PDF_COMPRESSOR_LIMITS.maxPagePixels){
- if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw new RangeError("Invalid PDF page dimensions.");
- return Math.min(2,Math.sqrt(maxPixels/(width*height)));
+ if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0||!Number.isFinite(maxPixels)||maxPixels<1)throw new RangeError("Invalid PDF page dimensions or pixel limit.");
+ const initial=Math.min(2,Math.sqrt(maxPixels/(width*height)));
+ if(Math.ceil(width*initial)*Math.ceil(height*initial)<=maxPixels)return initial;
+ let low=0,high=initial;
+ for(let i=0;i<60;i++){const mid=(low+high)/2;if(Math.ceil(width*mid)*Math.ceil(height*mid)<=maxPixels)low=mid;else high=mid}
+ return low;
 }
 function checkAbort(signal){if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError")}
 export async function compressPdfFile(file,{quality=0.62,signal,onProgress}={}){
