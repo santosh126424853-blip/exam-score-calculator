@@ -57,3 +57,14 @@ test("homepage visual styles provide catalog icon tones and compact responsive h
  assert.match(mobileStyles,/\.hero-art\{display:none\}/);
  assert.match(css,/\.tool-card:focus-visible\{/);
 });
+
+
+test("visual system uses available system fonts and preserves responsive tool-grid layout",async()=>{
+ const css=await read("styles.css");
+ const html=await read("index.html");
+ assert.doesNotMatch(css,/"DM Sans"|"Plus Jakarta Sans"/,"Do not reference font families that are not loaded locally");
+ assert.match(css,/:root\\{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif/);
+ assert.match(css,/@media\\(max-width:680px\\)\\{[^}]*\\.tools-grid\\{grid-template-columns:repeat\\(2,minmax\\(0,1fr\\)\\)/);
+ assert.match(css,/\\.tools-grid\\{display:grid;grid-template-columns:repeat\\(4,minmax\\(0,1fr\\)\\)/);
+ assert.match(html,/id="tool-count" aria-live="polite"><\\/div>/);
+});
