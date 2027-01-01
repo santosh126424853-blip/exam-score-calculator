@@ -68,3 +68,19 @@ test("visual system uses available system fonts and preserves responsive tool-gr
  assert.ok(css.includes(".tools-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))"));
  assert.ok(html.includes('id="tool-count" aria-live="polite"></div>'));
 });
+
+
+test("homepage footer exposes useful tool categories, privacy and Telegram links",async()=>{
+ const html=await read("index.html");
+ assert.ok(html.includes('class="footer-main"'));
+ for(const path of ["/pdf-merger","/pdf-compressor","/split-pdf","/photo-signature-resizer","/image-compressor","/score-calculator","/age-calculator","/qr-code-generator","/privacy-policy","https://t.me/examgati"])assert.ok(html.includes(path),"Missing footer destination: "+path);
+});
+
+test("tool cards use consistent larger icon sizing and responsive footer layout",async()=>{
+ const css=await read("styles.css");
+ assert.ok(css.includes(".tool-icon{width:46px;height:46px;flex:0 0 46px"));
+ assert.ok(css.includes(".tool-card{min-height:166px"));
+ assert.ok(css.includes(".footer-main{max-width:1144px"));
+ assert.ok(css.includes("@media(max-width:680px)"));
+ assert.ok(css.includes(".footer-main{padding:34px 20px 28px;grid-template-columns:repeat(2,minmax(0,1fr))"));
+});
