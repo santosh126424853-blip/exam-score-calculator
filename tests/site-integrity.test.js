@@ -100,3 +100,22 @@ test("footer includes a direct navigation link for every catalog tool",async()=>
  const html=await read("index.html");
  for(const tool of tools)assert.ok(html.includes('href="'+tool.path+'" data-route="'+tool.path+'"'),"Footer or site navigation is missing "+tool.path);
 });
+
+
+test("individual tool routes render category breadcrumbs and related-tool navigation",async()=>{
+ const app=await read("app.js");
+ assert.ok(app.includes('className="tool-page-heading"'));
+ assert.ok(app.includes('className="tool-breadcrumbs"'));
+ assert.ok(app.includes('setAttribute("aria-label","Breadcrumb")'));
+ assert.ok(app.includes('className="related-tools"'));
+ assert.ok(app.includes('className="related-tool-links"'));
+ assert.ok(app.includes('item.category===tool.category&&item.id!==tool.id'));
+});
+
+test("tool page controls receive consistent focus, touch and responsive styling",async()=>{
+ const css=await read("styles.css");
+ assert.ok(css.includes(".tool-page-eyebrow{"));
+ assert.ok(css.includes(".tool-workspace :where(button:not(:disabled)){min-height:40px}"));
+ assert.ok(css.includes(".related-tool-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))"));
+ assert.ok(css.includes(".related-tool-links{grid-template-columns:1fr}"));
+});

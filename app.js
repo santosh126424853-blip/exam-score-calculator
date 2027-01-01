@@ -79,11 +79,22 @@ function renderRoute(path){
  }
  if(!tool){view.className="tool-page not-found";view.innerHTML='<h1>Page not found</h1><p>The page you are looking for does not exist.</p><a class="primary-button" href="/" data-route="/">Back to home</a>';setPageMetadata("Page not found — ExamGati");return}
  view.className="tool-page";view.replaceChildren();
- const back=document.createElement("a");back.className="back-link";back.href="/";back.dataset.route="/";back.textContent="← All tools";
+ const category=categories.find(item=>item.id===tool.category);
+ const intro=document.createElement("div");intro.className="tool-page-heading";
+ const crumb=document.createElement("nav");crumb.className="tool-breadcrumbs";crumb.setAttribute("aria-label","Breadcrumb");
+ const homeCrumb=document.createElement("a");homeCrumb.href="/";homeCrumb.dataset.route="/";homeCrumb.textContent="Home";
+ const separator=document.createElement("span");separator.setAttribute("aria-hidden","true");separator.textContent="/";
+ const categoryCrumb=document.createElement("span");categoryCrumb.textContent=category?.name||"Tools";
+ crumb.append(homeCrumb,separator,categoryCrumb);
+ const eyebrow=document.createElement("p");eyebrow.className="tool-page-eyebrow";eyebrow.textContent=(category?.name||"Free tool").toUpperCase();
  const h=document.createElement("h1");h.textContent=tool.name;
- const p=document.createElement("p");p.textContent=tool.description;
+ const p=document.createElement("p");p.className="tool-page-description";p.textContent=tool.description;
+ intro.append(crumb,eyebrow,h,p);
  const workspace=document.createElement("div");workspace.className="tool-workspace";
- view.append(back,h,p,workspace);setPageMetadata(tool.name+" — ExamGati",tool.description+" Free online tool.");
+ view.append(intro,workspace);
+ const related=tools.filter(item=>item.category===tool.category&&item.id!==tool.id).slice(0,4);
+ if(related.length){const more=document.createElement("section");more.className="related-tools";const heading=document.createElement("h2");heading.textContent="More "+(category?.name||"tools");const copy=document.createElement("p");copy.textContent="Explore other useful tools in this category.";const links=document.createElement("div");links.className="related-tool-links";related.forEach(item=>{const link=document.createElement("a");link.href=item.path;link.dataset.route=item.path;link.textContent=item.name;const arrow=document.createElement("span");arrow.setAttribute("aria-hidden","true");arrow.textContent="↗";link.append(arrow);links.append(link)});more.append(heading,copy,links);view.append(more)}
+ setPageMetadata(tool.name+" — ExamGati",tool.description+" Free online tool.");
  if(tool.id==="age-calculator"){
   import("./tools/age-calculator.js").then(module=>{if(workspace.isConnected&&thisRoute===routeVersion)activeToolCleanup=module.mountAgeCalculator(workspace)}).catch(error=>{if(thisRoute===routeVersion)showError(error)});
  }else if(tool.id==="typing-test"){

@@ -282,3 +282,28 @@
 .tool-icon{display:grid;place-items:center}
 .tool-icon svg{display:block;width:22px;height:22px;flex:0 0 22px;overflow:visible}
 @media(max-width:680px){.tool-icon svg{width:20px;height:20px;flex-basis:20px}}
+
+
+/* Consistent individual tool-page hierarchy and related navigation */
+.tool-page{max-width:960px;padding-top:42px}
+.tool-page-heading{margin-bottom:25px}
+.tool-breadcrumbs{display:flex;align-items:center;gap:9px;margin-bottom:27px;color:#8a95a7;font-size:11px;font-weight:650}
+.tool-breadcrumbs a{color:#315ce8}
+.tool-breadcrumbs a:hover{text-decoration:underline}
+.tool-page-eyebrow{margin:0 0 9px;color:#315ce8;font-size:10px;font-weight:850;letter-spacing:1.35px;text-transform:uppercase}
+.tool-page-heading h1{margin:0 0 8px;font-size:clamp(28px,4vw,36px);line-height:1.2;letter-spacing:-1.1px}
+.tool-page-description{margin:0;max-width:650px;color:#718096;font-size:14px;line-height:1.65}
+.tool-workspace{margin-top:0;padding:28px;border-radius:20px;box-shadow:0 10px 32px rgba(35,55,95,.045)}
+.tool-workspace :where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){max-width:100%}
+.tool-workspace :where(button,input,select,textarea){font-family:inherit}
+.tool-workspace :where(button:not(:disabled)){min-height:40px}
+.tool-workspace :where(input,select,textarea):focus-visible{outline:3px solid #315ce833;outline-offset:1px;border-color:#7895f5}
+.tool-workspace :where(button:disabled){opacity:.52;cursor:not-allowed}
+.related-tools{margin-top:34px;padding:23px 0 8px;border-top:1px solid #e9edf4}
+.related-tools h2{margin:0 0 5px;color:#26344c;font-size:17px;letter-spacing:-.25px}
+.related-tools>p{margin:0 0 15px;color:#8290a4;font-size:12px}
+.related-tool-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.related-tool-links a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:13px 15px;border:1px solid #e5eaf2;border-radius:11px;background:#fff;color:#344158;font-size:12px;font-weight:700;transition:border-color .18s,background .18s,color .18s}
+.related-tool-links a:hover{border-color:#bdcbfa;background:#f8faff;color:#315ce8}
+.related-tool-links a span{flex:0 0 auto;color:#8b98ad}
+@media(max-width:680px){.tool-page{padding:28px 17px 52px}.tool-page-heading{margin-bottom:19px}.tool-breadcrumbs{margin-bottom:21px}.tool-page-description{font-size:13px}.tool-workspace{padding:17px;border-radius:16px}.related-tools{margin-top:26px;padding-top:20px}.related-tool-links{grid-template-columns:1fr}.related-tool-links a{min-height:44px}}
