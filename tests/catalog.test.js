@@ -182,6 +182,7 @@ test("Score Calculator aborts answer-key network requests when inputs change or 
  const score=readFileSync(new URL("../tools/score-calculator.js",import.meta.url),"utf8");
  assert.match(score,/async function fetchAnswerKey\(url, signal\)/);
  assert.match(score,/credentials: "omit", signal/);
+ assert.match(score,/referrerPolicy: "no-referrer", signal/);
  assert.match(score,/let activeController = null/);
  assert.match(score,/activeController\?\.abort\(\)/);
  assert.match(score,/fetchAnswerKey\(answerUrl,controller\.signal\)/);
