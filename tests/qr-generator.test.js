@@ -27,3 +27,16 @@ test("Wi-Fi QR form masks password, supports visibility toggle and disables it f
  assert.ok(source.includes('showPassword.checked=false'));
  assert.ok(source.includes('password.type=showPassword.checked?"text":"password"'));
 });
+
+test("UPI amount uses exact paise and rejects fractions beyond two decimal places",()=>{
+ const payload=value=>new URLSearchParams(buildQRPayload("upi",{payeeAddress:"demo@upi",amount:value}).split("?")[1]).get("am");
+ assert.equal(payload("1.01"),"1.01");
+ assert.equal(payload("1"),"1.00");
+ assert.equal(payload("0002.5"),"2.50");
+ assert.throws(()=>buildQRPayload("upi",{payeeAddress:"demo@upi",amount:"1.005"}),/no more than 2 decimal places/);
+ assert.throws(()=>buildQRPayload("upi",{payeeAddress:"demo@upi",amount:"0.001"}),/no more than 2 decimal places/);
+ assert.throws(()=>buildQRPayload("upi",{payeeAddress:"demo@upi",amount:"0"}),/at least ₹0.01/);
+});
+test("UPI amount rejects unsafe integer paise instead of rounding a large payment",()=>{
+ assert.throws(()=>buildQRPayload("upi",{payeeAddress:"demo@upi",amount:"90071992547409.92"}),/supported range/);
+});
