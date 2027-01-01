@@ -224,7 +224,7 @@ test("desktop and mobile navigation menus stay mutually exclusive and dismiss ac
  assert.match(app,/e\.key==="Escape"&&\(!menu\.hidden\|\|!mobileNav\.hidden\)/);
  assert.match(app,/closeMenus\(\{restoreFocus:true\}\)/);
  assert.match(app,/mobileMenuTrigger\.setAttribute\("aria-label","Close navigation"\)/);
- assert.match(app,/mobileMenuTrigger\.setAttribute\("aria-label","Open navigation"\)/);
+ assert.match(app,/mobileButton\.setAttribute\("aria-label","Open navigation"\)/);
 });
 
 test("site scrolling respects reduced-motion accessibility preferences",()=>{
