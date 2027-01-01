@@ -194,3 +194,13 @@ test("route navigation uses standard immediate scroll behavior",()=>{
  assert.match(router,/window\.scrollTo\(\{top:0,behavior:"auto"\}\)/);
  assert.doesNotMatch(router,/behavior:"instant"/);
 });
+
+test("route metadata updates canonical and social preview URLs",()=>{
+ const seo=readFileSync(new URL("../core/seo-manager.js",import.meta.url),"utf8");
+ assert.match(seo,/meta\[property="og:title"\]/);
+ assert.match(seo,/meta\[property="og:description"\]/);
+ assert.match(seo,/meta\[property="og:url"\]/);
+ assert.match(seo,/meta\[name="twitter:card"\]/);
+ assert.match(seo,/link\[rel="canonical"\]/);
+ assert.match(seo,/new URL\(window\.location\.pathname,window\.location\.origin\)\.href/);
+});
