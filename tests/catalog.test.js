@@ -109,7 +109,7 @@ test("PDF tools cancel stale work and ignore results after file selection change
  assert.match(split,/if\(selection!==selectionVersion\)return/);
  for(const source of [jpg,compressor]){
   assert.match(source,/revision\+\+;controller\?\.abort\(\)/);
-  assert.match(source,/const operation=revision/);
+  assert.match(source,/const operation=\+\+revision/);
   assert.match(source,/if\(operation!==revision\)return/);
  }
 });
