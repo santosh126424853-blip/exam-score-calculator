@@ -215,3 +215,14 @@ test("homepage ships canonical and social metadata in the initial HTML",()=>{
  assert.ok(html.includes('<meta name="twitter:card" content="summary">'));
  assert.ok(html.includes('<meta name="twitter:title" content="ExamGati — Free Online Tools">'));
 });
+
+test("desktop and mobile navigation menus stay mutually exclusive and dismiss accessibly",()=>{
+ const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+ assert.match(app,/desktopMenuTrigger\.addEventListener\("click",\(\)=>\{const open=menu\.hidden;closeMenus\(\);if\(open\)\{/);
+ assert.match(app,/mobileMenuTrigger\.addEventListener\("click",\(\)=>\{const open=mobileNav\.hidden;closeMenus\(\);if\(open\)\{/);
+ assert.match(app,/document\.addEventListener\("click",e=>\{if\(!e\.target\.closest\("\.site-header"\)\)closeMenus\(\)\}\)/);
+ assert.match(app,/e\.key==="Escape"&&\(!menu\.hidden\|\|!mobileNav\.hidden\)/);
+ assert.match(app,/closeMenus\(\{restoreFocus:true\}\)/);
+ assert.match(app,/mobileMenuTrigger\.setAttribute\("aria-label","Close navigation"\)/);
+ assert.match(app,/mobileMenuTrigger\.setAttribute\("aria-label","Open navigation"\)/);
+});
