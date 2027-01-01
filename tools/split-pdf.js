@@ -83,7 +83,7 @@ async function renderSplitPagePreviews(file,host,signal){
     const tile=document.createElement("div");tile.className="split-pdf-page";
     const zoom=document.createElement("button");zoom.type="button";zoom.className="split-pdf-page-zoom";zoom.setAttribute("aria-label","Open page "+number+" zoomed");
     const label=document.createElement("span");label.textContent="Page "+number;
-    zoom.append(canvas,label);zoom.addEventListener("click",()=>openSplitPageZoom(doc,number));
+    zoom.append(canvas,label);zoom.addEventListener("click",()=>openSplitPageZoom(doc,number).catch(()=>{status.textContent="Could not open the zoomed page preview."}));
     const pickLabel=document.createElement("label");pickLabel.className="split-pdf-page-pick";
     const pick=document.createElement("input");pick.type="checkbox";pick.setAttribute("aria-label","Select page "+number);
     const pickText=document.createElement("span");pickText.textContent="Select";

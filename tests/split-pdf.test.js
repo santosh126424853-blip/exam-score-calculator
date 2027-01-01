@@ -31,3 +31,5 @@ test("invalid split modes are rejected",()=>{
 });
 
 test("Split PDF shows a completed cancellation status",()=>{const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");assert.ok(source.includes('status.textContent="Cancelled."'))});
+
+test("Split PDF handles zoom preview failures without an unhandled rejection",()=>{const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");assert.ok(source.includes('openSplitPageZoom(doc,number).catch(()=>{status.textContent="Could not open the zoomed page preview."})'))});

@@ -73,3 +73,6 @@ test("mergePdfFiles applies a custom page order across source PDFs",async()=>{
 });
 
 test("PDF merger shows a completed cancellation status",()=>{const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");assert.ok(source.includes('status.textContent="Merge cancelled."'))});
+
+test("PDF merger aborts an active merge immediately when file order changes",()=>{const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");assert.ok(source.includes("controller?.abort();cancel.hidden=true;files=reorderItems"))});
+test("PDF merger waits for preview and zoom cleanup when the tool unmounts",()=>{const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");assert.ok(source.includes("await activeMergeZoom?.();await Promise.allSettled([...previewTasks])"))});
