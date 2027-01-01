@@ -362,3 +362,15 @@
 }
 .tool-workspace :where([role="status"],[role="alert"]):empty{display:none}
 .tool-workspace :where([role="status"],[role="alert"])+:where([role="status"],[role="alert"]){margin-top:4px}
+
+/* Typing Test: scroll the reading pane, not the whole page */
+.typing-passage-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.typing-topic{font-size:11px;font-weight:750;color:#315ce8}
+.typing-progress{font-size:11px;color:#77849a;font-weight:650}
+.typing-prompt{max-height:230px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:18px 20px;scroll-behavior:smooth}
+.typing-word{display:inline}
+.typing-word.is-active{background:#e5edff;border-radius:4px}
+.typing-char.is-correct{color:#14845b}
+.typing-char.is-wrong{color:#d14343;background:#ffe7e7;border-radius:2px}
+.typing-char.is-current{color:#2448c9;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+@media(max-width:520px){.typing-prompt{max-height:190px;padding:15px;line-height:2}.typing-passage-heading{align-items:flex-start}}

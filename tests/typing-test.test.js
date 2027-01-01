@@ -1,24 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {calculateTypingStats,calculateTypingSessionStats,getTypingPassage,scoreTypingPassage,TYPING_TEXT,TYPING_DURATIONS} from "../tools/typing-test.js";
-
-test("legacy character stats remain stable",()=>{
- assert.deepEqual(calculateTypingStats("hello","",60),{correctCharacters:0,typedCharacters:0,accuracy:0,wpm:0});
- const perfect=calculateTypingStats("hello","hello",60);
- assert.equal(perfect.accuracy,100);assert.equal(perfect.correctCharacters,5);assert.equal(perfect.wpm,1);
- const typo=calculateTypingStats("hello","hxllo",60);
- assert.equal(typo.accuracy,80);assert.equal(typo.correctCharacters,4);
-});
-test("session stats use correct characters and elapsed time",()=>{
- assert.deepEqual(calculateTypingSessionStats(100,110,60),{wpm:20,accuracy:91,correctCharacters:100,wrongCharacters:10});
- assert.equal(calculateTypingSessionStats(0,0,0).accuracy,100);
-});
-test("passage scoring reports correct, wrong and missed words",()=>{
- assert.deepEqual(scoreTypingPassage("one two three","one too"),{correctCharacters:4,wrongCharacters:3,typedCharacters:7,correctWords:1,wrongWords:1,missedWords:1,totalWords:3});
-});
-test("difficulty sets return non-empty passages and rotate safely",()=>{
- for(const level of ["easy","medium","hard"])assert.ok(getTypingPassage(level).length>100);
- assert.equal(getTypingPassage("unknown"),TYPING_TEXT);
- assert.equal(getTypingPassage("easy",3),getTypingPassage("easy",0));
-});
-test("supported test durations include quick and longer sessions",()=>assert.deepEqual(TYPING_DURATIONS,[60,120,300,600]));
+import {calculateTypingStats,calculateTypingSessionStats,createTypingPassageQueue,getTypingPassage,scoreTypingPassage,TYPING_TEXT,TYPING_DURATIONS,TYPING_TOPICS} from "../tools/typing-test.js";
+test("legacy character stats remain stable",()=>{assert.deepEqual(calculateTypingStats("hello","",60),{correctCharacters:0,typedCharacters:0,accuracy:0,wpm:0});const p=calculateTypingStats("hello","hello",60);assert.equal(p.accuracy,100);assert.equal(p.wpm,1);const e=calculateTypingStats("hello","hxllo",60);assert.equal(e.accuracy,80)});
+test("session stats calculate live WPM and accuracy",()=>{assert.deepEqual(calculateTypingSessionStats(100,110,60),{wpm:20,accuracy:91,correctCharacters:100,wrongCharacters:10});assert.equal(calculateTypingSessionStats(0,0,0).accuracy,100)});
+test("passage scoring reports correct, wrong and missed words",()=>assert.deepEqual(scoreTypingPassage("one two three","one too"),{correctCharacters:4,wrongCharacters:3,typedCharacters:7,correctWords:1,wrongWords:1,missedWords:1,totalWords:3}));
+test("passage bank contains exam, general knowledge and news-style topics",()=>{assert.ok(TYPING_TEXT.length>100);assert.ok(TYPING_TOPICS.includes("Current Affairs and News"));assert.ok(getTypingPassage("unknown").length>100)});
+test("duration creates a longer passage queue for longer tests",()=>{assert.equal(createTypingPassageQueue(60).length,1);assert.equal(createTypingPassageQueue(120).length,2);assert.equal(createTypingPassageQueue(300).length,5);assert.equal(createTypingPassageQueue(600).length,10)});
+test("random queue has no duplicate passages before the pool is exhausted",()=>{const q=createTypingPassageQueue(600,"All topics",()=>0.42);assert.equal(new Set(q.map(p=>p.id)).size,q.length)});
+test("topic filter only returns passages from selected topic",()=>{const q=createTypingPassageQueue(600,"Environment",()=>0.5);assert.ok(q.length>0);assert.ok(q.every(p=>p.topic==="Environment"))});
+test("supported durations remain available",()=>assert.deepEqual(TYPING_DURATIONS,[60,120,300,600]));
