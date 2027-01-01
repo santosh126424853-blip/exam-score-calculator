@@ -47,7 +47,7 @@ export function mountQRGenerator(container){
    const password=fieldsBox.querySelector('input[name="password"]');
    const passwordRow=password?.closest(".qr-field");
    const visibility=document.createElement("label");visibility.className="qr-check";const showPassword=document.createElement("input");showPassword.type="checkbox";showPassword.name="showPassword";visibility.append(showPassword,document.createTextNode("Show Wi-Fi password"));fieldsBox.append(visibility);
-   const syncPassword=()=>{const open=select.value==="nopass";if(password){password.disabled=open;password.required=!open;if(open)password.value="";}if(passwordRow)passwordRow.hidden=open;visibility.hidden=open;};
+   const syncPassword=()=>{const open=select.value==="nopass";if(password){password.disabled=open;password.required=!open;if(open){password.value="";showPassword.checked=false;}password.type=showPassword.checked?"text":"password";}if(passwordRow)passwordRow.hidden=open;visibility.hidden=open;};
    select.addEventListener("change",syncPassword);showPassword.addEventListener("change",()=>{if(password)password.type=showPassword.checked?"text":"password"});syncPassword();
    const hidden=document.createElement("label");hidden.className="qr-check";const check=document.createElement("input");check.type="checkbox";check.name="hidden";hidden.append(check,document.createTextNode("Hidden network"));fieldsBox.append(hidden);
   }

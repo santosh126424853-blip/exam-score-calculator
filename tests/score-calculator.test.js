@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import { calculateScore, parseAnswerPairs, isPdfAnswerFile } from "../tools/score-calculator.js";
 
 test("parses direct numbered answers",()=>{
@@ -87,4 +88,9 @@ test("rejects PDF answer keys with more than 200 pages and still destroys them",
  const pdf={numPages:201,async destroy(){destroyed++}};
  await assert.rejects((await import("../tools/score-calculator.js")).extractPdfText({size:10,arrayBuffer:async()=>new ArrayBuffer(1)},()=>({promise:Promise.resolve(pdf),destroy(){}})),/more than 200 pages/);
  assert.equal(destroyed,1);
+});
+
+test("all Score Calculator answer-key and response file pickers accept PDF files",()=>{
+ const source=readFileSync(new URL("../tools/score-calculator.js",import.meta.url),"utf8");
+ assert.equal((source.match(/makeFileInput\("\.html,\.htm,\.txt,\.pdf,application\/pdf,text\/html,text\/plain"\)/g)||[]).length,5);
 });

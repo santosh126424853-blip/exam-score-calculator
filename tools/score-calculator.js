@@ -184,12 +184,12 @@ export function mountScoreCalculator(root) {
   const urlCandidate = makeFileInput(".html,.htm,.txt,.pdf,application/pdf,text/html,text/plain");
   urlPanel.append(field("Your response / attempted answers (PDF, HTML or TXT)",urlCandidate));
   const filePanel = makePanel("files");
-  const officialFile = makeFileInput(".html,.htm,.txt,text/html,text/plain");
-  const candidateFile = makeFileInput(".html,.htm,.txt,text/html,text/plain");
+  const officialFile = makeFileInput(".html,.htm,.txt,.pdf,application/pdf,text/html,text/plain");
+  const candidateFile = makeFileInput(".html,.htm,.txt,.pdf,application/pdf,text/html,text/plain");
   filePanel.append(field("Official answer key (PDF, HTML or TXT)",officialFile),field("Your response sheet (PDF, HTML or TXT)",candidateFile));
   const comparePanel = makePanel("compare");
-  const candidateKeyFile = makeFileInput(".html,.htm,.txt,text/html,text/plain");
-  const officialKeyFile = makeFileInput(".html,.htm,.txt,text/html,text/plain");
+  const candidateKeyFile = makeFileInput(".html,.htm,.txt,.pdf,application/pdf,text/html,text/plain");
+  const officialKeyFile = makeFileInput(".html,.htm,.txt,.pdf,application/pdf,text/html,text/plain");
   comparePanel.append(field("Candidate answer key (PDF, HTML or TXT)",candidateKeyFile),field("Official answer key (PDF, HTML or TXT)",officialKeyFile));
   const settings = document.createElement("div"); settings.className = "score-settings";
   const positive = input("number","1",0,"0.01"), negative = input("number","0.25",0,"0.01");

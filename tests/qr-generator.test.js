@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {buildQRPayload} from "../tools/qr-generator.js";
 test("website accepts only valid HTTP(S) URLs",()=>{assert.equal(buildQRPayload("website",{url:"https://example.com"}),"https://example.com/");assert.throws(()=>buildQRPayload("website",{url:"javascript:alert(1)"}),/HTTP and HTTPS/)});
 test("WhatsApp payload encodes message and normalizes phone",()=>assert.equal(buildQRPayload("whatsapp",{phone:"+91 98765-43210",message:"Hello ExamGati"}),"https://wa.me/919876543210?text=Hello%20ExamGati"));
@@ -23,4 +24,6 @@ test("Wi-Fi QR form masks password, supports visibility toggle and disables it f
  assert.ok(source.includes('password.type=showPassword.checked?"text":"password"'));
  assert.ok(source.includes('const open=select.value==="nopass"'));
  assert.ok(source.includes('password.disabled=open'));
+ assert.ok(source.includes('showPassword.checked=false'));
+ assert.ok(source.includes('password.type=showPassword.checked?"text":"password"'));
 });
