@@ -56,6 +56,10 @@ export function mountPhotoResizer(container){
  const width=make("photo-width","Maximum width (px)","600"),height=make("photo-height","Maximum height (px)","600"),target=make("photo-target","Target size (KB)","200");
  const formatLabel=document.createElement("label");formatLabel.className="photo-field";formatLabel.append(document.createTextNode("Output format"));
  const format=document.createElement("select");[["image/jpeg","JPG"],["image/png","PNG"],["image/webp","WebP"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;format.append(o)});formatLabel.append(format);fields.append(formatLabel);
+ const targetHint=document.createElement("small");targetHint.className="photo-target-hint";targetHint.textContent="Target size is approximate and applies to JPG/WebP. PNG is lossless.";fields.append(targetHint);
+ function syncTargetControl(){const png=format.value==="image/png";target.disabled=png;targetHint.textContent=png?"PNG is lossless; target file size does not apply.":"Target size is approximate and applies to JPG/WebP."}
+ syncTargetControl();
+ format.addEventListener("change",syncTargetControl);
  const status=document.createElement("p");status.className="photo-status";status.setAttribute("role","status");
  const error=document.createElement("p");error.className="photo-error";error.setAttribute("role","alert");
  const run=document.createElement("button");run.type="button";run.className="primary-button";run.textContent="Resize image";run.disabled=true;
