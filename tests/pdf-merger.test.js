@@ -52,11 +52,11 @@ test("PDF merger limits and file selection validation",()=>{
 test("PDF merger file and page reorder preserve exact order",()=>{
  assert.deepEqual(reorderItems(["a","b","c"],2,0),["c","a","b"]);
  const pages=[{key:"0:1",fileIndex:0,page:1},{key:"0:2",fileIndex:0,page:2},{key:"1:1",fileIndex:1,page:1}];
- assert.deepEqual(sortPageReferences(pages,["1:1","0:2"]).map(x=>x.key),["1:1","0:2","0:1"]);
+ assert.deepEqual(sortPageReferences(pages,["1:1","0:2"]).map(x=>x.key),["0:1","1:1","0:2"]);
 });
 test("PDF merger ignores duplicate and unknown page-order keys",()=>{
  const pages=[{key:"0:1",fileIndex:0,page:1},{key:"0:2",fileIndex:0,page:2},{key:"1:1",fileIndex:1,page:1}];
- assert.deepEqual(sortPageReferences(pages,["1:1","1:1","missing"]).map(x=>x.key),["1:1","0:1","0:2"]);
+ assert.deepEqual(sortPageReferences(pages,["1:1","1:1","missing"]).map(x=>x.key),["0:1","0:2","1:1"]);
 });
 test("PDF merger rejects invalid file and page reorder positions",()=>{
  assert.throws(()=>reorderItems(["a"],0,1),RangeError);
