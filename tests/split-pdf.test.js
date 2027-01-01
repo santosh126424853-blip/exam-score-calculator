@@ -36,3 +36,5 @@ test("Split PDF handles zoom preview failures without an unhandled rejection",()
 
 
 test("Split PDF checks cancellation after asynchronous document loading",()=>{const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");assert.ok(source.includes("This PDF could not be opened. It may be damaged or password-protected.\")}\n checkAbort(signal);\n const total="));});
+
+test("Split PDF keeps Run locked while an aborted operation is still settling",()=>{const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");assert.match(source,/if\(!file\|\|processing\)return/);assert.match(source,/run\.disabled=processing\|\|!file;status\.textContent=""/);assert.match(source,/finally\{processing=false;if\(operation===operationVersion\)cancel\.hidden=true;run\.disabled=processing\|\|!file\}/)});
