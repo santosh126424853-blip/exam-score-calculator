@@ -36,7 +36,7 @@ export function mountQRGenerator(container){
   fieldsBox.replaceChildren();
   fields[type].forEach(([key,label,typeInput,placeholder])=>{
    const wrap=document.createElement("label");wrap.className="qr-field";wrap.append(document.createTextNode(label));
-   const input=document.createElement("input");input.name=key;input.type=typeInput;input.placeholder=placeholder;input.autocomplete="off";
+   const input=document.createElement("input");input.name=key;input.type=typeInput;input.placeholder=placeholder;input.autocomplete="off";if(type==="wifi"&&key==="password"){input.type="password";input.autocomplete="new-password";input.setAttribute("aria-label","Wi-Fi password");}
    if(key==="url"||key==="email")input.required=true;
    if(key==="amount"){input.min="0.01";input.step="0.01"}
    wrap.append(input);fieldsBox.append(wrap);
@@ -44,6 +44,11 @@ export function mountQRGenerator(container){
   if(type==="wifi"){
    const row=document.createElement("label");row.className="qr-field";row.append(document.createTextNode("Security"));
    const select=document.createElement("select");select.name="security";[["WPA","WPA / WPA2"],["WEP","WEP"],["nopass","No password"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;select.append(o)});row.append(select);fieldsBox.append(row);
+   const password=fieldsBox.querySelector('input[name="password"]');
+   const passwordRow=password?.closest(".qr-field");
+   const visibility=document.createElement("label");visibility.className="qr-check";const showPassword=document.createElement("input");showPassword.type="checkbox";showPassword.name="showPassword";visibility.append(showPassword,document.createTextNode("Show Wi-Fi password"));fieldsBox.append(visibility);
+   const syncPassword=()=>{const open=select.value==="nopass";if(password){password.disabled=open;password.required=!open;if(open)password.value="";}if(passwordRow)passwordRow.hidden=open;visibility.hidden=open;};
+   select.addEventListener("change",syncPassword);showPassword.addEventListener("change",()=>{if(password)password.type=showPassword.checked?"text":"password"});syncPassword();
    const hidden=document.createElement("label");hidden.className="qr-check";const check=document.createElement("input");check.type="checkbox";check.name="hidden";hidden.append(check,document.createTextNode("Hidden network"));fieldsBox.append(hidden);
   }
  }

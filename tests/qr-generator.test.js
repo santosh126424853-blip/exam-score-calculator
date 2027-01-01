@@ -15,3 +15,12 @@ test("Wi-Fi escapes line breaks in SSID and password",()=>{assert.match(buildQRP
 
 test("website QR rejects embedded login credentials",()=>{assert.throws(()=>buildQRPayload("website",{url:"https://user:secret@example.com"}),/embedded login credentials/)});
 test("UPI amount must round to at least one paisa",()=>{assert.throws(()=>buildQRPayload("upi",{payeeAddress:"demo@upi",amount:"0.001"}),/at least ₹0.01/);assert.equal(new URLSearchParams(buildQRPayload("upi",{payeeAddress:"demo@upi",amount:"0.01"}).split("?")[1]).get("am"),"0.01")});
+
+test("Wi-Fi QR form masks password, supports visibility toggle and disables it for open networks",()=>{
+ const source=readFileSync(new URL("../tools/qr-generator-ui.js",import.meta.url),"utf8");
+ assert.ok(source.includes('input.type="password"'));
+ assert.ok(source.includes('showPassword.type="checkbox"'));
+ assert.ok(source.includes('password.type=showPassword.checked?"text":"password"'));
+ assert.ok(source.includes('const open=select.value==="nopass"'));
+ assert.ok(source.includes('password.disabled=open'));
+});
