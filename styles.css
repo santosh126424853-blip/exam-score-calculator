@@ -209,3 +209,19 @@
 :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #315ce8;outline-offset:3px}
 :where(button,a,input,select,textarea):disabled{cursor:not-allowed}
 @media(forced-colors:active){:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid Highlight}}
+
+
+/* Phase 2 visual polish: distinct tool tones and a more compact homepage */
+.tool-icon.tone-blue{color:#315ce8;background:#eaf0ff}
+.tool-icon.tone-orange{color:#c96b24;background:#fff0e3}
+.tool-icon.tone-purple{color:#7451d5;background:#f0eaff}
+.tool-icon.tone-green{color:#16845f;background:#e5f7ef}
+.tool-card:focus-visible{border-color:#9eb2f7;box-shadow:0 0 0 3px #315ce81c}
+@media(min-width:681px){
+ .hero{min-height:390px;padding-top:58px;padding-bottom:44px}
+ .hero-art{height:280px}
+}
+@media(max-width:680px){
+ .hero{padding-top:42px;padding-bottom:30px}
+ .hero-art{display:none}
+}
