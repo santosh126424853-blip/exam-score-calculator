@@ -2,8 +2,8 @@ export const GST_RATES=[0,0.1,0.25,3,5,18,40];
 const money=value=>Math.round((value+Number.EPSILON)*100)/100;
 export function calculateGST(amountValue,rateValue,priceMode="exclusive",supplyType="intra"){
  const amount=Number(amountValue),rate=Number(rateValue);
- if(amountValue===""||String(amountValue).trim()===""||!Number.isFinite(amount)||amount<0||amount>1e15)throw new Error("Enter a valid amount between 0 and 1,000,000,000,000,000.");
- if(!GST_RATES.includes(rate))throw new Error("Choose a valid GST rate.");
+ if(amountValue===null||amountValue===undefined||String(amountValue).trim()===""||!Number.isFinite(amount)||amount<0||amount>1e15)throw new Error("Enter a valid amount between 0 and 1,000,000,000,000,000.");
+ if(rateValue===null||rateValue===undefined||String(rateValue).trim()===""||!Number.isFinite(rate)||!GST_RATES.includes(rate))throw new Error("Choose a valid GST rate.");
  if(!["exclusive","inclusive"].includes(priceMode))throw new Error("Choose whether GST is included in the amount.");
  if(!["intra","inter"].includes(supplyType))throw new Error("Choose a valid supply type.");
  const taxable=priceMode==="inclusive"?money(amount/(1+rate/100)):money(amount);

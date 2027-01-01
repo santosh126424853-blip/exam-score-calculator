@@ -23,3 +23,14 @@ test("rounds inclusive taxable amount and tax consistently",()=>{
  assert.equal(r.igst,15.25);
  assert.equal(r.taxable+r.igst,r.total);
 });
+
+test("rejects null, undefined and blank GST amounts instead of treating them as zero",()=>{
+ for(const value of [null,undefined,"","   "])assert.throws(()=>calculateGST(value,18),/valid amount/);
+});
+test("rejects missing or blank GST rates instead of treating them as zero",()=>{
+ for(const value of [null,undefined,"","   "])assert.throws(()=>calculateGST(100,value),/valid GST rate/);
+});
+test("still accepts a genuine zero amount and zero GST rate",()=>{
+ const result=calculateGST(0,0);
+ assert.equal(result.taxable,0);assert.equal(result.totalTax,0);assert.equal(result.total,0);
+});
