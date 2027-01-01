@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {readFileSync} from "node:fs";
 import { calculateScore, parseAnswerPairs, isPdfAnswerFile } from "../tools/score-calculator.js";
 
 test("parses direct numbered answers",()=>{
