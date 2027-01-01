@@ -33,6 +33,7 @@ export function mountPercentageCalculator(container){
  const result=document.createElement("section");result.className="percentage-result";result.setAttribute("aria-live","polite");
  function updateLabels(){const change=mode.value==="change";fields.children[0].firstChild.textContent=change?"Original value":"Percentage (X)";fields.children[1].firstChild.textContent=change?"New value":"Number (Y)";first.placeholder=change?"e.g. 100":"Enter a number";second.placeholder=change?"e.g. 125":"Enter a number";result.replaceChildren();error.textContent=""}
  mode.addEventListener("change",updateLabels);
+ [first,second].forEach(input=>input.addEventListener("input",()=>{error.textContent="";result.replaceChildren()}));
  wrap.addEventListener("submit",event=>{event.preventDefault();error.textContent="";result.replaceChildren();try{const answer=calculatePercentage(mode.value,first.value,second.value);if(!Number.isFinite(answer.value))throw new Error("The result is outside the supported range.");const heading=document.createElement("span");heading.textContent=answer.label;const value=document.createElement("strong");value.textContent=Number(answer.value.toFixed(8)).toLocaleString("en-IN")+(mode.value==="of"?"":"%");result.append(heading,value)}catch(err){error.textContent=err.message}});
  wrap.append(modeLabel,fields,submit,error);container.replaceChildren(wrap,result);updateLabels();
 }
