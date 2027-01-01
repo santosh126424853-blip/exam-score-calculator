@@ -46,7 +46,9 @@ export async function compressPdfFile(file,{quality=0.62,signal,onProgress}={}){
     renderTask=page.render({canvasContext:context,viewport,background:"rgb(255,255,255)"});await renderTask.promise;
     checkAbort(signal);
     const data=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not encode PDF page.")),"image/jpeg",quality));
+    checkAbort(signal);
     const bytes=new Uint8Array(await data.arrayBuffer());
+    checkAbort(signal);
     const image=await output.embedJpg(bytes);
     const size=page.getViewport({scale:1});
     const outPage=output.addPage([size.width,size.height]);

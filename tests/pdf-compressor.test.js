@@ -33,3 +33,5 @@ test("PDF compressor render scale keeps rounded fractional canvas dimensions wit
 test("PDF compressor render scale rejects invalid pixel ceilings",()=>assert.throws(()=>calculateRenderScale(100,100,0),RangeError));
 
 test("PDF compressor delegates loading-stage cancellation to the shared PDF loader",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.match(source,/loadPdfDocument\(file,getDocument,signal\)/);assert.match(source,/finally\{await source\.destroy\(\)\}/)});
+
+test("PDF compressor stops after an in-flight JPEG encode when cancelled",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.ok(source.includes(")),\"image/jpeg\",quality));\n    checkAbort(signal);\n    const bytes=new Uint8Array(await data.arrayBuffer());\n    checkAbort(signal);"))});

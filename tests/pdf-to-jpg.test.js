@@ -50,3 +50,5 @@ test("JPG render scale keeps rounded fractional canvas dimensions within the pix
 test("JPG render scale rejects invalid pixel ceilings",()=>assert.throws(()=>calculateJpgScale(100,100,0),RangeError));
 
 test("PDF to JPG delegates loading-stage cancellation to the shared PDF loader",()=>{const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");assert.match(source,/loadPdfDocument\(file,getDocument,signal\)/);assert.match(source,/finally\{await doc\.destroy\(\)\}/)});
+
+test("PDF to JPG stops after an in-flight JPEG encode when cancelled",()=>{const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");assert.ok(source.includes(")),\"image/jpeg\",quality));\n    checkAbort(signal);\n    const data=new Uint8Array(await blob.arrayBuffer());checkAbort(signal);"))});

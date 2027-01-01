@@ -43,8 +43,10 @@ export async function splitPdfFile(file,{mode="pages",ranges="",signal,onProgres
   const group=groups[i],doc=await PDFDocument.create();
   const indices=Array.from({length:group.end-group.start+1},(_,j)=>group.start-1+j);
   const pages=await doc.copyPages(source,indices);
+  checkAbort(signal);
   pages.forEach(page=>doc.addPage(page));
   const saved=await doc.save({useObjectStreams:true});
+  checkAbort(signal);
   outputBytes+=saved.byteLength;
   if(outputBytes>SPLIT_PDF_LIMITS.maxOutputBytes)throw new RangeError("Split files exceed the 120 MB output limit.");
   entries.push({name:"pages-"+String(group.start).padStart(3,"0")+"-"+String(group.end).padStart(3,"0")+".pdf",data:saved});

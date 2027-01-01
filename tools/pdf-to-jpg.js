@@ -80,7 +80,8 @@ export async function convertPdfToJpg(file,{pages="all",quality=0.9,signal,onPro
     context.fillStyle="#fff";context.fillRect(0,0,width,height);
     renderTask=page.render({canvasContext:context,viewport,background:"rgb(255,255,255)"});await renderTask.promise;checkAbort(signal);
     const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Could not encode page "+selected[i]+".")),"image/jpeg",quality));
-    const data=new Uint8Array(await blob.arrayBuffer());totalBytes+=data.byteLength;
+    checkAbort(signal);
+    const data=new Uint8Array(await blob.arrayBuffer());checkAbort(signal);totalBytes+=data.byteLength;
     if(totalBytes>PDF_TO_JPG_LIMITS.maxOutputBytes)throw new RangeError("The images exceed the 120 MB output limit. Select fewer pages or lower JPG quality.");
     entries.push({name:"page-"+String(selected[i]).padStart(3,"0")+".jpg",data});
     onProgress?.({current:i+1,total:selected.length});

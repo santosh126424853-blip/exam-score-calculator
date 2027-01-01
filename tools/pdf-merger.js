@@ -44,7 +44,7 @@ export async function mergePdfFiles(files,{signal,pageOrder=[]}={}){
   }
   const all=[];sources.forEach((source,fileIndex)=>{for(let page=1;page<=source.getPageCount();page++)all.push({key:fileIndex+":"+page,fileIndex,page})});
   const orderedPages=sortPageReferences(all,pageOrder);
-  for(const item of orderedPages){checkAbort(signal);const copied=await output.copyPages(sources[item.fileIndex],[item.page-1]);output.addPage(copied[0])}
+  for(const item of orderedPages){checkAbort(signal);const copied=await output.copyPages(sources[item.fileIndex],[item.page-1]);checkAbort(signal);output.addPage(copied[0])}
   checkAbort(signal);const bytes=await output.save({useObjectStreams:true});checkAbort(signal);return new Blob([bytes],{type:"application/pdf"});
  }finally{sources.length=0}
 }
