@@ -208,7 +208,7 @@ export function mountPdfMerger(container){
   });
   merge.disabled=files.length<2;
  }
- function moveFile(from,to){if(to<0||to>=files.length||from===to)return;controller?.abort();cancel.hidden=true;files=reorderItems(files,from,to);pageOrder=[];clearResult();drawList();renderPreviews()}
+ function moveFile(from,to){if(to<0||to>=files.length||from===to)return;controller?.abort();controller=null;cancel.hidden=true;files=reorderItems(files,from,to);pageOrder=[];clearResult();drawList();renderPreviews()}
  function renderPreviews(){
   const current=++revision;previewController?.abort();previewController=new AbortController();previews.replaceChildren();if(!files.length)return;
   status.textContent="Preparing page previews…";
@@ -226,7 +226,7 @@ export function mountPdfMerger(container){
  for(const type of ["dragleave","drop"]){drop.addEventListener(type,event=>{event.preventDefault();drop.classList.remove("is-over")})}
  drop.addEventListener("drop",event=>acceptSelection(event.dataTransfer.files));
  drop.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();picker.click()}});
- cancel.addEventListener("click",()=>{revision++;controller?.abort();cancel.hidden=true;merge.disabled=files.length<2;status.textContent="Merge cancelled."});
+ cancel.addEventListener("click",()=>{revision++;controller?.abort();controller=null;cancel.hidden=true;merge.disabled=files.length<2;status.textContent="Merge cancelled."});
  merge.addEventListener("click",async()=>{
   controller?.abort();controller=new AbortController();const operation=revision;const selectedFiles=files.slice();const selectedOrder=pageOrder.slice();clearResult();merge.disabled=true;cancel.hidden=false;error.textContent="";status.textContent="Merging PDFs…";
   try{const merged=await mergePdfFiles(selectedFiles,{signal:controller.signal,pageOrder:selectedOrder});if(operation!==revision)return;result=merged;status.textContent="Merged successfully · "+formatBytes(result.size);download.disabled=false}
