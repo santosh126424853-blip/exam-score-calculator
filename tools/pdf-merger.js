@@ -165,7 +165,7 @@ async function openMergePageZoom(file,pageNumber){
  }
  minus.addEventListener("click",()=>{zoom=Math.max(.5,zoom-.25);redraw()});
  plus.addEventListener("click",()=>{zoom=Math.min(4,zoom+.25);redraw()});
- overlay.addEventListener("keydown",event=>{if(event.key==="Escape")dispose()});
+ overlay.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();dispose();return}if(event.key==="Tab"){const focusable=[minus,plus,close],first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&(document.activeElement===first||!overlay.contains(document.activeElement))){event.preventDefault();last.focus()}else if(!event.shiftKey&&(document.activeElement===last||!overlay.contains(document.activeElement))){event.preventDefault();first.focus()}}});
  await redraw();close.focus();
 }
 export function mountPdfMerger(container){
