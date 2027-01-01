@@ -28,6 +28,10 @@ export function mountQRGenerator(container){
  const download=document.createElement("button");download.type="button";download.className="primary-button";download.textContent="Download PNG";download.disabled=true;
  result.append(resultTitle,preview,download);
  let type="website",qr=null,lastPayload="";
+ function invalidateGeneratedQR(){lastPayload="";qr=null;preview.replaceChildren();result.hidden=true;download.disabled=true;error.textContent=""}
+ fieldsBox.addEventListener("input",invalidateGeneratedQR);
+ fieldsBox.addEventListener("change",invalidateGeneratedQR);
+ size.addEventListener("change",invalidateGeneratedQR);
  function renderFields(){
   fieldsBox.replaceChildren();
   fields[type].forEach(([key,label,typeInput,placeholder])=>{
@@ -43,7 +47,7 @@ export function mountQRGenerator(container){
    const hidden=document.createElement("label");hidden.className="qr-check";const check=document.createElement("input");check.type="checkbox";check.name="hidden";hidden.append(check,document.createTextNode("Hidden network"));fieldsBox.append(hidden);
   }
  }
- Object.entries(titles).forEach(([id,title])=>{const b=document.createElement("button");b.type="button";b.className="qr-type"+(id===type?" is-active":"");b.textContent=title;b.setAttribute("aria-pressed",String(id===type));b.addEventListener("click",()=>{type=id;error.textContent="";result.hidden=true;download.disabled=true;[...tabs.children].forEach(x=>{x.classList.toggle("is-active",x===b);x.setAttribute("aria-pressed",String(x===b))});renderFields()});tabs.append(b)});
+ Object.entries(titles).forEach(([id,title])=>{const b=document.createElement("button");b.type="button";b.className="qr-type"+(id===type?" is-active":"");b.textContent=title;b.setAttribute("aria-pressed",String(id===type));b.addEventListener("click",()=>{type=id;invalidateGeneratedQR();[...tabs.children].forEach(x=>{x.classList.toggle("is-active",x===b);x.setAttribute("aria-pressed",String(x===b))});renderFields()});tabs.append(b)});
  form.addEventListener("submit",e=>{
   e.preventDefault();error.textContent="";result.hidden=true;download.disabled=true;
   const data=Object.fromEntries(new FormData(form).entries());data.hidden=form.elements.hidden?.checked||false;

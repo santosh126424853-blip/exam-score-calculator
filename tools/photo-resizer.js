@@ -70,13 +70,13 @@ export function mountPhotoResizer(container){
  format.addEventListener("change",invalidateSettings);
  picker.addEventListener("change",()=>{
   operationId++;run.disabled=false;
-  error.textContent="";clearResult();source=null;
+  error.textContent="";status.textContent="";clearResult();source=null;
   if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null}
   try{
    const files=validateFiles(picker.files,{accept:["image/jpeg","image/png","image/webp"],maxCount:1,maxBytes:40*1024*1024});
    source=files[0];previewURL=URL.createObjectURL(source);const img=document.createElement("img");img.alt="Selected image preview";img.src=previewURL;preview.replaceChildren(img);
    status.textContent=source.name+" · "+formatBytes(source.size);run.disabled=false;
-  }catch(e){error.textContent=e.message;run.disabled=true;preview.textContent="Your image preview will appear here."}
+  }catch(e){error.textContent=e.message;status.textContent="";run.disabled=true;preview.textContent="Your image preview will appear here."}
  });
  run.addEventListener("click",async()=>{
   if(!source)return;const current=++operationId;const selectedSource=source;const settings={width:width.value,height:height.value,targetKB:target.value,format:format.value};run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Processing image…";

@@ -201,7 +201,7 @@ export function mountSplitPdf(container){
     if(selection!==selectionVersion||previewAbort.signal.aborted){await loadedPreview?.destroy?.();return}
     previewDoc=loadedPreview;updateMode();status.textContent=previewDoc.numPages+" pages ready. Tap a page to zoom and read."
    }
-  }catch(e){if(selection===selectionVersion){if(e.name!=="AbortError")error.textContent=e.message;status.textContent="";file=null;run.disabled=true}}
+  }catch(e){if(selection===selectionVersion){if(e.name!=="AbortError")error.textContent=e.message;status.textContent="";file=null;title.textContent="Choose a PDF file";hint.textContent="Maximum 80 MB · Up to 100 pages";run.disabled=true}}
  });
  range.addEventListener("input",()=>{invalidate();if(previewDoc)syncSplitPageChecks(previews,range.value,previewDoc.numPages)});
  cancel.addEventListener("click",()=>{operationVersion++;controller?.abort();cancel.hidden=true;run.disabled=!file;status.textContent="Cancelling…"});
