@@ -226,3 +226,8 @@ test("desktop and mobile navigation menus stay mutually exclusive and dismiss ac
  assert.match(app,/mobileMenuTrigger\.setAttribute\("aria-label","Close navigation"\)/);
  assert.match(app,/mobileMenuTrigger\.setAttribute\("aria-label","Open navigation"\)/);
 });
+
+test("site scrolling respects reduced-motion accessibility preferences",()=>{
+ const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
+ assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*html\s*\{\s*scroll-behavior:\s*auto\s*\}\s*\}/);
+});
