@@ -24,7 +24,7 @@ export async function extractPdfText(file,getDocument,signal){
       const page=await pdf.getPage(number);
       try{
         const content=await page.getTextContent();
-        pages.push((content.items||[]).map(item=>String(item.str||"")).join(" "));
+        pages.push((content.items||[]).map(item=>String(item.str||"")).join(" ").replace(/\\s+/g," ").trim());
       }finally{page.cleanup?.()}
     }
     return pages.join("\\n");
