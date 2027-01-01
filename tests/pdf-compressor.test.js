@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {PDF_COMPRESSOR_LIMITS,calculateRenderScale} from "../tools/pdf-compressor.js";
 
 test("PDF compressor resource limits are bounded",()=>{
