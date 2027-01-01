@@ -1,5 +1,6 @@
 import QRCode from "../vendor/qrcode.js";
 import {buildQRPayload} from "./qr-generator.js";
+import {downloadBlob} from "../core/download-manager.js";
 
 const fields={
  website:[["url","Website URL","url","https://example.com"]],
@@ -58,7 +59,7 @@ export function mountQRGenerator(container){
  });
  download.addEventListener("click",()=>{
   const canvas=preview.querySelector("canvas");if(!canvas||!lastPayload)return;
-  canvas.toBlob(blob=>{if(!blob){error.textContent="PNG download failed. Please try again.";return}const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="examgati-qr-"+type+"-"+size.value+"px.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}, "image/png");
+  canvas.toBlob(blob=>{if(!blob){error.textContent="PNG download failed. Please try again.";return}downloadBlob(blob,"examgati-qr-"+type+"-"+size.value+"px.png")}, "image/png");
  });
  renderFields();result.hidden=true;root.append(tabs,form,result);container.replaceChildren(root);
 }
