@@ -24,6 +24,8 @@ export function mountGSTCalculator(container){
  const error=document.createElement("p");error.className="form-error";error.setAttribute("role","alert");
  const result=document.createElement("section");result.className="gst-result";result.setAttribute("aria-live","polite");
  const submit=document.createElement("button");submit.type="submit";submit.className="primary-button";submit.textContent="Calculate GST";
+ const clearStaleResult=()=>{error.textContent="";result.replaceChildren()};
+ [amount,rate,mode,supply].forEach(control=>control.addEventListener(control===amount?"input":"change",clearStaleResult));
  form.addEventListener("submit",e=>{e.preventDefault();error.textContent="";result.replaceChildren();try{const r=calculateGST(amount.value,rate.value,mode.value,supply.value);const rows=[["Taxable amount",r.taxable],["CGST",r.cgst],["SGST",r.sgst],["IGST",r.igst],["Total GST",r.totalTax],["Total amount",r.total]];rows.forEach(([name,value])=>{const row=document.createElement("div");row.className="gst-result-row";const label=document.createElement("span");label.textContent=name;const val=document.createElement("strong");val.textContent="₹"+value.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});row.append(label,val);result.append(row)})}catch(err){error.textContent=err.message}});
  form.append(field("gst-amount","Amount (₹)",amount),field("gst-rate","GST rate",rate),field("gst-mode","Amount type",mode),field("gst-supply","Place of supply",supply),submit,error);
  container.replaceChildren(form,result);
