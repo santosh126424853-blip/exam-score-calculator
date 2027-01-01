@@ -162,3 +162,10 @@ test("PDF Merger cancels active merge when page order changes or user cancels",(
  assert.match(source,/pageOrder=order;clearResult\(\);cancel\.hidden=true;merge\.disabled=files\.length<2/);
  assert.match(source,/cancel\.addEventListener\("click",\(\)=>\{revision\+\+;controller\?\.abort\(\)/);
 });
+
+test("download object URLs remain available long enough for slower browsers and clean up on failure",()=>{
+ const source=readFileSync(new URL("../core/download-manager.js",import.meta.url),"utf8");
+ assert.match(source,/if\(clicked\)window\.setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),60_000\)/);
+ assert.match(source,/else URL\.revokeObjectURL\(url\)/);
+ assert.match(source,/finally\{\s*link\.remove\(\)/);
+});
