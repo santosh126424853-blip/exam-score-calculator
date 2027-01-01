@@ -74,17 +74,17 @@ test("detects PDF answer files by MIME type or filename extension",()=>{
 test("extracts text from a PDF answer key and destroys its document",async()=>{
  let destroyed=0,cleaned=0;
  const pdf={numPages:2,async getPage(number){return {async getTextContent(){return {items:[{str:String(number)+". "},{str:number===1?"A":"C"}]}},cleanup(){cleaned++}}},async destroy(){destroyed++}};
- const text=await (await import("../tools/score-calculator.js")).extractPdfText({size:1024},()=>({promise:Promise.resolve(pdf),destroy(){}}));
+ const text=await (await import("../tools/score-calculator.js")).extractPdfText({size:1024,arrayBuffer:async()=>new ArrayBuffer(1)},()=>({promise:Promise.resolve(pdf),destroy(){}}));
  assert.equal(text,"1. A\\n2. C");assert.equal(destroyed,1);assert.equal(cleaned,2);
 });
 test("rejects oversized PDF answer files before opening them",async()=>{
  let opened=false;
- await assert.rejects((await import("../tools/score-calculator.js")).extractPdfText({size:51*1024*1024},()=>{opened=true}),/50 MB or smaller/);
+ await assert.rejects((await import("../tools/score-calculator.js")).extractPdfText({size:51*1024*1024,arrayBuffer:async()=>new ArrayBuffer(1)},()=>{opened=true}),/50 MB or smaller/);
  assert.equal(opened,false);
 });
 test("rejects PDF answer keys with more than 200 pages and still destroys them",async()=>{
  let destroyed=0;
  const pdf={numPages:201,async destroy(){destroyed++}};
- await assert.rejects((await import("../tools/score-calculator.js")).extractPdfText({size:10},()=>({promise:Promise.resolve(pdf),destroy(){}})),/more than 200 pages/);
+ await assert.rejects((await import("../tools/score-calculator.js")).extractPdfText({size:10,arrayBuffer:async()=>new ArrayBuffer(1)},()=>({promise:Promise.resolve(pdf),destroy(){}})),/more than 200 pages/);
  assert.equal(destroyed,1);
 });

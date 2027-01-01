@@ -28,7 +28,7 @@ export async function extractPdfText(file,getDocument,signal){
       }finally{page.cleanup?.()}
     }
     return pages.join("\\n");
-  }finally{await pdf.destroy?.().catch?.(()=>{})}
+  }finally{try{await pdf.destroy?.()}catch{}}
 }
 const MAX_DETAIL_ROWS = 500;
 
