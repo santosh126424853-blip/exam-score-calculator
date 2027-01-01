@@ -1,5 +1,6 @@
-import { copyFile, mkdir, access } from "node:fs/promises";
+import { copyFile, mkdir, access, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { categories, tools } from "../tools/catalog.js";
 
 const root = process.cwd();
 const output = path.join(root, "vendor");
@@ -17,7 +18,7 @@ async function firstExisting(candidates, label) {
 
 async function copy(source, destination) {
   await copyFile(source, path.join(output, destination));
-  process.stdout.write("Prepared vendor/" + destination + "\\n");
+  process.stdout.write("Prepared vendor/" + destination + "\n");
 }
 
 const pdfLibRoot = path.join(root, "node_modules", "pdf-lib");
@@ -48,3 +49,49 @@ const pdfJsLicense = await firstExisting([
 ], "PDF.js license");
 await copy(pdfLibLicense, "PDF-LIB-LICENSE");
 await copy(pdfJsLicense, "PDFJS-LICENSE");
+
+
+// Generate crawlable HTML entry points for every client-rendered route.
+const template = await readFile(path.join(root, "index.html"), "utf8");
+const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+})[character]);
+const routePages = [
+  ...tools.map(tool => ({
+    path: tool.path,
+    title: tool.name + " — ExamGati",
+    description: tool.description + " Free online tool.",
+    heading: tool.name,
+    copy: tool.description,
+    category: categories.find(item => item.id === tool.category)?.name || "Free tool",
+    related: tools.filter(item => item.category === tool.category && item.id !== tool.id).slice(0, 4)
+  })),
+  {
+    path: "/privacy-policy",
+    title: "Privacy Policy — ExamGati",
+    description: "Learn how ExamGati handles files and information when you use its browser-based tools.",
+    heading: "Privacy Policy",
+    copy: "Learn how ExamGati handles files and information when you use its browser-based tools.",
+    category: "ExamGati",
+    related: []
+  }
+];
+for (const page of routePages) {
+  const canonical = "https://examgati.pages.dev" + page.path;
+  const links = page.related.map(item =>
+    '<a href="' + escapeHtml(item.path) + '">' + escapeHtml(item.name) + '</a>'
+  ).join("");
+  const prerender = '<section id="route-prerender" class="tool-page"><nav class="tool-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>' + escapeHtml(page.category) + '</span></nav><p class="tool-page-eyebrow">' + escapeHtml(page.category.toUpperCase()) + '</p><h1>' + escapeHtml(page.heading) + '</h1><p class="tool-page-description">' + escapeHtml(page.copy) + '</p>' + (links ? '<section class="related-tools"><h2>Related tools</h2><div class="related-tool-links">' + links + '</div></section>' : '') + '</section>';
+  let html = template
+    .replace('<title>ExamGati — Free Online Tools</title>', '<title>' + escapeHtml(page.title) + '</title>')
+    .replace('content="Fast, free online PDF, image and exam utility tools. Process files in your browser without creating an account." />', 'content="' + escapeHtml(page.description) + '">')
+    .replace('content="ExamGati — Free Online Tools"', 'content="' + escapeHtml(page.title) + '"')
+    .replace('content="Fast, free online PDF, image and exam utility tools. Process files in your browser without creating an account."', 'content="' + escapeHtml(page.description) + '"')
+    .replace('content="https://examgati.pages.dev/"', 'content="' + canonical + '"')
+    .replace('href="https://examgati.pages.dev/"', 'href="' + canonical + '"')
+    .replace('<main id="main">', '<main id="main">' + prerender);
+  const destination = path.join(root, page.path.slice(1), "index.html");
+  await mkdir(path.dirname(destination), { recursive: true });
+  await writeFile(destination, html, "utf8");
+  process.stdout.write("Prerendered " + page.path + "\n");
+}

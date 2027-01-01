@@ -53,6 +53,7 @@ function isPlainPrimaryClick(event,link){
  return !event.defaultPrevented&&event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&(!link.target||link.target==="_self")&&!link.hasAttribute("download");
 }
 function renderRoute(path){
+ document.querySelector("#route-prerender")?.remove();
  const thisRoute=++routeVersion;
  disposeActiveTool();
  const tool=tools.find(t=>t.path===path);
