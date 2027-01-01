@@ -12,3 +12,5 @@ test("difficulty filter restores easy, medium and hard passage selection",()=>{f
 test("topic and difficulty filters combine without returning unrelated topics",()=>{const q=createTypingPassageQueue(600,"Environment",()=>0.2,"hard");assert.ok(q.length>0);assert.ok(q.every(p=>p.topic==="Environment"&&p.level==="hard"))});
 test("a new passage batch avoids immediately repeating the previous passage when alternatives exist",()=>{const first=createTypingPassageQueue(60,"All topics",()=>0.1,"all");const next=createTypingPassageQueue(60,"All topics",()=>0.1,"all",first[0].id);assert.notEqual(next[0].id,first[0].id)});
 test("supported durations remain available",()=>assert.deepEqual(TYPING_DURATIONS,[60,120,300,600]));
+
+test("typing UI passes the completed passage ID when rotating to a fresh batch",async()=>{const {readFile}=await import("node:fs/promises");const source=await readFile(new URL("../tools/typing-test.js",import.meta.url),"utf8");assert.match(source,/const previousId=queue\[queueIndex\]\?\.id\|\|"";\s*queueIndex\+\+;\s*if\(queueIndex>=queue\.length\)\{queue=createTypingPassageQueue\(duration,topic,Math\.random,level,previousId\)/)});

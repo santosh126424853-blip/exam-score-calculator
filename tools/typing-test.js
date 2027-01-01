@@ -118,8 +118,9 @@ export function mountTypingTest(container){
  }
  function tick(){updateStats();if(elapsed()>=duration)stop("Time is up. Review your result below.")}
  function nextPassage(){
+  const previousId=queue[queueIndex]?.id||"";
   queueIndex++;
-  if(queueIndex>=queue.length){queue=createTypingPassageQueue(duration,topic,Math.random,level,queue[queueIndex]?.id||"");queueIndex=0}
+  if(queueIndex>=queue.length){queue=createTypingPassageQueue(duration,topic,Math.random,level,previousId);queueIndex=0}
   setPassage(queue[queueIndex]);
  }
  function reset(){
