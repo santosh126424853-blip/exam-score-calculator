@@ -24,10 +24,10 @@ export async function extractPdfText(file,getDocument,signal){
       const page=await pdf.getPage(number);
       try{
         const content=await page.getTextContent();
-        pages.push((content.items||[]).map(item=>String(item.str||"")).join(" ").replace(/\\s+/g," ").trim());
+        pages.push((content.items||[]).map(item=>String(item.str||"")).join(" ").trim().split(/\s+/).join(" "));
       }finally{page.cleanup?.()}
     }
-    return pages.join("\\n");
+    return pages.join("\n");
   }finally{try{await pdf.destroy?.()}catch{}}
 }
 const MAX_DETAIL_ROWS = 500;

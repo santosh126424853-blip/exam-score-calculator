@@ -75,7 +75,7 @@ test("extracts text from a PDF answer key and destroys its document",async()=>{
  let destroyed=0,cleaned=0;
  const pdf={numPages:2,async getPage(number){return {async getTextContent(){return {items:[{str:String(number)+". "},{str:number===1?"A":"C"}]}},cleanup(){cleaned++}}},async destroy(){destroyed++}};
  const text=await (await import("../tools/score-calculator.js")).extractPdfText({size:1024,arrayBuffer:async()=>new ArrayBuffer(1)},()=>({promise:Promise.resolve(pdf),destroy(){}}));
- assert.equal(text,"1. A\\n2. C");assert.equal(destroyed,1);assert.equal(cleaned,2);
+ assert.equal(text,"1. A\n2. C");assert.equal(destroyed,1);assert.equal(cleaned,2);
 });
 test("rejects oversized PDF answer files before opening them",async()=>{
  let opened=false;
