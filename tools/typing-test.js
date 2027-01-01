@@ -41,8 +41,9 @@ export function scoreTypingPassage(target,typed){
  return {correctCharacters,wrongCharacters,typedCharacters:actual.length,correctWords,wrongWords,missedWords:Math.max(0,targetWords.length-typedWords.length),totalWords:targetWords.length};
 }
 export function calculateTypingSessionStats(correctCharacters,typedCharacters,elapsedSeconds){
- const elapsed=Math.max(0,Number(elapsedSeconds)||0),correct=Math.max(0,Number(correctCharacters)||0),typed=Math.max(0,Number(typedCharacters)||0);
- return {wpm:elapsed?Math.round(correct/5/(elapsed/60)):0,accuracy:typed?Math.round(correct/typed*100):100,correctCharacters:correct,wrongCharacters:Math.max(0,typed-correct)};
+ const finiteNonNegative=value=>{const number=Number(value);return Number.isFinite(number)?Math.max(0,number):0};
+ const elapsed=finiteNonNegative(elapsedSeconds),typed=finiteNonNegative(typedCharacters),correct=Math.min(typed,finiteNonNegative(correctCharacters));
+ return {wpm:elapsed?Math.round(correct/5/(elapsed/60)):0,accuracy:typed?Math.min(100,Math.round(correct/typed*100)):100,correctCharacters:correct,wrongCharacters:typed-correct};
 }
 export function calculateTypingStats(target,typed,elapsedSeconds){
  const score=scoreTypingPassage(target,typed),minutes=Math.max(1,Number(elapsedSeconds)||1)/60;

@@ -14,3 +14,5 @@ test("a new passage batch avoids immediately repeating the previous passage when
 test("supported durations remain available",()=>assert.deepEqual(TYPING_DURATIONS,[60,120,300,600]));
 
 test("typing UI passes the completed passage ID when rotating to a fresh batch",async()=>{const {readFile}=await import("node:fs/promises");const source=await readFile(new URL("../tools/typing-test.js",import.meta.url),"utf8");assert.match(source,/const previousId=queue\[queueIndex\]\?\.id\|\|"";\s*queueIndex\+\+;\s*if\(queueIndex>=queue\.length\)\{queue=createTypingPassageQueue\(duration,topic,Math\.random,level,previousId\)/)});
+
+test("session stats keep accuracy bounded for inconsistent or non-finite inputs",()=>{assert.deepEqual(calculateTypingSessionStats(120,100,60),{wpm:20,accuracy:100,correctCharacters:100,wrongCharacters:0});assert.deepEqual(calculateTypingSessionStats(Infinity,NaN,60),{wpm:0,accuracy:100,correctCharacters:0,wrongCharacters:0});assert.deepEqual(calculateTypingSessionStats(-5,-2,-1),{wpm:0,accuracy:100,correctCharacters:0,wrongCharacters:0})});
