@@ -188,7 +188,7 @@ export function mountPdfMerger(container){
  const status=document.createElement("p");status.className="pdf-merge-status";status.setAttribute("role","status");
  const error=document.createElement("p");error.className="pdf-merge-error";error.setAttribute("role","alert");
  actions.append(merge,cancel,download);root.append(drop,list,previewTitle,previews,actions,status,error);container.replaceChildren(root);
- let files=[],result=null,dragIndex=-1,controller=null,previewController=null,revision=0,pageOrder=[];const previewTasks=new Set();
+ let files=[],result=null,dragIndex=-1,controller=null,previewController=null,revision=0,pageOrder=[],processing=false,mergeTask=null;const previewTasks=new Set();
  function clearResult(){result=null;download.disabled=true}
  function drawList(){
   list.replaceChildren();
@@ -209,13 +209,13 @@ export function mountPdfMerger(container){
    item.addEventListener("drop",event=>{event.preventDefault();const from=dragIndex>=0?dragIndex:Number(event.dataTransfer.getData("text/plain"));item.classList.remove("is-over");if(Number.isInteger(from))moveFile(from,index)});
    list.append(item);
   });
-  merge.disabled=files.length<2;
+  merge.disabled=processing||files.length<2;
  }
  function moveFile(from,to){if(to<0||to>=files.length||from===to)return;controller?.abort();controller=null;cancel.hidden=true;files=reorderItems(files,from,to);pageOrder=[];clearResult();drawList();renderPreviews()}
  function renderPreviews(){
   const current=++revision;previewController?.abort();previewController=new AbortController();previews.replaceChildren();if(!files.length)return;
   status.textContent="Preparing page previews…";
-  const task=renderPdfPreviews(files,previews,previewController.signal,(order,message)=>{if(message){status.textContent=message;return}revision++;controller?.abort();cancel.hidden=true;pageOrder=order;clearResult();merge.disabled=files.length<2;status.textContent="Page order updated. Merge again to apply it."}).then(count=>{if(current===revision)status.textContent=count+" page preview"+(count===1?"":"s")+" ready"+(count===PDF_MERGER_LIMITS.previewPages?" · Preview limited to first 100 pages":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted){previews.replaceChildren();status.textContent="Page previews unavailable for one or more files. You can still merge them."}}).finally(()=>previewTasks.delete(task));previewTasks.add(task);return task;
+  const task=renderPdfPreviews(files,previews,previewController.signal,(order,message)=>{if(message){status.textContent=message;return}revision++;controller?.abort();cancel.hidden=true;pageOrder=order;clearResult();merge.disabled=processing||files.length<2;status.textContent="Page order updated. Merge again to apply it."}).then(count=>{if(current===revision)status.textContent=count+" page preview"+(count===1?"":"s")+" ready"+(count===PDF_MERGER_LIMITS.previewPages?" · Preview limited to first 100 pages":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted){previews.replaceChildren();status.textContent="Page previews unavailable for one or more files. You can still merge them."}}).finally(()=>previewTasks.delete(task));previewTasks.add(task);return task;
  }
  async function acceptSelection(input){
   controller?.abort();previewController?.abort();const selection=++revision;pageOrder=[];clearResult();error.textContent="";status.textContent="Updating PDF selection…";
@@ -229,14 +229,19 @@ export function mountPdfMerger(container){
  for(const type of ["dragleave","drop"]){drop.addEventListener(type,event=>{event.preventDefault();drop.classList.remove("is-over")})}
  drop.addEventListener("drop",event=>acceptSelection(event.dataTransfer.files));
  drop.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();picker.click()}});
- cancel.addEventListener("click",()=>{revision++;controller?.abort();controller=null;cancel.hidden=true;merge.disabled=files.length<2;status.textContent="Merge cancelled."});
- merge.addEventListener("click",async()=>{
-  controller?.abort();controller=new AbortController();const operation=revision;const selectedFiles=files.slice();const selectedOrder=pageOrder.slice();clearResult();merge.disabled=true;cancel.hidden=false;error.textContent="";status.textContent="Merging PDFs…";
-  try{const merged=await mergePdfFiles(selectedFiles,{signal:controller.signal,pageOrder:selectedOrder});if(operation!==revision)return;result=merged;status.textContent="Merged successfully · "+formatBytes(result.size);download.disabled=false}
-  catch(e){if(operation===revision){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}}
-  finally{if(operation===revision){cancel.hidden=true;merge.disabled=files.length<2}}
+ cancel.addEventListener("click",()=>{revision++;controller?.abort();controller=null;cancel.hidden=true;merge.disabled=processing||files.length<2;status.textContent="Merge cancelled."});
+ merge.addEventListener("click",()=>{
+  if(processing||files.length<2)return;
+  processing=true;controller?.abort();controller=new AbortController();const operation=revision;const selectedFiles=files.slice();const selectedOrder=pageOrder.slice();clearResult();merge.disabled=true;cancel.hidden=false;error.textContent="";status.textContent="Merging PDFs…";
+  const task=(async()=>{
+   try{const merged=await mergePdfFiles(selectedFiles,{signal:controller.signal,pageOrder:selectedOrder});if(operation!==revision)return;result=merged;status.textContent="Merged successfully · "+formatBytes(result.size);download.disabled=false}
+   catch(e){if(operation===revision){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}}
+   finally{processing=false;if(operation===revision)cancel.hidden=true;merge.disabled=files.length<2}
+  })();
+  mergeTask=task;
+  task.finally(()=>{if(mergeTask===task)mergeTask=null});
  });
  download.addEventListener("click",()=>{if(result)downloadBlob(result,"examgati-merged.pdf")});
- const cleanup=async()=>{revision++;controller?.abort();previewController?.abort();await activeMergeZoom?.();await Promise.allSettled([...previewTasks]);clearResult();files=[];pageOrder=[];previews.replaceChildren();list.replaceChildren()};
+ const cleanup=async()=>{revision++;controller?.abort();previewController?.abort();await activeMergeZoom?.();await Promise.allSettled([...previewTasks]);await mergeTask?.catch(()=>{});clearResult();files=[];pageOrder=[];previews.replaceChildren();list.replaceChildren()};
  return cleanup;
 }

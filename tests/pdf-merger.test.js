@@ -62,3 +62,5 @@ test("PDF merger rejects invalid file and page reorder positions",()=>{
  assert.throws(()=>reorderItems(["a"],0,1),RangeError);
  assert.throws(()=>reorderItems(["a"],-1,0),RangeError);
 });
+
+test("PDF merger serializes active merges after cancellation and waits for merge cleanup",()=>{const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");assert.ok(source.includes("processing=false,mergeTask=null"));assert.ok(source.includes("if(processing||files.length<2)return;"));assert.ok(source.includes("processing=false;if(operation===revision)cancel.hidden=true;merge.disabled=files.length<2"));assert.ok(source.includes("await mergeTask?.catch(()=>{})"))});
