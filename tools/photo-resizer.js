@@ -62,6 +62,12 @@ export function mountPhotoResizer(container){
  const download=document.createElement("button");download.type="button";download.className="secondary-button";download.textContent="Download resized image";download.disabled=true;
  let source=null,result=null,previewURL=null,operationId=0;
  const clearResult=()=>{result=null;download.disabled=true};
+ function invalidateSettings(){
+  operationId++;clearResult();run.disabled=!source;
+  if(source)status.textContent="Settings changed. Resize the image again to apply them.";
+ }
+ for(const control of [width,height,target,format])control.addEventListener("input",invalidateSettings);
+ format.addEventListener("change",invalidateSettings);
  picker.addEventListener("change",()=>{
   operationId++;run.disabled=false;
   error.textContent="";clearResult();source=null;
@@ -73,8 +79,8 @@ export function mountPhotoResizer(container){
   }catch(e){error.textContent=e.message;run.disabled=true;preview.textContent="Your image preview will appear here."}
  });
  run.addEventListener("click",async()=>{
-  if(!source)return;const current=++operationId;run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Processing image…";
-  try{const output=await resizeImage(source,{width:width.value,height:height.value,targetKB:target.value,format:format.value});if(current!==operationId)return;result=output;status.textContent=result.width+" × "+result.height+" px · "+formatBytes(result.blob.size);download.disabled=false}
+  if(!source)return;const current=++operationId;const selectedSource=source;const settings={width:width.value,height:height.value,targetKB:target.value,format:format.value};run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Processing image…";
+  try{const output=await resizeImage(selectedSource,settings);if(current!==operationId)return;result=output;status.textContent=result.width+" × "+result.height+" px · "+formatBytes(result.blob.size);download.disabled=false}
   catch(e){if(current===operationId){error.textContent=e.message;status.textContent=""}}finally{if(current===operationId)run.disabled=false}
  });
  download.addEventListener("click",()=>{if(!result)return;const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[result.format];downloadBlob(result.blob,"examgati-resized-image."+ext)});
