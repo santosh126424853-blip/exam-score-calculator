@@ -204,3 +204,14 @@ test("route metadata updates canonical and social preview URLs",()=>{
  assert.match(seo,/link\[rel="canonical"\]/);
  assert.match(seo,/new URL\(window\.location\.pathname,window\.location\.origin\)\.href/);
 });
+
+test("homepage ships canonical and social metadata in the initial HTML",()=>{
+ const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(html,/<link rel="canonical" href="https:\/\/examgati\.pages\.dev\/">);
+ assert.match(html,/<meta property="og:type" content="website">/);
+ assert.match(html,/<meta property="og:site_name" content="ExamGati">/);
+ assert.match(html,/<meta property="og:title" content="ExamGati — Free Online Tools">/);
+ assert.match(html,/<meta property="og:url" content="https:\/\/examgati\.pages\.dev\/">);
+ assert.match(html,/<meta name="twitter:card" content="summary">/);
+ assert.match(html,/<meta name="twitter:title" content="ExamGati — Free Online Tools">/);
+});
