@@ -25,3 +25,6 @@ test("render scale rejects invalid page dimensions",()=>{
 test("PDF compressor cancellation releases its controller and reports completion",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.ok(source.includes('controller?.abort();controller=null;cancel.hidden=true;run.disabled=!file;status.textContent="Cancelled."'))});
 
 test("PDF compressor checks cancellation after asynchronous page acquisition",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.ok(source.includes("try{\n    checkAbort(signal);\n    const base=page.getViewport({scale:1});"))});
+
+
+test("PDF compressor invalidation releases the aborted controller reference",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.ok(source.includes("function invalidate(){revision++;controller?.abort();controller=null;result=null;download.disabled=true;cancel.hidden=true;run.disabled=!file}"))});

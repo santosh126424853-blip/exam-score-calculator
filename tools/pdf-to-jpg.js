@@ -105,7 +105,7 @@ export function mountPdfToJpg(container){
  const error=document.createElement("p");error.className="pdf-jpg-error";error.setAttribute("role","alert");
  root.append(upload,pageLabel,qualityLabel,note,run,cancel,download,status,error);container.replaceChildren(root);
  let file=null,result=null,controller=null,revision=0;
- const invalidate=()=>{revision++;controller?.abort();result=null;download.disabled=true;cancel.hidden=true;run.disabled=!file};
+ const invalidate=()=>{revision++;controller?.abort();controller=null;result=null;download.disabled=true;cancel.hidden=true;run.disabled=!file};
  picker.addEventListener("change",()=>{revision++;controller?.abort();invalidate();error.textContent="";try{file=picker.files?.length?validatePdfForJpg(picker.files):null;title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 50 MB · Up to 100 pages";run.disabled=!file;status.textContent=""}catch(e){file=null;run.disabled=true;title.textContent="Choose a PDF file";hint.textContent="Maximum 50 MB · Up to 100 pages";status.textContent="";error.textContent=e.message}});
  quality.addEventListener("input",()=>{qualityValue.textContent=quality.value+"%";invalidate();error.textContent="";status.textContent=file?"Settings changed. Convert the PDF again.":""});
  pageInput.addEventListener("input",()=>{invalidate();error.textContent="";status.textContent=file?"Page selection changed. Convert the PDF again.":""});
