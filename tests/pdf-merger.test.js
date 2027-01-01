@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {SPLIT_PDF_LIMITS,parseSplitRanges,splitGroups} from "../tools/split-pdf.js";
-import {PDF_MERGER_LIMITS,reorderItems,sortPageReferences,validatePdfSelection} from "../tools/pdf-merger.js";
+import {PDF_MERGER_LIMITS,reorderItems,sortPageReferences,shouldInsertAfterPage,validatePdfSelection} from "../tools/pdf-merger.js";
 
 test("Split PDF limits are bounded",()=>{
  assert.equal(SPLIT_PDF_LIMITS.maxBytes,80*1024*1024);
@@ -72,3 +72,18 @@ test("PDF merger provides a dedicated pointer drag handle for touch page reorder
 test("PDF merger checks cancellation after asynchronous page copying",()=>{const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");assert.ok(source.includes("const copied=await output.copyPages(sources[item.fileIndex],[item.page-1]);checkAbort(signal);output.addPage(copied[0])"))});
 
 test("PDF merger preserves AbortError from file reads instead of reporting a damaged PDF",()=>{const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");assert.ok(source.includes('catch(error){if(error?.name==="AbortError")throw error;'))});
+
+test("PDF page drag uses horizontal position within a grid row",()=>{
+ const source={top:10,bottom:110},target={left:120,right:220,top:10,bottom:110,width:100,height:100};
+ assert.equal(shouldInsertAfterPage(source,target,190,35),true);
+ assert.equal(shouldInsertAfterPage(source,target,140,85),false);
+});
+test("PDF page drag uses vertical position when moving between grid rows",()=>{
+ const source={top:10,bottom:110},target={left:10,right:110,top:130,bottom:230,width:100,height:100};
+ assert.equal(shouldInsertAfterPage(source,target,35,190),true);
+ assert.equal(shouldInsertAfterPage(source,target,85,150),false);
+});
+test("PDF page drag completion refreshes adjacent move controls",()=>{
+ const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
+ assert.match(source,/releasePointerCapture\?\.\(event\.pointerId\);\n  syncPdfPageMoveControls\(host\);/);
+});

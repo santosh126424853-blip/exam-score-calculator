@@ -26,6 +26,13 @@ export function sortPageReferences(pageReferences,pageOrder=[]){
  selected.forEach((entry,index)=>{result[positions[index]]=entry.item});
  return result;
 }
+export function shouldInsertAfterPage(sourceRect,targetRect,clientX,clientY){
+ const sourceTop=sourceRect.top,sourceBottom=sourceRect.bottom;
+ const sameRow=sourceBottom>targetRect.top&&sourceTop<targetRect.bottom;
+ return sameRow
+  ? clientX>targetRect.left+targetRect.width/2
+  : clientY>targetRect.top+targetRect.height/2;
+}
 function checkAbort(signal){if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError")}
 export async function mergePdfFiles(files,{signal,pageOrder=[]}={}){
  const selected=Array.from(files||[]);
@@ -54,6 +61,7 @@ function enablePointerPageReorder(handle,tile,host,onPageOrder){
   if(!active||event.pointerId!==pointerId)return;
   active=false;pointerId=null;tile.classList.remove("is-dragging");
   if(handle.hasPointerCapture?.(event.pointerId))handle.releasePointerCapture(event.pointerId);
+  syncPdfPageMoveControls(host);
   onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey));
  };
  handle.addEventListener("pointerdown",event=>{
@@ -65,8 +73,8 @@ function enablePointerPageReorder(handle,tile,host,onPageOrder){
   if(!active||event.pointerId!==pointerId)return;
   const target=document.elementFromPoint(event.clientX,event.clientY)?.closest(".pdf-merge-page");
   if(!target||target===tile||target.parentElement!==host)return;
-  const rect=target.getBoundingClientRect();
-  const after=event.clientY>rect.top+rect.height/2;
+  const rect=target.getBoundingClientRect(),sourceRect=tile.getBoundingClientRect();
+  const after=shouldInsertAfterPage(sourceRect,rect,event.clientX,event.clientY);
   host.insertBefore(tile,after?target.nextSibling:target);
  });
  handle.addEventListener("pointerup",finish);
@@ -129,7 +137,7 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
      tile.addEventListener("dragstart",event=>{event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",tile.dataset.pageKey);tile.classList.add("is-dragging")});
      tile.addEventListener("dragend",()=>tile.classList.remove("is-dragging"));
      tile.addEventListener("dragover",event=>event.preventDefault());
-     tile.addEventListener("drop",event=>{event.preventDefault();const from=event.dataTransfer.getData("text/plain"),to=tile.dataset.pageKey;if(!from||from===to)return;const source=Array.from(host.children).find(el=>el.dataset.pageKey===from);if(source){const rect=tile.getBoundingClientRect();host.insertBefore(source,event.clientX>rect.left+rect.width/2?tile.nextSibling:tile);syncPdfPageMoveControls(host);onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey))}});
+     tile.addEventListener("drop",event=>{event.preventDefault();const from=event.dataTransfer.getData("text/plain"),to=tile.dataset.pageKey;if(!from||from===to)return;const source=Array.from(host.children).find(el=>el.dataset.pageKey===from);if(source){const rect=tile.getBoundingClientRect(),sourceRect=source.getBoundingClientRect();host.insertBefore(source,shouldInsertAfterPage(sourceRect,rect,event.clientX,event.clientY)?tile.nextSibling:tile);syncPdfPageMoveControls(host);onPageOrder?.(Array.from(host.children).map(el=>el.dataset.pageKey))}});
      tiles[itemIndex]=tile;
     }finally{page?.cleanup?.()}
    }
