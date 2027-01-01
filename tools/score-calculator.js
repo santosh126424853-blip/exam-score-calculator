@@ -147,8 +147,8 @@ export function mountScoreCalculator(root) {
   const urlCandidate = makeFileInput(".html,.htm,.txt,text/html,text/plain");
   urlPanel.append(field("Your response / attempted answers (HTML or TXT)",urlCandidate));
   const filePanel = makePanel("files");
-  const officialFile = makeFileInput(".html,.htm,.txt,.pdf,text/html,text/plain,application/pdf");
-  const candidateFile = makeFileInput(".html,.htm,.txt,.pdf,text/html,text/plain,application/pdf");
+  const officialFile = makeFileInput(".html,.htm,.txt,text/html,text/plain");
+  const candidateFile = makeFileInput(".html,.htm,.txt,text/html,text/plain");
   filePanel.append(field("Official answer key (HTML or TXT)",officialFile),field("Your response sheet (HTML or TXT)",candidateFile));
   const comparePanel = makePanel("compare");
   const candidateKeyFile = makeFileInput(".html,.htm,.txt,text/html,text/plain");
@@ -161,37 +161,58 @@ export function mountScoreCalculator(root) {
   const output = document.createElement("div"); output.className = "score-output";
   shell.append(intro,modeRow,...panels.values(),settings,run,status,results,output); root.append(shell);
   let activeMode = "url";
+  let operation = 0;
+  let disposed = false;
+  function invalidate() {
+    operation++;
+    if (!disposed) { run.disabled=false; run.textContent="Calculate score"; }
+  }
   function setMode(mode) {
+    invalidate();
     activeMode=mode;
     for (const [id,panel] of panels) panel.hidden=id!==mode;
     modeRow.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.mode===mode));b.classList.toggle("is-active",b.dataset.mode===mode)});
     status.textContent=""; status.classList.remove("is-error"); output.replaceChildren();
   }
   modeRow.addEventListener("click",e=>{const button=e.target.closest("button[data-mode]");if(button)setMode(button.dataset.mode)});
+  for (const control of [url,positive,negative]) control.addEventListener("input",invalidate);
+  for (const control of [urlCandidate,officialFile,candidateFile,candidateKeyFile,officialKeyFile]) control.addEventListener("change",invalidate);
   run.addEventListener("click",async()=>{
+    const currentOperation=++operation;
+    const mode=activeMode;
+    const answerUrl=url.value.trim();
+    const selectedUrlCandidate=urlCandidate.files[0];
+    const selectedOfficial=officialFile.files[0];
+    const selectedCandidate=candidateFile.files[0];
+    const selectedCandidateKey=candidateKeyFile.files[0];
+    const selectedOfficialKey=officialKeyFile.files[0];
     run.disabled=true; run.textContent="Calculating…"; status.textContent=""; status.classList.remove("is-error"); output.replaceChildren();
     try {
       const pos=Number(positive.value), neg=Number(negative.value);
       if(!Number.isFinite(pos)||!Number.isFinite(neg)||pos<=0||neg<0) throw new Error("Positive marks must be greater than zero; negative marks cannot be below zero.");
       let candidate, official;
-      if(activeMode==="url") {
-        if(!url.value.trim()) throw new Error("Enter the answer-key URL.");
-        if(!urlCandidate.files[0]) throw new Error("Upload your response sheet (HTML or TXT).");
-        [official,candidate]=await Promise.all([fetchAnswerKey(url.value.trim()).then(t=>parseOrThrow(t,"answer key")),readTextFile(urlCandidate.files[0]).then(t=>parseOrThrow(t,"response sheet"))]);
-      } else if(activeMode==="files") {
-        if(!officialFile.files[0]||!candidateFile.files[0]) throw new Error("Choose both the official answer key and your response sheet.");
-        [official,candidate]=await Promise.all([readTextFile(officialFile.files[0]).then(t=>parseOrThrow(t,"official answer key")),readTextFile(candidateFile.files[0]).then(t=>parseOrThrow(t,"response sheet"))]);
+      if(mode==="url") {
+        if(!answerUrl) throw new Error("Enter the answer-key URL.");
+        if(!selectedUrlCandidate) throw new Error("Upload your response sheet (HTML or TXT).");
+        [official,candidate]=await Promise.all([fetchAnswerKey(answerUrl).then(t=>parseOrThrow(t,"answer key")),readTextFile(selectedUrlCandidate).then(t=>parseOrThrow(t,"response sheet"))]);
+      } else if(mode==="files") {
+        if(!selectedOfficial||!selectedCandidate) throw new Error("Choose both the official answer key and your response sheet.");
+        [official,candidate]=await Promise.all([readTextFile(selectedOfficial).then(t=>parseOrThrow(t,"official answer key")),readTextFile(selectedCandidate).then(t=>parseOrThrow(t,"response sheet"))]);
       } else {
-        if(!candidateKeyFile.files[0]||!officialKeyFile.files[0]) throw new Error("Choose both candidate and official answer-key files.");
-        [candidate,official]=await Promise.all([readTextFile(candidateKeyFile.files[0]).then(t=>parseOrThrow(t,"candidate key")),readTextFile(officialKeyFile.files[0]).then(t=>parseOrThrow(t,"official key"))]);
+        if(!selectedCandidateKey||!selectedOfficialKey) throw new Error("Choose both candidate and official answer-key files.");
+        [candidate,official]=await Promise.all([readTextFile(selectedCandidateKey).then(t=>parseOrThrow(t,"candidate key")),readTextFile(selectedOfficialKey).then(t=>parseOrThrow(t,"official key"))]);
       }
+      if(disposed||currentOperation!==operation)return;
       const result=calculateScore(candidate,official,pos,neg);
       status.textContent=""; status.classList.remove("is-error"); renderResult(result,output);
-    } catch(error) { status.textContent=error instanceof Error?error.message:"Could not calculate the score."; status.classList.add("is-error"); }
-    finally { run.disabled=false; run.textContent="Calculate score"; }
+    } catch(error) {
+      if(!disposed&&currentOperation===operation){status.textContent=error instanceof Error?error.message:"Could not calculate the score."; status.classList.add("is-error");}
+    } finally {
+      if(!disposed&&currentOperation===operation){run.disabled=false; run.textContent="Calculate score";}
+    }
   });
   setMode("url");
-  return () => { root.replaceChildren(); };
+  return () => { disposed=true; operation++; root.replaceChildren(); };
 }
 
 function renderResult(result, output) {
