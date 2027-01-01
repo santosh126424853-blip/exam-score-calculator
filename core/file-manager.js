@@ -1,4 +1,17 @@
 export const DEFAULT_FILE_LIMITS=Object.freeze({image:{count:1,maxBytes:40*1024*1024},pdf:{count:30,maxBytes:100*1024*1024}});
+const MIME_EXTENSIONS=Object.freeze({
+ "application/pdf":[".pdf"],"image/jpeg":[".jpg",".jpeg"],"image/png":[".png"],
+ "image/webp":[".webp"],"image/gif":[".gif"],"text/plain":[".txt"],
+ "text/html":[".html",".htm"],"image/svg+xml":[".svg"]
+});
+function matchesFileType(file,name,type,rule){
+ const expected=String(rule).toLowerCase();
+ if(expected.startsWith("."))return name.endsWith(expected);
+ if(expected.endsWith("/*"))return type.startsWith(expected.slice(0,-1));
+ if(expected.endsWith("/"))return type.startsWith(expected);
+ if(type)return type===expected;
+ return (MIME_EXTENSIONS[expected]||[]).some(extension=>name.endsWith(extension));
+}
 export function validateFiles(fileList,{accept=[],maxCount=1,maxBytes=40*1024*1024}={}){
  const files=Array.from(fileList||[]);
  if(!Number.isInteger(maxCount)||maxCount<1||!Number.isFinite(maxBytes)||maxBytes<0)throw new RangeError("Invalid file validation limits.");
@@ -8,7 +21,7 @@ export function validateFiles(fileList,{accept=[],maxCount=1,maxBytes=40*1024*10
   const name=String(file?.name||"").toLowerCase();
   if(!file||!Number.isFinite(file.size)||file.size<0)throw new Error((file?.name||"Selected file")+" has an invalid file size.");
   const type=String(file.type||"").toLowerCase();
-  const allowed=!accept.length||accept.some(rule=>{const expected=String(rule).toLowerCase();return expected.endsWith("/")?type.startsWith(expected):type===expected||name.endsWith(expected)});
+  const allowed=!accept.length||accept.some(rule=>matchesFileType(file,name,type,rule));
   if(!allowed)throw new Error("Unsupported file type: "+(file.name||"selected file"));
   if(file.size>maxBytes)throw new Error((file.name||"File")+" is larger than the allowed file size.");
  }
