@@ -35,7 +35,7 @@ test("Split PDF shows a completed cancellation status",()=>{const source=readFil
 
 test("Split PDF handles zoom preview failures without an unhandled rejection",()=>{const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");assert.ok(source.includes('openSplitPageZoom(doc,number).catch(()=>{status.textContent="Could not open the zoomed page preview."})'))});
 
-test("Split PDF cancellation releases the active controller",()=>{const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");assert.ok(source.includes('controller?.abort();controller=null;cancel.hidden=true;run.disabled=!file;status.textContent="Cancelled."'))});
+test("Split PDF cancellation releases the active controller",()=>{const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");assert.ok(source.includes('controller?.abort();controller=null;cancel.hidden=true;run.disabled=processing||!file;status.textContent="Cancelled."'))});
 
 test("PDF merger checks cancellation after asynchronous page acquisition",()=>{const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");assert.ok(source.includes("page=await item.doc.getPage(item.page);\n     checkAbort(signal);\n     const viewport=page.getViewport({scale:0.22});"))});
 

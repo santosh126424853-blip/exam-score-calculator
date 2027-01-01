@@ -32,7 +32,7 @@ test("Image to PDF ignores stale conversion results after settings or selection 
 
 test("invalidating Image to PDF work resets the busy controls and stale result",()=>{
  const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");
- assert.match(source,/function invalidateOperation\(\)\{operationVersion\+\+;controller\?\.abort\(\);controller=null;cancel\.hidden=true;make\.disabled=!items\.length;result=null;download\.disabled=true\}/);
+ assert.match(source,/function invalidateOperation\(\)\{operationVersion\+\+;controller\?\.abort\(\);controller=null;cancel\.hidden=true;make\.disabled=processing\|\|!items\.length;result=null;download\.disabled=true\}/);
  assert.match(source,/size\.addEventListener\("change",\(\)=>\{invalidateOperation\(\)/);
  assert.match(source,/cancel\.addEventListener\("click",\(\)=>\{invalidateOperation\(\)/);
 });

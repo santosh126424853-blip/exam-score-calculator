@@ -22,12 +22,12 @@ test("render scale rejects invalid page dimensions",()=>{
  assert.throws(()=>calculateRenderScale(NaN,100),RangeError);
 });
 
-test("PDF compressor cancellation releases its controller and reports completion",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.ok(source.includes('controller?.abort();controller=null;cancel.hidden=true;run.disabled=!file;status.textContent="Cancelled."'))});
+test("PDF compressor cancellation releases its controller and reports completion",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.ok(source.includes('controller?.abort();controller=null;cancel.hidden=true;run.disabled=processing||!file;status.textContent="Cancelled."'))});
 
 test("PDF compressor checks cancellation after asynchronous page acquisition",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.ok(source.includes("try{\n    checkAbort(signal);\n    const base=page.getViewport({scale:1});"))});
 
 
-test("PDF compressor invalidation releases the aborted controller reference",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.ok(source.includes("function invalidate(){revision++;controller?.abort();controller=null;result=null;download.disabled=true;cancel.hidden=true;run.disabled=!file}"))});
+test("PDF compressor invalidation releases the aborted controller reference",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.ok(source.includes("function invalidate(){revision++;controller?.abort();controller=null;result=null;download.disabled=true;cancel.hidden=true;run.disabled=processing||!file}"))});
 
 test("PDF compressor render scale keeps rounded fractional canvas dimensions within the pixel limit",()=>{const width=10000.5,height=899.5,scale=calculateRenderScale(width,height,9_000_000);assert.ok(Math.ceil(width*scale)*Math.ceil(height*scale)<=9_000_000)});
 test("PDF compressor render scale rejects invalid pixel ceilings",()=>assert.throws(()=>calculateRenderScale(100,100,0),RangeError));
