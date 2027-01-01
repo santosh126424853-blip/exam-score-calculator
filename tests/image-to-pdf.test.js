@@ -62,3 +62,5 @@ test("Image to PDF validates individual and combined file sizes and formats",()=
 });
 
 test("Image to PDF provides pointer-based touch reordering with a dedicated handle",()=>{const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");assert.ok(source.includes("function enableImagePointerReorder(handle,item,host,onReorder)"));assert.ok(source.includes('drag.className="image-to-pdf-drag-handle"'));assert.ok(source.includes('handle.addEventListener("pointermove"'));assert.ok(source.includes('handle.setPointerCapture?.(pointerId)'));assert.ok(source.includes('handle.addEventListener("pointercancel",finish)'))});
+
+test("Image to PDF provides an accessible per-image remove action and releases its preview URL",()=>{const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");assert.ok(source.includes('remove.className="secondary-button image-to-pdf-remove"'));assert.ok(source.includes('remove.setAttribute("aria-label","Remove "+item.file.name)'));assert.ok(source.includes("URL.revokeObjectURL(item.url)"));assert.ok(source.includes("items=items.filter(entry=>entry!==item)"))});
