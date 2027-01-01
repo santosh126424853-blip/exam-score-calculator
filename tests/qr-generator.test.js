@@ -12,3 +12,6 @@ test("rejects unsupported types and payloads over 2,000 characters",()=>{assert.
 test("contact vCard escapes field delimiters and line breaks",()=>{const payload=buildQRPayload("contact",{name:"Asha;Admin\nTEL:99999999",organization:"A,B"});assert.match(payload,/FN:Asha\\;Admin\\nTEL:99999999/);assert.match(payload,/ORG:A\\,B/)});
 test("contact validates optional phone and email fields",()=>{assert.throws(()=>buildQRPayload("contact",{name:"Asha",phone:"bad"}),/valid contact phone/);assert.throws(()=>buildQRPayload("contact",{name:"Asha",email:"bad"}),/valid contact email/)});
 test("Wi-Fi escapes line breaks in SSID and password",()=>{assert.match(buildQRPayload("wifi",{ssid:"Home\nGuest",password:"pass\nword"}),/S:Home\\nGuest;P:pass\\nword/)});
+
+test("website QR rejects embedded login credentials",()=>{assert.throws(()=>buildQRPayload("website",{url:"https://user:secret@example.com"}),/embedded login credentials/)});
+test("UPI amount must round to at least one paisa",()=>{assert.throws(()=>buildQRPayload("upi",{payeeAddress:"demo@upi",amount:"0.001"}),/at least ₹0.01/);assert.equal(new URLSearchParams(buildQRPayload("upi",{payeeAddress:"demo@upi",amount:"0.01"}).split("?")[1]).get("am"),"0.01")});
