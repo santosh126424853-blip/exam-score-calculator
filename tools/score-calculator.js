@@ -76,7 +76,7 @@ async function fetchAnswerKey(url, signal) {
   try { parsed = new URL(url); } catch { throw new Error("Enter a valid answer-key URL."); }
   if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Only HTTP and HTTPS answer-key links are supported.");
   let response;
-  try { response = await fetch(parsed.href, { mode: "cors", credentials: "omit", signal }); }
+  try { response = await fetch(parsed.href, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", signal }); }
   catch { throw new Error("This website blocked browser access (CORS/login restriction). Download the answer key and upload its HTML/TXT file instead."); }
   if (!response.ok) throw new Error("Answer-key website returned an error (" + response.status + ").");
   const length = Number(response.headers.get("content-length") || 0);
