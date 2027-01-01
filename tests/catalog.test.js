@@ -44,6 +44,13 @@ test("lazy-loaded tools mount only for the latest active route",()=>{
  assert.doesNotMatch(app,/currentRoute/);
 });
 
+test("QR PNG downloads use the shared download manager",()=>{
+ const qr=readFileSync(new URL("../tools/qr-generator-ui.js",import.meta.url),"utf8");
+ assert.match(qr,/import \{downloadBlob\} from "\.\.\/core\/download-manager\.js"/);
+ assert.match(qr,/downloadBlob\(blob,"examgati-qr-"/);
+ assert.doesNotMatch(qr,/URL\.createObjectURL/);
+});
+
 test("PDF preview workers finish before document cleanup",()=>{
  const merger=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
  assert.match(merger,/Promise\.allSettled\(Array\.from\(\{length:Math\.min\(PDF_MERGER_LIMITS\.previewWorkers,queue\.length\)\},worker\)\)/);
