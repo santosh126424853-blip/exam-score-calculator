@@ -25,12 +25,12 @@ export async function resizeImage(file,options){
  if(!(file instanceof Blob))throw new TypeError("Choose an image file first.");
  if(file.size>40*1024*1024)throw new RangeError("Image must be 40 MB or smaller.");
  const settings=validateResizeOptions(options);
- let bitmap;
+ let bitmap,canvas;
  try{bitmap=await createImageBitmap(file,{imageOrientation:"from-image"})}catch{throw new Error("This image could not be opened. Try another JPG, PNG or WebP file.")}
  try{
   if(bitmap.width*bitmap.height>MAX_INPUT_PIXELS)throw new RangeError("Image dimensions exceed the 40-megapixel limit.");
   const size=calculateResize(bitmap.width,bitmap.height,settings.width,settings.height);
-  const canvas=document.createElement("canvas");canvas.width=size.width;canvas.height=size.height;
+  canvas=document.createElement("canvas");canvas.width=size.width;canvas.height=size.height;
   const ctx=canvas.getContext("2d",{alpha:settings.format!=="image/jpeg"});
   if(!ctx)throw new Error("Canvas is not available in this browser.");
   if(settings.format==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,size.width,size.height)}
@@ -43,7 +43,7 @@ export async function resizeImage(file,options){
   }else blob=await encodeCanvas(canvas,settings.format);
   if(blob.size>MAX_OUTPUT_BYTES)throw new RangeError("Output is larger than 10 MB. Reduce the dimensions or choose JPG.");
   return {blob,width:size.width,height:size.height,format:settings.format};
- }finally{bitmap.close?.()}
+ }finally{bitmap.close?.();if(canvas){canvas.width=0;canvas.height=0}}
 }
 export function mountPhotoResizer(container){
  const root=document.createElement("section");root.className="photo-resizer";
