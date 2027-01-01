@@ -85,5 +85,5 @@ test("PDF page drag uses vertical position when moving between grid rows",()=>{
 });
 test("PDF page drag completion refreshes adjacent move controls",()=>{
  const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
- assert.match(source,/releasePointerCapture\?\.\(event\.pointerId\);\n  syncPdfPageMoveControls\(host\);/);
+ assert.match(source,/handle\.releasePointerCapture\?\.\(event\.pointerId\);\n  syncPdfPageMoveControls\(host\);/);
 });
