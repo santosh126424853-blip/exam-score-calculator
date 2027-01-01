@@ -204,3 +204,8 @@
 
 
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+
+/* Consistent keyboard focus visibility across navigation and tool controls */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #315ce8;outline-offset:3px}
+:where(button,a,input,select,textarea):disabled{cursor:not-allowed}
+@media(forced-colors:active){:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid Highlight}}
