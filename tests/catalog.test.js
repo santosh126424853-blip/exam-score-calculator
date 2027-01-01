@@ -179,3 +179,9 @@ test("Score Calculator aborts answer-key network requests when inputs change or 
  assert.match(score,/fetchAnswerKey\(answerUrl,controller\.signal\)/);
  assert.match(score,/disposed=true; operation\+\+; activeController\?\.abort\(\)/);
 });
+
+test("route navigation uses standard immediate scroll behavior",()=>{
+ const router=readFileSync(new URL("../core/router.js",import.meta.url),"utf8");
+ assert.match(router,/window\.scrollTo\(\{top:0,behavior:"auto"\}\)/);
+ assert.doesNotMatch(router,/behavior:"instant"/);
+});
