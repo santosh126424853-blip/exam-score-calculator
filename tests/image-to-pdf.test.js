@@ -36,3 +36,15 @@ test("invalidating Image to PDF work resets the busy controls and stale result",
  assert.match(source,/size\.addEventListener\("change",\(\)=>\{invalidateOperation\(\)/);
  assert.match(source,/cancel\.addEventListener\("click",\(\)=>\{invalidateOperation\(\)/);
 });
+
+test("Image to PDF zoom dialog traps keyboard focus and restores its opener",()=>{
+ const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");
+ assert.match(source,/const returnFocus=document\.activeElement/);
+ assert.match(source,/overlay\.setAttribute\("aria-modal","true"\)/);
+ assert.match(source,/overlay\.setAttribute\("aria-label","Zoomed image preview: "/);
+ assert.match(source,/if\(e\.key==="Escape"\)\{e\.preventDefault\(\);dispose\(\);return\}/);
+ assert.match(source,/if\(e\.key==="Tab"\)\{const focusable=\[minus,plus,close\]/);
+ assert.match(source,/last\.focus\(\)/);
+ assert.match(source,/first\.focus\(\)/);
+ assert.match(source,/returnFocus\?\.focus\?\.\(\)/);
+});
