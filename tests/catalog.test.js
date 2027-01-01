@@ -204,7 +204,7 @@ test("route metadata updates canonical and social preview URLs",()=>{
  assert.match(seo,/meta\[property="og:url"\]/);
  assert.match(seo,/meta\[name="twitter:card"\]/);
  assert.match(seo,/link\[rel="canonical"\]/);
- assert.match(seo,/new URL\\(window\\.location\\.pathname,"https:\\/\\/examgati\\.pages\\.dev"\\)\\.href/);
+ assert.ok(seo.includes('const pageUrl=new URL(window.location.pathname,"https://examgati.pages.dev").href;'));
 });
 
 test("homepage ships canonical and social metadata in the initial HTML",()=>{

@@ -41,7 +41,7 @@ test("preview pages retain production canonical URLs and mobile navigation contr
  const seo=await read("core/seo-manager.js");
  const html=await read("index.html");
  assert.match(seo,/const pageUrl=new URL\(window\.location\.pathname,"https:\/\/examgati\.pages\.dev"\)\.href/);
- assert.match(seo,/og:url[\\s\\S]*pageUrl/);
+ assert.ok(seo.includes('setMeta(\'meta[property="og:url"]\',["property","og:url"],pageUrl);'));
  assert.match(seo,/canonical\.href=pageUrl/);
  assert.match(html,/id="mobile-menu-button"[^>]*aria-controls="mobile-nav"/);
  assert.match(html,/rel="icon" type="image\/svg\+xml"/);
