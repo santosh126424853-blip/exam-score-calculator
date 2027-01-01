@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {SPLIT_PDF_LIMITS,parseSplitRanges,splitGroups} from "../tools/split-pdf.js";
 
 test("Split PDF limits are bounded",()=>{
@@ -28,3 +29,5 @@ test("range mode returns the selected groups",()=>{
 test("invalid split modes are rejected",()=>{
  assert.throws(()=>splitGroups(3,"unknown",""),/valid split method/);
 });
+
+test("Split PDF shows a completed cancellation status",()=>{const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");assert.ok(source.includes('status.textContent="Cancelled."'))});

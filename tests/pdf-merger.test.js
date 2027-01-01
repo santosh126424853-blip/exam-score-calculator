@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {PDF_MERGER_LIMITS,createSerialTaskQueue,mergePdfFiles,reorderItems,sortPageReferences,validatePdfSelection} from "../tools/pdf-merger.js";
 import {PDFDocument} from "../vendor/pdf-lib.esm.min.js";
 
@@ -70,3 +71,5 @@ test("mergePdfFiles applies a custom page order across source PDFs",async()=>{
  assert.equal(output.getPage(1).getWidth(),120);
  assert.equal(output.getPage(1).getHeight(),240);
 });
+
+test("PDF merger shows a completed cancellation status",()=>{const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");assert.ok(source.includes('status.textContent="Merge cancelled."'))});

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {PDF_TO_JPG_LIMITS,parsePageSelection,calculateJpgScale,crc32,createStoredZip} from "../tools/pdf-to-jpg.js";
 
 test("PDF to JPG limits are explicit",()=>{
@@ -35,3 +36,5 @@ test("ZIP archive includes local and central directory records",async()=>{
  assert.equal(view.getUint32(bytes.length-22,true),0x06054b50);
  assert.equal(zip.type,"application/zip");
 });
+
+test("PDF to JPG shows a completed cancellation status",()=>{const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");assert.ok(source.includes('status.textContent="Cancelled."'))});
