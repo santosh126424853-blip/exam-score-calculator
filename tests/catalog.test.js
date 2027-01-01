@@ -237,3 +237,12 @@ test("interactive controls have visible keyboard focus and forced-colors support
  assert.match(css,/:where\(a,button,input,select,textarea,\[tabindex\]\):focus-visible\{outline:3px solid #315ce8;outline-offset:3px\}/);
  assert.match(css,/@media\(forced-colors:active\)\{[^}]*focus-visible\{outline:2px solid Highlight\}/);
 });
+
+test("calculator results are cleared when their inputs change",()=>{
+ const gst=readFileSync(new URL("../tools/gst-calculator.js",import.meta.url),"utf8");
+ const emi=readFileSync(new URL("../tools/emi-calculator.js",import.meta.url),"utf8");
+ const percentage=readFileSync(new URL("../tools/percentage-calculator.js",import.meta.url),"utf8");
+ assert.match(gst,/\[amount,rate,mode,supply\]\.forEach\(control=>control\.addEventListener\(control===amount\?"input":"change",clearStaleResult\)\)/);
+ assert.match(emi,/form\.addEventListener\("input",\(\)=>\{error\.textContent="";result\.replaceChildren\(\)\}\)/);
+ assert.match(percentage,/\[first,second\]\.forEach\(input=>input\.addEventListener\("input",\(\)=>\{error\.textContent="";result\.replaceChildren\(\)\}\)\)/);
+});
