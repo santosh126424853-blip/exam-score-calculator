@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {readFileSync} from "node:fs";
 import { calculateScore, parseAnswerPairs, isPdfAnswerFile } from "../tools/score-calculator.js";
 
 test("parses direct numbered answers",()=>{
@@ -93,4 +94,10 @@ test("rejects PDF answer keys with more than 200 pages and still destroys them",
 test("all Score Calculator answer-key and response file pickers accept PDF files",()=>{
  const source=readFileSync(new URL("../tools/score-calculator.js",import.meta.url),"utf8");
  assert.equal((source.match(/makeFileInput\("\.html,\.htm,\.txt,\.pdf,application\/pdf,text\/html,text\/plain"\)/g)||[]).length,5);
+});
+
+test("Score Calculator preserves AbortError when answer-key URL fetch is cancelled",()=>{
+ const source=readFileSync(new URL("../tools/score-calculator.js",import.meta.url),"utf8");
+ assert.ok(source.includes('if(signal?.aborted||error?.name==="AbortError")throw new DOMException("The operation was cancelled.","AbortError")'));
+ assert.ok(source.includes("This website blocked browser access (CORS/login restriction)"));
 });

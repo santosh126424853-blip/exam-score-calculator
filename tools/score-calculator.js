@@ -114,7 +114,7 @@ async function fetchAnswerKey(url, signal) {
   if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Only HTTP and HTTPS answer-key links are supported.");
   let response;
   try { response = await fetch(parsed.href, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", signal }); }
-  catch { throw new Error("This website blocked browser access (CORS/login restriction). Download the answer key and upload its HTML/TXT file instead."); }
+  catch (error) { if(signal?.aborted||error?.name==="AbortError")throw new DOMException("The operation was cancelled.","AbortError"); throw new Error("This website blocked browser access (CORS/login restriction). Download the answer key and upload its HTML/TXT file instead."); }
   if (!response.ok) throw new Error("Answer-key website returned an error (" + response.status + ").");
   const length = Number(response.headers.get("content-length") || 0);
   if (length > MAX_URL_BYTES) throw new Error("Answer-key page is larger than the 15 MB limit.");
