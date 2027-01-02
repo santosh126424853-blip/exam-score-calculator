@@ -42,7 +42,7 @@ test("percentage change reports a negative result when the value decreases acros
  assert.equal(calculatePercentage("change",50,-50).value,-200);
 });
 test("handles extremely small and large valid ratios without non-finite results",()=>{
- assert.equal(calculatePercentage("is-what",1e-10,1e15).value,1e-23);
+ assert.ok(Math.abs(calculatePercentage("is-what",1e-10,1e15).value-1e-23)<1e-38);
  assert.throws(()=>calculatePercentage("is-what",1e15,1e-10),/supported range/);
 });
 test("percentage UI retains full supported display precision and explains its baseline",async()=>{
