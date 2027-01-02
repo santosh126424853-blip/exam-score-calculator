@@ -32,7 +32,7 @@ export function createTypingPassageQueue(duration=120,topic="All topics",random=
  return shuffled.slice(0,Math.min(count,shuffled.length));
 }
 export function scoreTypingPassage(target,typed){
- const expected=String(target),actual=String(typed).replace(/\\s+$/,"");
+ const expected=String(target),actual=String(typed).replace(/\s+$/,"");
  let correctCharacters=0,wrongCharacters=0;
  for(let i=0;i<actual.length;i++){if(i<expected.length&&actual[i]===expected[i])correctCharacters++;else wrongCharacters++}
  const typedWords=actual.trim()?actual.trim().split(/\s+/):[],targetWords=expected.trim()?expected.trim().split(/\s+/):[];
