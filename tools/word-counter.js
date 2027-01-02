@@ -25,3 +25,5 @@ export function mountWordCounter(container){
  input.addEventListener("input",update);
  wrap.append(label,input,hint,grid,clear);container.replaceChildren(wrap);update();
 }
+
+// Unicode sentence segmentation is used when available; fallback keeps decimal points inside numbers.
