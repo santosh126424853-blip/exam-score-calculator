@@ -66,7 +66,8 @@ export function mountPhotoResizer(container){
  const pickerLabel=document.createElement("label");pickerLabel.className="photo-upload";pickerLabel.textContent="Choose a photo or signature";
  const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";pickerLabel.append(picker);
  const note=document.createElement("p");note.className="photo-note";note.textContent="JPG, PNG or WebP · Up to 40 MB and 40 megapixels · Processed on this device.";
- const preview=document.createElement("div");preview.className="photo-preview";preview.textContent="Your image preview will appear here.";
+ const preview=document.createElement("div");preview.className="photo-preview";preview.textContent="Your original image preview will appear here.";
+ const resultPreview=document.createElement("div");resultPreview.className="photo-result-preview";resultPreview.textContent="Your resized image preview will appear here.";
  const fields=document.createElement("div");fields.className="photo-fields";
  const presetLabel=document.createElement("label");presetLabel.className="photo-field";presetLabel.append(document.createTextNode("Exam preset (check your current notification)"));
  const preset=document.createElement("select");
@@ -88,8 +89,8 @@ export function mountPhotoResizer(container){
  const error=document.createElement("p");error.className="photo-error";error.setAttribute("role","alert");
  const run=document.createElement("button");run.type="button";run.className="primary-button";run.textContent="Resize image";run.disabled=true;
  const download=document.createElement("button");download.type="button";download.className="secondary-button";download.textContent="Download resized image";download.disabled=true;
- let source=null,result=null,previewURL=null,operationId=0,processing=false;
- const clearResult=()=>{result=null;download.disabled=true};
+ let source=null,result=null,previewURL=null,resultURL=null,operationId=0,processing=false;
+ const clearResult=()=>{result=null;download.disabled=true;if(resultURL){URL.revokeObjectURL(resultURL);resultURL=null}resultPreview.textContent="Your resized image preview will appear here."};
  function invalidateSettings(){
   operationId++;clearResult();run.disabled=processing||!source;error.textContent="";
   if(source)status.textContent="Settings changed. Resize the image again to apply them.";else status.textContent="";
@@ -116,10 +117,10 @@ export function mountPhotoResizer(container){
  });
  run.addEventListener("click",async()=>{
   if(!source||processing)return;processing=true;const current=++operationId;const selectedSource=source;const settings={width:width.value,height:height.value,targetKB:target.value,format:format.value,fitMode:fitMode.value};const selectedPreset=preset.value;run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Processing image…";
-  try{const output=await resizeImage(selectedSource,settings);if(current!==operationId)return;result=output;status.textContent=result.width+" × "+result.height+" px · "+formatBytes(result.blob.size);const limits=selectedPreset==="ssc-signature"?{min:10,max:20}:selectedPreset==="rrb-sm-2026"?{min:30,max:49}:null;if(limits){const actualKB=result.blob.size/1024;if(actualKB<limits.min||actualKB>limits.max)status.textContent+=" · Outside the preset KB range; adjust dimensions or quality and check the final size.";else status.textContent+=" · Within the preset KB range; confirm the current official notice before upload.";}download.disabled=false}
+  try{const output=await resizeImage(selectedSource,settings);if(current!==operationId)return;result=output;resultURL=URL.createObjectURL(result.blob);const resultImg=document.createElement("img");resultImg.src=resultURL;resultImg.alt="Resized image preview";resultPreview.replaceChildren(resultImg);status.textContent=result.width+" × "+result.height+" px · "+formatBytes(result.blob.size);const limits=selectedPreset==="ssc-signature"?{min:10,max:20}:selectedPreset==="rrb-sm-2026"?{min:30,max:49}:null;if(limits){const actualKB=result.blob.size/1024;if(actualKB<limits.min||actualKB>limits.max)status.textContent+=" · Outside the preset KB range; adjust dimensions or quality and check the final size.";else status.textContent+=" · Within the preset KB range; confirm the current official notice before upload.";}download.disabled=false}
   catch(e){if(current===operationId){error.textContent=e.message;status.textContent=""}}finally{processing=false;run.disabled=!source}
  });
  download.addEventListener("click",()=>{if(!result)return;const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[result.format];downloadBlob(result.blob,"examgati-resized-image."+ext)});
- root.append(pickerLabel,note,preview,fields,run,download,status,error);container.replaceChildren(root);
- return ()=>{operationId++;if(previewURL)URL.revokeObjectURL(previewURL);source=null;result=null};
+ root.append(pickerLabel,note,preview,fields,run,resultPreview,download,status,error);container.replaceChildren(root);
+ return ()=>{operationId++;if(previewURL)URL.revokeObjectURL(previewURL);if(resultURL)URL.revokeObjectURL(resultURL);source=null;result=null};
 }
