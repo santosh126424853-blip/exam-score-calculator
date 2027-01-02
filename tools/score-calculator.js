@@ -120,7 +120,7 @@ async function readTextFile(file,signal) {
   if (file.size > MAX_TEXT_BYTES) throw new Error("HTML/TXT file must be 20 MB or smaller.");
   const raw = await file.text();
   if (signal?.aborted) throw new DOMException("The operation was cancelled.","AbortError");
-  return /\\.html?$/i.test(file.name) || /text\\/html|application\\/xhtml\\+xml/i.test(file.type) ? decodeHtml(raw) : raw;
+  return /\.html?$/i.test(file.name) || /text\/html|application\/xhtml\+xml/i.test(file.type) ? decodeHtml(raw) : raw;
 }
 
 async function fetchAnswerKey(url, signal) {
