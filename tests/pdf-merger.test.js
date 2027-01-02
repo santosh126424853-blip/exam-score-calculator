@@ -113,8 +113,8 @@ test("PDF merge validates actual file types and readable file objects before loa
 });
 test("PDF Merger explains the preview cap and exposes file management controls",()=>{
  const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
- assert.match(source,/return \{previewed:queue\.length,total:totalPages\}/);
- assert.match(source,/summary\.previewed\+" of "\+summary\.total\+" pages previewed/);
+ assert.match(source,/return queue\.length/);
+ assert.match(source,/Preview capped at 100 pages; all pages will still be merged/);
  assert.match(source,/sortFiles\.textContent="Sort files A–Z"/);
  assert.match(source,/clearFiles\.textContent="Clear all"/);
  assert.match(source,/remove\.textContent="Remove"/);
