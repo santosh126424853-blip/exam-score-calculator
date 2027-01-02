@@ -13,6 +13,8 @@ export function createSerialTaskQueue(){
   drain(){return pending}
  };
 }
+export function sortPdfFiles(files){return Array.from(files||[]).sort((a,b)=>String(a?.name||"").localeCompare(String(b?.name||""),undefined,{numeric:true,sensitivity:"base"}))}
+export function removePdfFile(files,index){const list=Array.from(files||[]);if(!Number.isInteger(index)||index<0||index>=list.length)throw new RangeError("Invalid file position.");return list.filter((_,i)=>i!==index)}
 export function reorderItems(items,fromIndex,toIndex){
  const list=Array.from(items||[]);
  if(!Number.isInteger(fromIndex)||!Number.isInteger(toIndex)||fromIndex<0||toIndex<0||fromIndex>=list.length||toIndex>=list.length)throw new RangeError("Invalid reorder position.");
