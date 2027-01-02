@@ -249,3 +249,11 @@ test("calculator results are cleared when their inputs change",()=>{
  assert.match(emi,/form\.addEventListener\("input",\(\)=>\{error\.textContent="";result\.replaceChildren\(\)\}\)/);
  assert.match(percentage,/\[first,second\]\.forEach\(input=>input\.addEventListener\("input",\(\)=>\{error\.textContent="";result\.replaceChildren\(\)\}\)\)/);
 });
+
+test("homepage keeps category navigation in the header and uses a compact responsive tool grid",()=>{
+ const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
+ assert.match(css,/\.tool-filter-row\{display:none!important\}/);
+ assert.match(css,/\.tools-grid\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+ assert.match(css,/@media\(max-width:900px\)\{\s*\.tools-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+ assert.match(css,/@media\(max-width:680px\)\{\s*\.tools-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+});
