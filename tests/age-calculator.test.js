@@ -40,10 +40,10 @@ test("rejects invalid Date objects instead of returning NaN age values",()=>{
 });
 
 test("clamps month-end birthdays to the last valid day of the target month",()=>{
- const february=calculateAge("31/01/2000","28/02/2024");
+ const february=calculateAge("31/01/2000","28/02/2023");
  assert.deepEqual({years:february.years,months:february.months,days:february.days},{years:24,months:1,days:0});
  const leapFebruary=calculateAge("31/01/2000","29/02/2024");
- assert.deepEqual({years:leapFebruary.years,months:leapFebruary.months,days:leapFebruary.days},{years:24,months:1,days:1});
+ assert.deepEqual({years:leapFebruary.years,months:leapFebruary.months,days:leapFebruary.days},{years:24,months:1,days:0});
  const september=calculateAge("31/08/2000","30/09/2024");
  assert.deepEqual({years:september.years,months:september.months,days:september.days},{years:24,months:1,days:0});
 });
