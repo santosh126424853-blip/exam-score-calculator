@@ -96,11 +96,21 @@ export function isPdfAnswerFile(file) {
   if (!file) return false;
   const type=String(file.type||"").trim().toLowerCase();
   if (type) return type==="application/pdf";
-  return /\.pdf$/i.test(String(file.name||""));
+  return /\\.pdf$/i.test(String(file.name||""));
+}
+
+export function isSupportedAnswerFile(file) {
+  if (!file) return false;
+  const type=String(file.type||"").trim().toLowerCase();
+  if (type) return type==="application/pdf"||type==="text/plain"||type==="text/html"||type==="application/xhtml+xml";
+  return /\\.(?:pdf|html?|txt)$/i.test(String(file.name||""));
 }
 
 async function readTextFile(file,signal) {
   if (!file) throw new Error("Please choose a file.");
+  if (!Number.isFinite(file.size)||file.size<0) throw new Error("The selected file has an invalid size.");
+  if (!isSupportedAnswerFile(file)) throw new Error("Choose a PDF, HTML or TXT answer file.");
+  if (signal?.aborted) throw new DOMException("The operation was cancelled.","AbortError");
   const isPdf = isPdfAnswerFile(file);
   if (isPdf) {
     const pdfjs=await getPdfJs();
@@ -108,7 +118,8 @@ async function readTextFile(file,signal) {
   }
   if (file.size > MAX_TEXT_BYTES) throw new Error("HTML/TXT file must be 20 MB or smaller.");
   const raw = await file.text();
-  return /\.html?$/i.test(file.name) || /text\/html/i.test(file.type) ? decodeHtml(raw) : raw;
+  if (signal?.aborted) throw new DOMException("The operation was cancelled.","AbortError");
+  return /\\.html?$/i.test(file.name) || /text\\/html|application\\/xhtml\\+xml/i.test(file.type) ? decodeHtml(raw) : raw;
 }
 
 async function fetchAnswerKey(url, signal) {
