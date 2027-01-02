@@ -75,3 +75,26 @@ test("Image to PDF drag uses vertical position between grid rows",()=>{
  assert.equal(shouldInsertAfterImage(source,target,35,190),true);
  assert.equal(shouldInsertAfterImage(source,target,85,150),false);
 });
+
+test("Image to PDF applies a cumulative budget to embedded image data",()=>{
+ assert.equal(IMAGE_TO_PDF_LIMITS.maxEmbeddedBytes,100*1024*1024);
+ const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");
+ assert.match(source,/embeddedBytes\+=sourceBytes\.byteLength/);
+ assert.match(source,/embeddedBytes\+=bytes\.byteLength/);
+ assert.match(source,/Prepared image data exceeds 100 MB/);
+});
+test("Image to PDF validates direct conversion inputs and strict rotations",()=>{
+ const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");
+ assert.match(source,/validateImageSelection\(list\.map\(\(entry,index\)=>\{/);
+ assert.match(source,/!Number\.isFinite\(rotation\)\|\|!Number\.isInteger\(rotation\)\|\|rotation%90!==0/);
+});
+test("Image to PDF reselects the same file and handles dropped files without assigning input.files",()=>{
+ const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");
+ assert.match(source,/finally\{picker\.value=""\}\}picker\.addEventListener\("change",\(\)=>handleSelectedFiles\(picker\.files\)\)/);
+ assert.match(source,/handleSelectedFiles\(e\.dataTransfer\.files\)/);
+ assert.doesNotMatch(source,/picker\.files=e\.dataTransfer\.files/);
+});
+test("Image to PDF keeps create action disabled while an operation is active",()=>{
+ const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");
+ assert.match(source,/make\.disabled=processing\|\|!items\.length\}\}\);cancel\.addEventListener/);
+});
