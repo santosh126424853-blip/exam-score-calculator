@@ -38,3 +38,4 @@ test("word counter statistics are a labelled group rather than a noisy live regi
  assert.match(source,/setAttribute\("aria-label","Live text statistics"\)/);
  assert.doesNotMatch(source,/setAttribute\("aria-live","polite"\)/);
 });
+
