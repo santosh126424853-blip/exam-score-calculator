@@ -49,3 +49,32 @@ test("route cleanup failures are handled and modified link clicks remain native"
   assert.ok(app.includes(guard),"Missing navigation guard: "+guard);
  }
 });
+
+const mountById={
+ "score-calculator":"mountScoreCalculator",
+ "photo-signature-resizer":"mountPhotoResizer",
+ "pdf-merger":"mountPdfMerger",
+ "pdf-compressor":"mountPdfCompressor",
+ "image-to-pdf":"mountImageToPdf",
+ "pdf-to-jpg":"mountPdfToJpg",
+ "split-pdf":"mountSplitPdf",
+ "image-compressor":"mountImageCompressor",
+ "age-calculator":"mountAgeCalculator",
+ "typing-test":"mountTypingTest",
+ "qr-code-generator":"mountQRGenerator",
+ "gst-calculator":"mountGSTCalculator",
+ "emi-calculator":"mountEMICalculator",
+ "percentage-calculator":"mountPercentageCalculator",
+ "word-counter":"mountWordCounter"
+};
+
+test("all 15 lazy-loaded tool modules import successfully and expose their routed mount function",async()=>{
+ for(const tool of tools){
+  const moduleName=moduleById[tool.id];
+  const mountName=mountById[tool.id];
+  assert.ok(mountName,"Missing mount function mapping for "+tool.id);
+  const module=await import("../tools/"+moduleName);
+  assert.equal(typeof module[mountName],"function",tool.id+" must export "+mountName);
+ }
+ assert.equal(Object.keys(mountById).length,tools.length);
+});
