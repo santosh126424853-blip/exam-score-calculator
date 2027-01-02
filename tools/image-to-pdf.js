@@ -10,12 +10,13 @@ export function shouldInsertAfterImage(sourceRect,targetRect,clientX,clientY){
 export function imagePageDimensions(width,height,mode="a4",rotation=0){if(!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1||width*height>IMAGE_TO_PDF_LIMITS.maxPixelsPerImage)throw new RangeError("Image exceeds the 16-megapixel limit.");if(!Number.isFinite(rotation)||rotation%90!==0)throw new RangeError("Image rotation must be a multiple of 90 degrees.");const swap=Math.abs(rotation)%180===90,w=swap?height:width,h=swap?width:height;if(mode==="original")return {width:w,height:h};if(mode!=="a4")throw new Error("Choose A4 or original image size.");const a4w=595.28,a4h=841.89,landscape=w>h,pageW=landscape?a4h:a4w,pageH=landscape?a4w:a4h,scale=Math.min(pageW/w,pageH/h);return {width:pageW,height:pageH,imageWidth:w*scale,imageHeight:h*scale}}
 export function getImageEmbeddingFormat(file){
  const name=String(file?.name||"").toLowerCase();
- const type=file?.type||"";
+ const type=String(file?.type||"").toLowerCase();
  if(type==="image/png"||(!type&&name.endsWith(".png")))return "png";
  if(type==="image/jpeg"||(!type&&/\.jpe?g$/.test(name)))return "jpeg";
  if(type==="image/webp"||(!type&&name.endsWith(".webp")))return "png";
  throw new Error("Use a JPG, PNG or WebP image.");
 }
+export function trackEmbeddedImageBytes(currentBytes,additionalBytes){if(!Number.isSafeInteger(currentBytes)||currentBytes<0||!Number.isSafeInteger(additionalBytes)||additionalBytes<0)throw new RangeError("Invalid prepared image data size.");const total=currentBytes+additionalBytes;if(!Number.isSafeInteger(total)||total>IMAGE_TO_PDF_LIMITS.maxEmbeddedBytes)throw new RangeError("Prepared image data exceeds 100 MB. Reduce the image count or use smaller images.");return total}
 function checkAbort(signal){if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError")}
 export async function createImagePdf(items,{pageSize="a4",signal,onProgress}={}){
  const list=Array.from(items||[]);
@@ -41,7 +42,7 @@ export async function createImagePdf(items,{pageSize="a4",signal,onProgress}={})
    let image;
    if(format==="png"&&rot===0){
     const sourceBytes=await file.arrayBuffer();checkAbort(signal);
-    embeddedBytes+=sourceBytes.byteLength;if(embeddedBytes>IMAGE_TO_PDF_LIMITS.maxEmbeddedBytes)throw new RangeError("Prepared image data exceeds 100 MB. Reduce the image count or use smaller images.");
+    embeddedBytes=trackEmbeddedImageBytes(embeddedBytes,sourceBytes.byteLength);
     image=await pdf.embedPng(new Uint8Array(sourceBytes));
    }else{
     const swap=rot===90||rot===270,canvas=document.createElement("canvas");
@@ -56,7 +57,7 @@ export async function createImagePdf(items,{pageSize="a4",signal,onProgress}={})
     try{blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Could not prepare "+file.name)),mime,format==="jpeg"?.92:undefined));
      const encodedBytes=await blob.arrayBuffer();checkAbort(signal);
      const bytes=new Uint8Array(encodedBytes);
-     embeddedBytes+=bytes.byteLength;if(embeddedBytes>IMAGE_TO_PDF_LIMITS.maxEmbeddedBytes)throw new RangeError("Prepared image data exceeds 100 MB. Reduce the image count or use smaller images.");
+     embeddedBytes=trackEmbeddedImageBytes(embeddedBytes,bytes.byteLength);
      image=format==="png"?await pdf.embedPng(bytes):await pdf.embedJpg(bytes);
     }finally{canvas.width=canvas.height=1}
    }
