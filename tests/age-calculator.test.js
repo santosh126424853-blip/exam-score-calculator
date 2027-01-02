@@ -53,3 +53,24 @@ test("keeps exact month anniversaries distinct from the following day",()=>{
  assert.deepEqual({years:exact.years,months:exact.months,days:exact.days},{years:24,months:1,days:0});
  assert.deepEqual({years:next.years,months:next.months,days:next.days},{years:24,months:1,days:1});
 });
+
+test("treats Date inputs as local calendar dates consistently",()=>{
+ const birth=new Date(2000,0,31,23,45),today=new Date(2024,2,1,0,15);
+ const age=calculateAge(birth,today);
+ assert.deepEqual({years:age.years,months:age.months,days:age.days},{years:24,months:1,days:1});
+});
+test("rejects Date inputs outside supported calendar years",()=>{
+ const beforeEra=new Date(0);beforeEra.setFullYear(0,0,1);
+ assert.throws(()=>calculateAge(beforeEra,new Date(2026,0,1)),/valid dates/);
+});
+test("uses the documented February 28 anniversary for leap-day births in non-leap years",()=>{
+ const age=calculateAge("29/02/2000","28/02/2023");
+ assert.deepEqual({years:age.years,months:age.months,days:age.days},{years:23,months:0,days:0});
+ assert.equal(age.nextBirthdayDays,365);
+});
+test("returns a non-negative whole number of days until the next birthday",()=>{
+ for(const today of ["01/01/2024","28/02/2024","29/02/2024","01/03/2024","31/12/2024"]){
+  const age=calculateAge("29/02/2000",today);
+  assert.ok(Number.isInteger(age.nextBirthdayDays)&&age.nextBirthdayDays>=0);
+ }
+});
