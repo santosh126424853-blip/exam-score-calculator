@@ -1,7 +1,7 @@
 import {downloadBlob} from "../core/download-manager.js";
 import {validateFiles,formatBytes} from "../core/file-manager.js";
 
-const MAX_INPUT_BYTES=40*1024*1024,MAX_INPUT_PIXELS=40_000_000,MAX_OUTPUT_PIXELS=16_000_000;
+const MAX_INPUT_BYTES=40*1024*1024,MAX_INPUT_PIXELS=40_000_000,MAX_OUTPUT_PIXELS=16_000_000,MAX_OUTPUT_BYTES=80*1024*1024;
 export function calculateCompressionDimensions(width,height,maxWidth){
  const w=Number(width),h=Number(height),limit=Number(maxWidth);
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w*h>MAX_INPUT_PIXELS)throw new RangeError("Image dimensions exceed the 40-megapixel limit.");
@@ -19,6 +19,8 @@ export function validateCompressionOptions({quality,width,format}){
 }
 export async function compressImage(file,options){
  if(!(file instanceof Blob))throw new TypeError("Choose an image file first.");
+ if(!["image/jpeg","image/png","image/webp"].includes(String(file.type||"").toLowerCase()))throw new TypeError("Choose a valid JPG, PNG or WebP image.");
+ if(!Number.isFinite(file.size)||file.size<1)throw new RangeError("The selected image is empty or invalid.");
  if(file.size>MAX_INPUT_BYTES)throw new RangeError("Image must be 40 MB or smaller.");
  const settings=validateCompressionOptions(options);
  let bitmap;
@@ -33,6 +35,9 @@ export async function compressImage(file,options){
   if(settings.format!=="image/png"){ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height)}
   ctx.drawImage(bitmap,0,0,width,height);
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Your browser could not create this image format.")),settings.format,settings.quality));
+  if(blob.type!==settings.format)throw new Error("Your browser did not support the selected output format. Choose another format and try again.");
+  if(!Number.isFinite(blob.size)||blob.size<1)throw new Error("The browser created an empty image. Try another format or smaller dimensions.");
+  if(blob.size>MAX_OUTPUT_BYTES)throw new RangeError("Compressed output is larger than 80 MB. Reduce the maximum width and try again.");
   return {blob,width,height,format:settings.format,originalBytes:file.size,savedBytes:Math.max(0,file.size-blob.size)};
  }finally{if(canvas){canvas.width=1;canvas.height=1}bitmap.close?.()}
 }
@@ -70,15 +75,15 @@ export function mountImageCompressor(container){
   operationId++;run.disabled=processing;
   source=null;result=null;run.disabled=true;download.disabled=true;status.textContent="";error.textContent="";
   if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null}
-  try{source=validateFiles(picker.files,{accept:["image/jpeg","image/png","image/webp"],maxCount:1,maxBytes:MAX_INPUT_BYTES})[0];previewURL=URL.createObjectURL(source);const img=document.createElement("img");img.src=previewURL;img.alt="Selected image preview";preview.replaceChildren(img);status.textContent=source.name+" · "+formatBytes(source.size);run.disabled=processing}
+  try{source=validateFiles(picker.files,{accept:["image/jpeg","image/png","image/webp"],maxCount:1,maxBytes:MAX_INPUT_BYTES})[0];picker.value="";previewURL=URL.createObjectURL(source);const img=document.createElement("img");img.src=previewURL;img.alt="Selected image preview";preview.replaceChildren(img);status.textContent=source.name+" · "+formatBytes(source.size);run.disabled=processing}
   catch(e){error.textContent=e.message;preview.textContent="Image preview"}
  });
  run.addEventListener("click",async()=>{
-  if(!source||processing)return;processing=true;const current=++operationId;const selectedSource=source;const settings={quality:quality.value,width:width.value,format:format.value};run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Compressing…";
+  if(!source||processing)return;processing=true;const current=++operationId;const selectedSource=source;let settings;try{settings={quality:quality.value,width:width.value,format:format.value};validateCompressionOptions(settings)}catch(e){processing=false;run.disabled=false;error.textContent=e.message;return}run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Compressing…";
   try{const output=await compressImage(selectedSource,settings);if(current!==operationId)return;result=output;status.textContent=formatBytes(result.originalBytes)+" → "+formatBytes(result.blob.size)+" · "+(result.savedBytes?formatBytes(result.savedBytes)+" smaller":"No size reduction");download.disabled=result.blob.size>=source.size}
   catch(e){if(current===operationId){error.textContent=e.message;status.textContent=""}}finally{processing=false;run.disabled=!source}
  });
  download.addEventListener("click",()=>{if(!result||!source||result.blob.size>=source.size)return;const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[result.format];downloadBlob(result.blob,"examgati-compressed-image."+ext)});
  root.append(upload,note,preview,controls,run,download,status,error);container.replaceChildren(root);
- return ()=>{operationId++;if(previewURL)URL.revokeObjectURL(previewURL);source=null;result=null};
+ return ()=>{operationId++;if(previewURL)URL.revokeObjectURL(previewURL);previewURL=null;source=null;result=null;processing=false};
 }
