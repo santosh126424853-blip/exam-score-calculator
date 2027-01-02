@@ -38,6 +38,13 @@ test("every generated route has complete, route-specific search and social metad
     assert.ok(html.includes('<link rel="canonical" href="' + canonical + '">'), "Wrong canonical for " + page.path);
     assert.ok(!html.includes('content="ExamGati — Free Online Tools"'), "Homepage social title leaked into " + page.path);
     assert.ok(!html.includes('content="Fast, free online PDF, image and exam utility tools.'), "Homepage description leaked into " + page.path);
+    assert.equal((html.match(/<title>/g) || []).length, 1, "Route must have exactly one document title: " + page.path);
+    assert.equal((html.match(/<meta name="description"/g) || []).length, 1, "Route must have exactly one meta description: " + page.path);
+    assert.equal((html.match(/<link rel="canonical"/g) || []).length, 1, "Route must have exactly one canonical link: " + page.path);
+    assert.equal((html.match(/<meta property="og:url"/g) || []).length, 1, "Route must have exactly one Open Graph URL: " + page.path);
+    assert.ok(html.includes('<link rel="stylesheet" href="/styles.css">'), "Route lost the shared stylesheet: " + page.path);
+    assert.ok(html.includes('<script type="module" src="/app.js"></script>'), "Route lost the interactive app entry point: " + page.path);
+    assert.ok(html.includes('<main id="main">'), "Route lost the main landmark: " + page.path);
     assert.equal(canonicals.has(canonical), false, "Duplicate canonical " + canonical);
     canonicals.add(canonical);
   }
