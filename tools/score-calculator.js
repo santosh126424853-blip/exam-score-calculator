@@ -97,14 +97,14 @@ export function isPdfAnswerFile(file) {
   if (!file) return false;
   const type=String(file.type||"").trim().toLowerCase();
   if (type) return type==="application/pdf";
-  return /\\.pdf$/i.test(String(file.name||""));
+  return /\.pdf$/i.test(String(file.name||""));
 }
 
 export function isSupportedAnswerFile(file) {
   if (!file) return false;
   const type=String(file.type||"").trim().toLowerCase();
   if (type) return type==="application/pdf"||type==="text/plain"||type==="text/html"||type==="application/xhtml+xml";
-  return /\\.(?:pdf|html?|txt)$/i.test(String(file.name||""));
+  return /\.(?:pdf|html?|txt)$/i.test(String(file.name||""));
 }
 
 async function readTextFile(file,signal) {
