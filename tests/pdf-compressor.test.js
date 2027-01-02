@@ -38,7 +38,8 @@ test("PDF compressor stops after an in-flight JPEG encode when cancelled",()=>{c
 
 test("PDF compressor rejects conflicting MIME types but accepts blank browser MIME",()=>{assert.throws(()=>validatePdfForCompression([{name:"fake.pdf",type:"text/plain",size:100}]),/Unsupported file type/);assert.equal(validatePdfForCompression([{name:"scan.pdf",type:"",size:100}]).name,"scan.pdf")});
 
-\ntest("compression summary reports savings and rejects invalid sizes",async()=>{
+
+test("compression summary reports savings and rejects invalid sizes",async()=>{
  const {getCompressionSummary}=await import("../tools/pdf-compressor.js");
  assert.deepEqual(getCompressionSummary(1000,650),{originalBytes:1000,compressedBytes:650,savedBytes:350,smaller:true,percent:35});
  assert.equal(getCompressionSummary(1000,1200).smaller,false);
