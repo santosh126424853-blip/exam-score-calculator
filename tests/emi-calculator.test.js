@@ -26,3 +26,27 @@ test("handles extremely small positive interest rates without numeric cancellati
  assert.ok(Math.abs(r.emi-1000)<1e-8);
  assert.ok(r.totalInterest>=0);
 });
+
+test("supports the maximum 100-year tenure and enforces the 1,200-payment ceiling",()=>{
+ const r=calculateEMI(120000,0,100);
+ assert.equal(r.months,1200);
+ assert.equal(r.emi,100);
+});
+test("rejects tenure that rounds below one monthly instalment",()=>{
+ assert.throws(()=>calculateEMI(1000,8,0.04),/1,200 monthly payments/);
+});
+test("rejects non-finite and out-of-range loan inputs",()=>{
+ for(const value of ["Infinity","NaN","-Infinity"])assert.throws(()=>calculateEMI(value,8,5));
+ assert.throws(()=>calculateEMI(1000,8,100.01));
+ assert.throws(()=>calculateEMI(1000,100.01,5));
+});
+test("keeps results finite at the upper supported loan and rate boundary",()=>{
+ const r=calculateEMI(1e15,100,100);
+ assert.ok(Number.isFinite(r.emi));
+ assert.ok(Number.isFinite(r.totalPayment));
+ assert.ok(Number.isFinite(r.totalInterest));
+});
+test("validates fractional tenure using the documented whole-month conversion",()=>{
+ assert.equal(calculateEMI(12000,0,1.04).months,12);
+ assert.equal(calculateEMI(12000,0,1.05).months,13);
+});
