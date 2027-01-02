@@ -122,3 +122,10 @@ test("Score Calculator validates answer files and checks cancellation around tex
  assert.match(source,/if\(!isSupportedAnswerFile\(file\)\) throw new Error\("Choose a PDF, HTML or TXT answer file\."\)/);
  assert.match(source,/if\(signal\?\.aborted\) throw new DOMException\("The operation was cancelled\.","AbortError"\)/);
 });
+
+test("PDF extraction preserves cancellation during the final page and cleans up",async()=>{
+ const controller=new AbortController();let cleaned=0,destroyed=0;
+ const pdf={numPages:1,async getPage(){return {async getTextContent(){controller.abort();return {items:[{str:"1. A"}]}},cleanup(){cleaned++}}},async destroy(){destroyed++}};
+ await assert.rejects((await import("../tools/score-calculator.js")).extractPdfText({size:12,arrayBuffer:async()=>new ArrayBuffer(1)},()=>({promise:Promise.resolve(pdf),destroy(){}}),controller.signal),error=>error.name==="AbortError");
+ assert.equal(cleaned,1);assert.equal(destroyed,1);
+});
