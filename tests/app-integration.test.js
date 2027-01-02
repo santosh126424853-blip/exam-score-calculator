@@ -118,3 +118,14 @@ test("SPA route changes move keyboard focus to the new page heading",async()=>{
  assert.match(app,/focusRouteHeading\(shouldFocus\);return\}/);
  assert.match(app,/focusRouteHeading\(shouldFocus\);\s*\n\}/);
 });
+
+test("mobile category and All tools navigation restore focus to the filtered tools heading",async()=>{
+ const app=await readFile(new URL("../app.js",import.meta.url),"utf8");
+ assert.match(app,/function focusToolsHeading\(\)/);
+ assert.match(app,/heading\.setAttribute\("tabindex","-1"\)/);
+ assert.match(app,/document\.querySelector\("#tools"\)\.scrollIntoView\(\{behavior:"auto"\}\)/);
+ assert.match(app,/heading\.focus\(\{preventScroll:true\}\)/);
+ assert.match(app,/activeCategory=c\.id;renderTools\(\);closeMenus\(\);focusToolsHeading\(\)/);
+ assert.match(app,/activeCategory="all";renderTools\(\);focusToolsHeading\(\)/);
+ assert.doesNotMatch(app,/scrollIntoView\(\{behavior:"smooth"\}\)/);
+});
