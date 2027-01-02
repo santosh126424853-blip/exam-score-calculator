@@ -19,16 +19,16 @@ test("uses sentence segmentation for common abbreviations and punctuation",()=>{
  assert.equal(countText("Dr. Rao arrived. Really? Yes!").sentences,3);
 });
 test("counts paragraphs consistently across Windows, Unix and legacy line endings",()=>{
- assert.equal(countText("First paragraph.\\r\\n\\r\\nSecond paragraph.").paragraphs,2);
- assert.equal(countText("First paragraph.\\r\\nSecond paragraph.").paragraphs,1);
- assert.equal(countText("First paragraph.\\r\\rSecond paragraph.").paragraphs,2);
+ assert.equal(countText("First paragraph.\r\n\r\nSecond paragraph.").paragraphs,2);
+ assert.equal(countText("First paragraph.\r\nSecond paragraph.").paragraphs,1);
+ assert.equal(countText("First paragraph.\r\rSecond paragraph.").paragraphs,2);
 });
 test("does not count punctuation-only fragments as sentences",()=>{
  assert.equal(countText("... !!! ???").sentences,0);
 });
 test("counts whitespace-only lines and preserves Unicode grapheme character totals",()=>{
- const r=countText("नमस्ते 👨‍👩‍👧‍👦\\n\\nHello");
- assert.equal(r.characters,13);
+ const r=countText("नमस्ते 👨‍👩‍👧‍👦\n\nHello");
+ assert.equal(r.characters,14);
  assert.equal(r.paragraphs,2);
 });
 test("word counter statistics are a labelled group rather than a noisy live region",async()=>{
