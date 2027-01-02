@@ -4,6 +4,11 @@ import {loadPdfDocument} from "../core/pdf-loader.js";
 
 export const PDF_COMPRESSOR_LIMITS=Object.freeze({maxBytes:80*1024*1024,maxPages:100,maxPagePixels:9_000_000,maxTotalPixels:80_000_000,maxOutputBytes:120*1024*1024});
 export function validatePdfForCompression(files){return validateFiles(files,{accept:["application/pdf"],maxCount:1,maxBytes:PDF_COMPRESSOR_LIMITS.maxBytes})[0]}
+export function getCompressionSummary(originalBytes,compressedBytes){
+ if(!Number.isFinite(originalBytes)||originalBytes<=0||!Number.isFinite(compressedBytes)||compressedBytes<0)throw new RangeError("Invalid PDF sizes.");
+ const savedBytes=originalBytes-compressedBytes;
+ return Object.freeze({originalBytes,compressedBytes,savedBytes,smaller:savedBytes>0,percent:Math.round((savedBytes/originalBytes)*100)});
+}
 export function calculateRenderScale(width,height,maxPixels=PDF_COMPRESSOR_LIMITS.maxPagePixels){
  if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0||!Number.isFinite(maxPixels)||maxPixels<1)throw new RangeError("Invalid PDF page dimensions or pixel limit.");
  const initial=Math.min(2,Math.sqrt(maxPixels/(width*height)));
@@ -22,7 +27,7 @@ export async function compressPdfFile(file,{quality=0.62,signal,onProgress}={}){
  const source=await loadPdfDocument(file,getDocument,signal);
  const pageCount=source.numPages;
  if(pageCount>PDF_COMPRESSOR_LIMITS.maxPages){await source.destroy();throw new RangeError("This PDF has more than 100 pages.")}
- let output,totalPixels=0;
+ let output,totalPixels=0,totalEncodedBytes=0;
  try{
   output=await PDFDocument.create();
   for(let index=1;index<=pageCount;index++){
@@ -89,16 +94,16 @@ export function mountPdfCompressor(container){
  function invalidate(){revision++;controller?.abort();controller=null;result=null;download.disabled=true;cancel.hidden=true;run.disabled=processing||!file}
  picker.addEventListener("change",()=>{
   invalidate();error.textContent="";
-  try{file=picker.files?.length?validatePdfForCompression(picker.files):null;title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 80 MB · Up to 100 pages";run.disabled=processing||!file;status.textContent=""}
+  try{file=picker.files?.length?validatePdfForCompression(picker.files):null;picker.value="";title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 80 MB · Up to 100 pages";run.disabled=processing||!file;status.textContent=""}
   catch(e){file=null;run.disabled=true;title.textContent="Choose a PDF file";hint.textContent="Maximum 80 MB · Up to 100 pages";status.textContent="";error.textContent=e.message}
  });
  range.addEventListener("input",()=>{value.textContent=range.value+"%";invalidate();error.textContent="";status.textContent=file?"Settings changed. Compress the PDF again.":""});
  cancel.addEventListener("click",()=>{revision++;controller?.abort();controller=null;cancel.hidden=true;run.disabled=processing||!file;status.textContent="Cancelled."});
  run.addEventListener("click",async()=>{
   if(!file||processing)return;processing=true;controller?.abort();controller=new AbortController();const operation=++revision;const selectedFile=file;const selectedQuality=Number(range.value)/100;result=null;download.disabled=true;error.textContent="";run.disabled=true;cancel.hidden=false;
-  try{const compressed=await compressPdfFile(selectedFile,{quality:selectedQuality,signal:controller.signal,onProgress:({current,total})=>{if(operation===revision)status.textContent="Processing page "+current+" of "+total+"…"}});if(operation!==revision)return;result=compressed;const saved=result.size;const smaller=saved<selectedFile.size;status.textContent=smaller?"Reduced from "+formatBytes(selectedFile.size)+" to "+formatBytes(saved)+" ("+Math.round((1-saved/selectedFile.size)*100)+"% smaller).":"The result is "+formatBytes(saved)+", not smaller than the original. Original is recommended.";download.disabled=!smaller;if(!smaller)result=null}
+  try{const compressed=await compressPdfFile(selectedFile,{quality:selectedQuality,signal:controller.signal,onProgress:({current,total})=>{if(operation===revision)status.textContent="Processing page "+current+" of "+total+"…"}});if(operation!==revision)return;result=compressed;const summary=getCompressionSummary(selectedFile.size,result.size);status.textContent=summary.smaller?"Reduced from "+formatBytes(summary.originalBytes)+" to "+formatBytes(summary.compressedBytes)+" ("+summary.percent+"% smaller).":"The result is "+formatBytes(summary.compressedBytes)+", not smaller than the original. Original is recommended.";download.disabled=!summary.smaller;if(!summary.smaller)result=null}
   catch(e){if(operation===revision){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}}
-  finally{processing=false;if(operation===revision)cancel.hidden=true;run.disabled=!file}
+  finally{processing=false;cancel.hidden=true;run.disabled=!file}
  });
  download.addEventListener("click",()=>{if(result)downloadBlob(result,"examgati-compressed.pdf")});
  return()=>{revision++;controller?.abort();invalidate();file=null};
