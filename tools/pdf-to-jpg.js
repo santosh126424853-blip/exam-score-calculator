@@ -20,26 +20,32 @@ export function parsePageSelection(input,totalPages){
  return [...selected].sort((a,b)=>a-b);
 }
 export function calculateJpgScale(width,height,maxPixels=PDF_TO_JPG_LIMITS.maxPagePixels){
- if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0||!Number.isFinite(maxPixels)||maxPixels<1)throw new RangeError("Invalid PDF page dimensions or pixel limit.");
+ if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0||!Number.isFinite(width*height)||!Number.isFinite(maxPixels)||!Number.isSafeInteger(maxPixels)||maxPixels<1)throw new RangeError("Invalid PDF page dimensions or pixel limit.");
  const initial=Math.min(2,Math.sqrt(maxPixels/(width*height)));
  if(Math.ceil(width*initial)*Math.ceil(height*initial)<=maxPixels)return initial;
  let low=0,high=initial;
  for(let i=0;i<60;i++){const mid=(low+high)/2;if(Math.ceil(width*mid)*Math.ceil(height*mid)<=maxPixels)low=mid;else high=mid}
  return low;
 }
+export function calculateJpgDimensions(width,height,maxPixels=PDF_TO_JPG_LIMITS.maxPagePixels){const scale=calculateJpgScale(width,height,maxPixels),pixelWidth=Math.max(1,Math.ceil(width*scale)),pixelHeight=Math.max(1,Math.ceil(height*scale)),pixels=pixelWidth*pixelHeight;if(!Number.isSafeInteger(pixels)||pixels>maxPixels)throw new RangeError("PDF page exceeds the safe image pixel limit.");return {scale,width:pixelWidth,height:pixelHeight,pixels}}
+export function trackJpgOutputBytes(currentBytes,additionalBytes){if(!Number.isSafeInteger(currentBytes)||currentBytes<0||!Number.isSafeInteger(additionalBytes)||additionalBytes<0)throw new RangeError("Invalid JPG output size.");const total=currentBytes+additionalBytes;if(!Number.isSafeInteger(total)||total>PDF_TO_JPG_LIMITS.maxOutputBytes)throw new RangeError("The images exceed the 120 MB output limit. Select fewer pages or lower JPG quality.");return total}
 export function crc32(bytes){
  let crc=0xffffffff;
  for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
  return (crc^0xffffffff)>>>0;
 }
 export function createStoredZip(entries){
+ if(!Array.isArray(entries)||entries.length<1||entries.length>0xffff)throw new RangeError("ZIP must contain between 1 and 65,535 files.");
  const encoder=new TextEncoder(),parts=[],central=[];
  let offset=0;
  for(const entry of entries){
+  if(!entry||typeof entry.name!=="string"||!entry.name.trim())throw new TypeError("ZIP file names must be non-empty strings.");
   const name=encoder.encode(entry.name),data=entry.data instanceof Uint8Array?entry.data:new Uint8Array(entry.data);
+  if(name.length>0xffff||data.byteLength>PDF_TO_JPG_LIMITS.maxOutputBytes)throw new RangeError("ZIP entry exceeds the supported size.");
   const crc=crc32(data),local=new Uint8Array(30+name.length),view=new DataView(local.buffer);
   view.setUint32(0,0x04034b50,true);view.setUint16(4,20,true);view.setUint16(6,0x0800,true);view.setUint16(8,0,true);
   view.setUint32(14,crc,true);view.setUint32(18,data.length,true);view.setUint32(22,data.length,true);view.setUint16(26,name.length,true);local.set(name,30);
+  if(offset+local.length+data.length>0xffffffff)throw new RangeError("ZIP archive exceeds the supported ZIP32 size.");
   parts.push(local,data);
   const record=new Uint8Array(46+name.length),cv=new DataView(record.buffer);
   cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);
@@ -54,13 +60,14 @@ export function createStoredZip(entries){
 export function validatePdfForJpg(files){return validateFiles(files,{accept:["application/pdf"],maxCount:1,maxBytes:PDF_TO_JPG_LIMITS.maxBytes})[0]}
 function checkAbort(signal){if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError")}
 export async function convertPdfToJpg(file,{pages="all",quality=0.9,signal,onProgress}={}){
- if(!file||!Number.isFinite(file.size)||file.size>PDF_TO_JPG_LIMITS.maxBytes)throw new RangeError("Choose one PDF up to 50 MB.");
+ validatePdfForJpg([file]);
  if(!Number.isFinite(quality)||quality<0.5||quality>1)throw new RangeError("JPG quality must be between 50% and 100%.");
  const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
  checkAbort(signal);
  const doc=await loadPdfDocument(file,getDocument,signal);
  const count=doc.numPages;
+ if(!Number.isInteger(count)||count<1){await doc.destroy();throw new Error("This PDF does not contain any readable pages.")}
  if(count>PDF_TO_JPG_LIMITS.maxPages){await doc.destroy();throw new RangeError("This PDF has more than 100 pages.")}
  const entries=[];let totalPixels=0,totalBytes=0;
  try{
@@ -72,8 +79,8 @@ export async function convertPdfToJpg(file,{pages="all",quality=0.9,signal,onPro
    signal?.addEventListener("abort",cancelRender,{once:true});
    try{
     checkAbort(signal);
-    const base=page.getViewport({scale:1}),scale=calculateJpgScale(base.width,base.height),viewport=page.getViewport({scale});
-    const width=Math.max(1,Math.ceil(viewport.width)),height=Math.max(1,Math.ceil(viewport.height)),pixels=width*height;
+    const base=page.getViewport({scale:1}),dimensions=calculateJpgDimensions(base.width,base.height),viewport=page.getViewport({scale:dimensions.scale});
+    const {width,height,pixels}=dimensions;
     totalPixels+=pixels;if(totalPixels>PDF_TO_JPG_LIMITS.maxTotalPixels)throw new RangeError("Selected pages exceed the 80 megapixel processing limit. Select fewer pages.");
     canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
     const context=canvas.getContext("2d",{alpha:false});if(!context)throw new Error("Your browser could not create an image canvas.");
@@ -81,14 +88,14 @@ export async function convertPdfToJpg(file,{pages="all",quality=0.9,signal,onPro
     renderTask=page.render({canvasContext:context,viewport,background:"rgb(255,255,255)"});await renderTask.promise;checkAbort(signal);
     const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Could not encode page "+selected[i]+".")),"image/jpeg",quality));
     checkAbort(signal);
-    const data=new Uint8Array(await blob.arrayBuffer());checkAbort(signal);totalBytes+=data.byteLength;
-    if(totalBytes>PDF_TO_JPG_LIMITS.maxOutputBytes)throw new RangeError("The images exceed the 120 MB output limit. Select fewer pages or lower JPG quality.");
+    const data=new Uint8Array(await blob.arrayBuffer());checkAbort(signal);totalBytes=trackJpgOutputBytes(totalBytes,data.byteLength);
     entries.push({name:"page-"+String(selected[i]).padStart(3,"0")+".jpg",data});
     onProgress?.({current:i+1,total:selected.length});
    }finally{signal?.removeEventListener("abort",cancelRender);renderTask?.cancel?.();if(canvas){canvas.width=1;canvas.height=1}page.cleanup()}
   }
   checkAbort(signal);
-  return {blob:createStoredZip(entries),count:entries.length,totalBytes};
+  const blob=createStoredZip(entries);if(blob.size>PDF_TO_JPG_LIMITS.maxOutputBytes)throw new RangeError("The ZIP archive exceeds the 120 MB output limit.");
+  return {blob,count:entries.length,totalBytes};
  }finally{await doc.destroy()}
 }
 export function mountPdfToJpg(container){
@@ -111,7 +118,7 @@ export function mountPdfToJpg(container){
  root.append(upload,pageLabel,qualityLabel,note,run,cancel,download,status,error);container.replaceChildren(root);
  let file=null,result=null,controller=null,revision=0,processing=false;
  const invalidate=()=>{revision++;controller?.abort();controller=null;result=null;download.disabled=true;cancel.hidden=true;run.disabled=processing||!file};
- picker.addEventListener("change",()=>{revision++;controller?.abort();invalidate();error.textContent="";try{file=picker.files?.length?validatePdfForJpg(picker.files):null;title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 50 MB · Up to 100 pages";run.disabled=processing||!file;status.textContent=""}catch(e){file=null;run.disabled=true;title.textContent="Choose a PDF file";hint.textContent="Maximum 50 MB · Up to 100 pages";status.textContent="";error.textContent=e.message}});
+ picker.addEventListener("change",()=>{invalidate();error.textContent="";try{file=picker.files?.length?validatePdfForJpg(picker.files):null;picker.value="";title.textContent=file?file.name:"Choose a PDF file";hint.textContent=file?formatBytes(file.size)+" selected":"Maximum 50 MB · Up to 100 pages";run.disabled=processing||!file;status.textContent=""}catch(e){file=null;run.disabled=true;title.textContent="Choose a PDF file";hint.textContent="Maximum 50 MB · Up to 100 pages";status.textContent="";error.textContent=e.message}});
  quality.addEventListener("input",()=>{qualityValue.textContent=quality.value+"%";invalidate();error.textContent="";status.textContent=file?"Settings changed. Convert the PDF again.":""});
  pageInput.addEventListener("input",()=>{invalidate();error.textContent="";status.textContent=file?"Page selection changed. Convert the PDF again.":""});
  cancel.addEventListener("click",()=>{revision++;controller?.abort();controller=null;cancel.hidden=true;run.disabled=processing||!file;status.textContent="Cancelled."});
@@ -119,7 +126,7 @@ export function mountPdfToJpg(container){
   if(!file||processing)return;processing=true;controller?.abort();controller=new AbortController();const operation=++revision;const selectedFile=file;const selection=pageInput.value.trim().toLowerCase()==="all"?"all":pageInput.value;const selectedQuality=Number(quality.value)/100;result=null;download.disabled=true;error.textContent="";run.disabled=true;cancel.hidden=false;
   try{const converted=await convertPdfToJpg(selectedFile,{pages:selection,quality:selectedQuality,signal:controller.signal,onProgress:({current,total})=>{if(operation===revision)status.textContent="Converting page "+current+" of "+total+"…"}});if(operation!==revision)return;result=converted;status.textContent=result.count+" page"+(result.count===1?"":"s")+" converted · "+formatBytes(result.blob.size)+" ZIP ready.";download.disabled=false}
   catch(e){if(operation===revision){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}}
-  finally{processing=false;if(operation===revision)cancel.hidden=true;run.disabled=!file}
+  finally{processing=false;if(operation===revision)cancel.hidden=true;run.disabled=processing||!file}
  });
  download.addEventListener("click",()=>{if(result)downloadBlob(result.blob,"examgati-jpg-pages.zip")});
  return()=>{revision++;controller?.abort();invalidate();file=null};
