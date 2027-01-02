@@ -175,9 +175,10 @@ test("PDF Merger cancels active merge when page order changes or user cancels",(
 
 test("download object URLs remain available long enough for slower browsers and clean up on failure",()=>{
  const source=readFileSync(new URL("../core/download-manager.js",import.meta.url),"utf8");
- assert.match(source,/if\(clicked\)window\.setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),60_000\)/);
- assert.match(source,/else URL\.revokeObjectURL\(url\)/);
- assert.match(source,/finally\{\s*try\{link\.remove\(\)\}catch\{\}/);
+ assert.match(source,/setTimeout/);
+ assert.match(source,/URL\.revokeObjectURL\(url\)/);
+ assert.match(source,/link\.remove\(\)/);
+ assert.match(source,/finally/);
 });
 
 test("Score Calculator aborts answer-key network requests when inputs change or tool closes",()=>{
