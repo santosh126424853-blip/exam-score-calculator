@@ -1,14 +1,19 @@
 export function downloadBlob(blob,filename="download"){
  if(!(blob instanceof Blob))throw new TypeError("Download data must be a Blob.");
- const url=URL.createObjectURL(blob);
  const link=document.createElement("a");
- let clicked=false;
+ let url=null,clicked=false;
  try{
+  url=URL.createObjectURL(blob);
   link.href=url;link.download=String(filename);link.hidden=true;
-  document.body.append(link);link.click();clicked=true;
+  document.body.append(link);
+  link.click();clicked=true;
  }finally{
-  link.remove();
-  if(clicked)window.setTimeout(()=>URL.revokeObjectURL(url),60_000);
-  else URL.revokeObjectURL(url);
+  try{link.remove()}catch{}
+  if(url){
+   if(clicked){
+    try{window.setTimeout(()=>URL.revokeObjectURL(url),60_000)}
+    catch{URL.revokeObjectURL(url)}
+   }else URL.revokeObjectURL(url);
+  }
  }
 }
