@@ -27,8 +27,8 @@ export function mountQRGenerator(container){
  const resultTitle=document.createElement("h2");resultTitle.textContent="Your QR code";
  const download=document.createElement("button");download.type="button";download.className="primary-button";download.textContent="Download PNG";download.disabled=true;
  result.append(resultTitle,preview,download);
- let type="website",qr=null,lastPayload="";
- function invalidateGeneratedQR(){lastPayload="";qr=null;preview.replaceChildren();result.hidden=true;download.disabled=true;error.textContent=""}
+ let type="website",lastPayload="";
+ function invalidateGeneratedQR(){lastPayload="";preview.replaceChildren();result.hidden=true;download.disabled=true;error.textContent=""}
  fieldsBox.addEventListener("input",invalidateGeneratedQR);
  fieldsBox.addEventListener("change",invalidateGeneratedQR);
  size.addEventListener("change",invalidateGeneratedQR);
@@ -59,7 +59,7 @@ export function mountQRGenerator(container){
   try{
    lastPayload=buildQRPayload(type,data);preview.replaceChildren();
    const sizePx=Number(size.value);
-   qr=new QRCode(preview,{text:lastPayload,width:sizePx,height:sizePx,colorDark:"#14213d",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+   new QRCode(preview,{text:lastPayload,width:sizePx,height:sizePx,colorDark:"#14213d",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
    const canvas=preview.querySelector("canvas");
    if(!canvas)throw new Error("Your browser could not render this QR code. Please try again.");
    canvas.setAttribute("aria-label","Generated QR code");
@@ -67,8 +67,19 @@ export function mountQRGenerator(container){
   }catch(err){error.textContent=err.message||"Could not generate this QR code."}
  });
  download.addEventListener("click",()=>{
-  const canvas=preview.querySelector("canvas");if(!canvas||!lastPayload)return;
-  canvas.toBlob(blob=>{if(!blob){error.textContent="PNG download failed. Please try again.";return}downloadBlob(blob,"examgati-qr-"+type+"-"+size.value+"px.png")}, "image/png");
+  const canvas=preview.querySelector("canvas"),payloadAtRequest=lastPayload,typeAtRequest=type,sizeAtRequest=size.value;
+  if(!canvas||!payloadAtRequest)return;
+  if(typeof canvas.toBlob!=="function"){error.textContent="PNG download is not supported by this browser. Please use a recent version of Chrome, Edge, Firefox or Safari.";return}
+  download.disabled=true;error.textContent="";
+  try{
+   canvas.toBlob(blob=>{
+    if(payloadAtRequest!==lastPayload||!preview.contains(canvas))return;
+    download.disabled=false;
+    if(!blob){error.textContent="PNG download failed. Please try again.";return}
+    try{downloadBlob(blob,"examgati-qr-"+typeAtRequest+"-"+sizeAtRequest+"px.png")}
+    catch{error.textContent="Could not save the PNG. Please try again."}
+   },"image/png");
+  }catch{download.disabled=false;error.textContent="PNG download failed. Please try again."}
  });
  renderFields();result.hidden=true;root.append(tabs,form,result);container.replaceChildren(root);
 }
