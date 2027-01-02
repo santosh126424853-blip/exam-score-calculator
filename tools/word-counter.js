@@ -5,9 +5,9 @@ export function countText(text){
  const words=(value.match(/[\p{L}\p{M}\p{N}]+(?:['’\-][\p{L}\p{M}\p{N}]+)*/gu)||[]).length;
  const characters=segmenter?[...segmenter.segment(value)].length:Array.from(value).length;
  const charactersNoSpaces=segmenter?[...segmenter.segment(value)].filter(x=>!/^\s+$/u.test(x.segment)).length:Array.from(value).filter(x=>!/\s/u.test(x)).length;
- const normalized=value.replace(/\r\n?/gu,"\\n");
- const paragraphs=normalized.trim()?normalized.trim().split(/\\n[\\t ]*\\n+/u).filter(x=>x.trim()).length:0;
- const sentences=sentenceSegmenter?[...sentenceSegmenter.segment(value)].filter(x=>x.segment.trim()&&/[\\p{L}\\p{M}\\p{N}]/u.test(x.segment)).length:(value.match(/[^.!?]+(?:[!?]+|\\.(?!\\d))|[^.!?]+$/gu)||[]).filter(x=>x.trim()).length;
+ const normalized=value.replace(/\r\n?/gu,"\n");
+ const paragraphs=normalized.trim()?normalized.trim().split(/\n[\\t ]*\n+/u).filter(x=>x.trim()).length:0;
+ const sentences=sentenceSegmenter?[...sentenceSegmenter.segment(value)].filter(x=>x.segment.trim()&&/[\p{L}\p{M}\p{N}]/u.test(x.segment)).length:(value.match(/[^.!?]+(?:[!?]+|\.(?!\\d))|[^.!?]+$/gu)||[]).filter(x=>x.trim()).length;
  return {words,characters,charactersNoSpaces,paragraphs,sentences};
 }
 export function mountWordCounter(container){
