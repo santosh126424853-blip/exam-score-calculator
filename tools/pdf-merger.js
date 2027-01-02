@@ -4,7 +4,9 @@ import {loadPdfDocument} from "../core/pdf-loader.js";
 
 export const PDF_MERGER_LIMITS=Object.freeze({maxFiles:30,maxBytes:100*1024*1024,maxPages:500,previewPages:100,previewWorkers:3});
 export function validatePdfSelection(fileList){
- return validateFiles(fileList,{accept:["application/pdf"],maxCount:PDF_MERGER_LIMITS.maxFiles,maxBytes:PDF_MERGER_LIMITS.maxBytes});
+ const files=validateFiles(fileList,{accept:["application/pdf"],maxCount:PDF_MERGER_LIMITS.maxFiles,maxBytes:PDF_MERGER_LIMITS.maxBytes});
+ if(files.reduce((total,file)=>total+file.size,0)>PDF_MERGER_LIMITS.maxBytes)throw new RangeError("The combined input size must be 100 MB or less.");
+ return files;
 }
 export function createSerialTaskQueue(){
  let pending=Promise.resolve();
@@ -260,7 +262,7 @@ export function mountPdfMerger(container){
   controller?.abort();previewController?.abort();const selection=++revision;pageOrder=[];clearResult();error.textContent="";status.textContent="Updating PDF selection…";
   await activeMergeZoom?.();
   if(selection!==revision)return;
-  try{files=validatePdfSelection(input);drawList();renderPreviews();status.textContent=files.length+" PDF files selected."}
+  try{files=validatePdfSelection(input);picker.value="";drawList();renderPreviews();status.textContent=files.length+" PDF files selected."}
   catch(e){files=[];drawList();previews.replaceChildren();status.textContent="";error.textContent=e.message}
  }
  picker.addEventListener("change",()=>acceptSelection(picker.files));
