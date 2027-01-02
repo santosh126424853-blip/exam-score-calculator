@@ -15,6 +15,6 @@ export function buildQRPayload(type,data={}){
   case "email":{const to=required(data.email,"Email address");if(!emailPattern.test(to))throw new TypeError("Enter a valid email address");const params=new URLSearchParams();if(clean(data.subject))params.set("subject",clean(data.subject));if(clean(data.body))params.set("body",clean(data.body));payload="mailto:"+to+(params.size?"?"+params.toString():"");break}
   default:throw new TypeError("Choose a supported QR type")
  }
- if(payload.length>2000)throw new RangeError("QR content is too long (maximum 2,000 characters)");
+ if(new TextEncoder().encode(payload).length>2000)throw new RangeError("QR content is too long (maximum 2,000 UTF-8 bytes)");
  return payload;
 }
