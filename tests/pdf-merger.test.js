@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {SPLIT_PDF_LIMITS,parseSplitRanges,splitGroups} from "../tools/split-pdf.js";
-import {PDF_MERGER_LIMITS,reorderItems,sortPageReferences,shouldInsertAfterPage,validatePdfSelection} from "../tools/pdf-merger.js";
+import {PDF_MERGER_LIMITS,reorderItems,sortPageReferences,shouldInsertAfterPage,validatePdfSelection,sortPdfFiles,removePdfFile,mergePdfFiles} from "../tools/pdf-merger.js";
 
 test("Split PDF limits are bounded",()=>{
  assert.equal(SPLIT_PDF_LIMITS.maxBytes,80*1024*1024);
@@ -93,4 +93,29 @@ test("PDF merger page previews use the shared abort-safe PDF loader",()=>{
  assert.ok(source.includes('import {loadPdfDocument} from "../core/pdf-loader.js"'));
  assert.ok(source.includes('loadPdfDocument(file,getDocument,signal,"This PDF preview could not be opened.'));
  assert.ok(!source.includes("const task=getDocument({data:await file.arrayBuffer()})"));
+});
+
+test("PDF file sorting is natural, case-insensitive and stable for equal names",()=>{
+ const files=[{name:"page10.pdf"},{name:"Page2.pdf"},{name:"page1.pdf"}];
+ assert.deepEqual(sortPdfFiles(files).map(x=>x.name),["page1.pdf","Page2.pdf","page10.pdf"]);
+});
+test("PDF file removal returns a new list and validates its index",()=>{
+ const files=[{name:"a.pdf"},{name:"b.pdf"},{name:"c.pdf"}];
+ assert.deepEqual(removePdfFile(files,1).map(x=>x.name),["a.pdf","c.pdf"]);
+ assert.equal(files.length,3);
+ assert.throws(()=>removePdfFile(files,-1),RangeError);
+ assert.throws(()=>removePdfFile(files,3),RangeError);
+});
+test("PDF merge validates actual file types and readable file objects before loading",async()=>{
+ await assert.rejects(()=>mergePdfFiles([{name:"fake.pdf",type:"text/plain",size:10,arrayBuffer:async()=>new ArrayBuffer(1)}]),/Unsupported file type/);
+ await assert.rejects(()=>mergePdfFiles([{name:"no-reader.pdf",type:"application/pdf",size:10}]),/cannot be read by this browser/);
+});
+test("PDF Merger reports total pages when preview is capped and exposes file management controls",()=>{
+ const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
+ assert.match(source,/return \{previewed:queue\.length,total:totalPages\}/);
+ assert.match(source,/summary\.previewed\+" of "\+summary\.total\+" pages previewed/);
+ assert.match(source,/sortFiles\.textContent="Sort files A–Z"/);
+ assert.match(source,/clearFiles\.textContent="Clear all"/);
+ assert.match(source,/remove\.textContent="Remove"/);
+ assert.match(source,/function removePdfFile\(files,index\)/);
 });
