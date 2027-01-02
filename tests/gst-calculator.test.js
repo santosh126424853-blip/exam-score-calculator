@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {calculateGST,GST_RATES} from "../tools/gst-calculator.js";
+import {calculateGST,GST_RATES,GST_MAX_AMOUNT} from "../tools/gst-calculator.js";
 test("keeps all supported GST rates",()=>assert.deepEqual(GST_RATES,[0,0.1,0.25,3,5,18,40]));
 test("adds GST to an exclusive intra-state amount",()=>{const r=calculateGST(100,18);assert.equal(r.taxable,100);assert.equal(r.cgst,9);assert.equal(r.sgst,9);assert.equal(r.igst,0);assert.equal(r.total,118)});
 test("calculates inter-state IGST",()=>{const r=calculateGST(100,18,"exclusive","inter");assert.equal(r.igst,18);assert.equal(r.cgst,0);assert.equal(r.sgst,0)});
