@@ -94,7 +94,7 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
  const documents=[];
  const queue=[];
- const tiles=[];let totalPages=0;
+ const tiles=[];
  const renderTasks=new Set();
  const cancelRenders=()=>{for(const task of renderTasks)task.cancel?.()};
  signal.addEventListener("abort",cancelRenders);
@@ -102,7 +102,7 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
   for(let fileIndex=0;fileIndex<files.length;fileIndex++){
    const file=files[fileIndex];checkAbort(signal);
    const doc=await loadPdfDocument(file,getDocument,signal,"This PDF preview could not be opened. It may be damaged or password-protected.");
-   documents.push(doc);totalPages+=doc.numPages;
+   documents.push(doc);
    for(let page=1;page<=doc.numPages&&queue.length<PDF_MERGER_LIMITS.previewPages;page++)queue.push({doc,page,fileName:file.name,file,fileIndex});
    if(queue.length>=PDF_MERGER_LIMITS.previewPages)break;
   }
@@ -147,7 +147,7 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
   checkAbort(signal);
   for(const tile of tiles)if(tile)host.append(tile);
   syncPdfPageMoveControls(host);
-  return {previewed:queue.length,total:totalPages};
+  return queue.length;
  }finally{
   signal.removeEventListener("abort",cancelRenders);
   cancelRenders();
@@ -254,7 +254,7 @@ export function mountPdfMerger(container){
  function renderPreviews(){
   const current=++revision;previewController?.abort();previewController=new AbortController();previews.replaceChildren();if(!files.length)return;
   status.textContent="Preparing page previews…";
-  const task=renderPdfPreviews(files,previews,previewController.signal,(order,message)=>{if(message){status.textContent=message;return}revision++;controller?.abort();cancel.hidden=true;pageOrder=order;clearResult();merge.disabled=processing||files.length<2;status.textContent="Page order updated. Merge again to apply it."}).then(summary=>{if(current===revision)status.textContent=summary.previewed+" of "+summary.total+" pages previewed"+(summary.total>summary.previewed?" · Preview limited to first 100 pages; all pages will still be merged":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted){previews.replaceChildren();status.textContent="Page previews unavailable for one or more files. You can still merge them."}}).finally(()=>previewTasks.delete(task));previewTasks.add(task);return task;
+  const task=renderPdfPreviews(files,previews,previewController.signal,(order,message)=>{if(message){status.textContent=message;return}revision++;controller?.abort();cancel.hidden=true;pageOrder=order;clearResult();merge.disabled=processing||files.length<2;status.textContent="Page order updated. Merge again to apply it."}).then(count=>{if(current===revision)status.textContent=count+" page preview"+(count===1?"":"s")+" ready"+(count===PDF_MERGER_LIMITS.previewPages?" · Preview capped at 100 pages; all pages will still be merged":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted){previews.replaceChildren();status.textContent="Page previews unavailable for one or more files. You can still merge them."}}).finally(()=>previewTasks.delete(task));previewTasks.add(task);return task;
  }
  async function acceptSelection(input){
   controller?.abort();previewController?.abort();const selection=++revision;pageOrder=[];clearResult();error.textContent="";status.textContent="Updating PDF selection…";
