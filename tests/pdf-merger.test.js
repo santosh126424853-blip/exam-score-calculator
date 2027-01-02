@@ -120,3 +120,24 @@ test("PDF Merger explains the preview cap and exposes file management controls",
  assert.match(source,/remove\.textContent="Remove"/);
  assert.match(source,/function removePdfFile\(files,index\)/);
 });
+
+test("PDF merger integration preserves page dimensions and applies page thumbnail order",async()=>{
+ const {PDFDocument}=await import("../vendor/pdf-lib.esm.min.js");
+ async function makePdf(name,width){
+  const doc=await PDFDocument.create();doc.addPage([width,100]);
+  const bytes=await doc.save();
+  const blob=new Blob([bytes],{type:"application/pdf"});
+  Object.defineProperty(blob,"name",{value:name});
+  return blob;
+ }
+ const first=await makePdf("first.pdf",100),second=await makePdf("second.pdf",200);
+ const merged=await mergePdfFiles([first,second],{pageOrder:["1:1","0:1"]});
+ const result=await PDFDocument.load(await merged.arrayBuffer());
+ assert.equal(result.getPageCount(),2);
+ assert.deepEqual(result.getPages().map(page=>Math.round(page.getWidth())),[200,100]);
+});
+test("PDF merger respects an already-aborted signal before processing files",async()=>{
+ const controller=new AbortController();controller.abort();
+ const file={name:"empty.pdf",type:"application/pdf",size:0,arrayBuffer:async()=>new ArrayBuffer(0)};
+ await assert.rejects(()=>mergePdfFiles([file],{signal:controller.signal}),error=>error.name==="AbortError");
+});
