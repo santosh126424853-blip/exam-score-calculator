@@ -50,6 +50,7 @@ test("PDF merger limits and file selection validation",()=>{
  assert.deepEqual(validatePdfSelection([{name:"blank-mime.pdf",type:"",size:100}]).map(x=>x.name),["blank-mime.pdf"]);
  assert.throws(()=>validatePdfSelection([{name:"a.txt",type:"text/plain",size:10}]),/Unsupported file type/);
  assert.throws(()=>validatePdfSelection(Array.from({length:31},(_,i)=>({name:i+".pdf",type:"application/pdf",size:1}))),/up to 30/);
+ assert.throws(()=>validatePdfSelection([{name:"a.pdf",type:"application/pdf",size:60*1024*1024},{name:"b.pdf",type:"application/pdf",size:60*1024*1024}]),/combined input size must be 100 MB or less/);
 });
 test("PDF merger file and page reorder preserve exact order",()=>{
  assert.deepEqual(reorderItems(["a","b","c"],2,0),["c","a","b"]);
