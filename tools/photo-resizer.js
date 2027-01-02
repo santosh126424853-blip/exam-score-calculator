@@ -115,8 +115,8 @@ export function mountPhotoResizer(container){
   }catch(e){error.textContent=e.message;status.textContent="";run.disabled=true;preview.textContent="Your image preview will appear here."}
  });
  run.addEventListener("click",async()=>{
-  if(!source||processing)return;processing=true;const current=++operationId;const selectedSource=source;const settings={width:width.value,height:height.value,targetKB:target.value,format:format.value,fitMode:fitMode.value};run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Processing image…";
-  try{const output=await resizeImage(selectedSource,settings);if(current!==operationId)return;result=output;status.textContent=result.width+" × "+result.height+" px · "+formatBytes(result.blob.size);download.disabled=false}
+  if(!source||processing)return;processing=true;const current=++operationId;const selectedSource=source;const settings={width:width.value,height:height.value,targetKB:target.value,format:format.value,fitMode:fitMode.value};const selectedPreset=preset.value;run.disabled=true;download.disabled=true;error.textContent="";status.textContent="Processing image…";
+  try{const output=await resizeImage(selectedSource,settings);if(current!==operationId)return;result=output;status.textContent=result.width+" × "+result.height+" px · "+formatBytes(result.blob.size);const limits=selectedPreset==="ssc-signature"?{min:10,max:20}:selectedPreset==="rrb-sm-2026"?{min:30,max:49}:null;if(limits){const actualKB=result.blob.size/1024;if(actualKB<limits.min||actualKB>limits.max)status.textContent+=" · Outside the preset KB range; adjust dimensions or quality and check the final size.";else status.textContent+=" · Within the preset KB range; confirm the current official notice before upload.";}download.disabled=false}
   catch(e){if(current===operationId){error.textContent=e.message;status.textContent=""}}finally{processing=false;run.disabled=!source}
  });
  download.addEventListener("click",()=>{if(!result)return;const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[result.format];downloadBlob(result.blob,"examgati-resized-image."+ext)});
