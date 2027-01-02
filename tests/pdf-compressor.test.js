@@ -37,3 +37,28 @@ test("PDF compressor delegates loading-stage cancellation to the shared PDF load
 test("PDF compressor stops after an in-flight JPEG encode when cancelled",()=>{const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");assert.ok(source.includes(")),\"image/jpeg\",quality));\n    checkAbort(signal);\n    const bytes=new Uint8Array(await data.arrayBuffer());\n    checkAbort(signal);"))});
 
 test("PDF compressor rejects conflicting MIME types but accepts blank browser MIME",()=>{assert.throws(()=>validatePdfForCompression([{name:"fake.pdf",type:"text/plain",size:100}]),/Unsupported file type/);assert.equal(validatePdfForCompression([{name:"scan.pdf",type:"",size:100}]).name,"scan.pdf")});
+
+\ntest("compression summary reports savings and rejects invalid sizes",async()=>{
+ const {getCompressionSummary}=await import("../tools/pdf-compressor.js");
+ assert.deepEqual(getCompressionSummary(1000,650),{originalBytes:1000,compressedBytes:650,savedBytes:350,smaller:true,percent:35});
+ assert.equal(getCompressionSummary(1000,1200).smaller,false);
+ assert.throws(()=>getCompressionSummary(0,10),RangeError);
+});
+test("PDF compressor enforces encoded-image budget before building the final PDF",()=>{
+ const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");
+ assert.match(source,/totalEncodedBytes\+=bytes\.byteLength/);
+ assert.match(source,/totalEncodedBytes>PDF_COMPRESSOR_LIMITS\.maxOutputBytes/);
+});
+test("PDF compressor stale operations cannot leave controls locked or expose stale results",()=>{
+ const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");
+ assert.match(source,/finally\{processing=false;cancel\.hidden=true;run\.disabled=!file\}/);
+ assert.match(source,/if\(operation!==revision\)return;result=compressed/);
+});
+test("PDF compressor accepts selecting the same file again after a change event",()=>{
+ const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");
+ assert.match(source,/picker\.value="";title\.textContent=file\?file\.name/);
+});
+test("PDF compressor rejects empty or invalid page counts",()=>{
+ const source=readFileSync(new URL("../tools/pdf-compressor.js",import.meta.url),"utf8");
+ assert.match(source,/!Number\.isInteger\(pageCount\)\|\|pageCount<1/);
+});
