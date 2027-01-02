@@ -66,7 +66,7 @@ test("rejects Date inputs outside supported calendar years",()=>{
 test("uses the documented February 28 anniversary for leap-day births in non-leap years",()=>{
  const age=calculateAge("29/02/2000","28/02/2023");
  assert.deepEqual({years:age.years,months:age.months,days:age.days},{years:23,months:0,days:0});
- assert.equal(age.nextBirthdayDays,365);
+ assert.equal(age.nextBirthdayDays,366);
 });
 test("returns a non-negative whole number of days until the next birthday",()=>{
  for(const today of ["01/01/2024","28/02/2024","29/02/2024","01/03/2024","31/12/2024"]){
