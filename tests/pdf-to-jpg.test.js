@@ -41,7 +41,7 @@ test("PDF to JPG shows a completed cancellation status",()=>{const source=readFi
 
 test("PDF to JPG cancellation releases its controller reference",()=>{const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");assert.ok(source.includes('controller?.abort();controller=null;cancel.hidden=true;run.disabled=processing||!file;status.textContent="Cancelled."'))});
 
-test("PDF to JPG checks cancellation after asynchronous page acquisition",()=>{const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");assert.ok(source.includes("try{\n    checkAbort(signal);\n    const base=page.getViewport({scale:1}),scale=calculateJpgScale(base.width,base.height),viewport=page.getViewport({scale});"))});
+test("PDF to JPG checks cancellation after asynchronous page acquisition",()=>{const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");assert.ok(source.includes("try{\n    checkAbort(signal);\n    const base=page.getViewport({scale:1}),dimensions=calculateJpgDimensions(base.width,base.height),viewport=page.getViewport({scale:dimensions.scale});"))});
 
 
 test("PDF to JPG invalidation releases the aborted controller reference",()=>{const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");assert.ok(source.includes("const invalidate=()=>{revision++;controller?.abort();controller=null;result=null;download.disabled=true;cancel.hidden=true;run.disabled=processing||!file}"))});
