@@ -82,14 +82,23 @@ for (const page of routePages) {
     '<a href="' + escapeHtml(item.path) + '">' + escapeHtml(item.name) + '</a>'
   ).join("");
   const prerender = '<section id="route-prerender" class="tool-page"><nav class="tool-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>' + escapeHtml(page.category) + '</span></nav><p class="tool-page-eyebrow">' + escapeHtml(page.category.toUpperCase()) + '</p><h1>' + escapeHtml(page.heading) + '</h1><p class="tool-page-description">' + escapeHtml(page.copy) + '</p>' + (links ? '<section class="related-tools"><h2>Related tools</h2><div class="related-tool-links">' + links + '</div></section>' : '') + '</section>';
-  let html = template
-    .replace('<title>ExamGati — Free Online Tools</title>', '<title>' + escapeHtml(page.title) + '</title>')
-    .replace('content="Fast, free online PDF, image and exam utility tools. Process files in your browser without creating an account." />', 'content="' + escapeHtml(page.description) + '">')
-    .replace('content="ExamGati — Free Online Tools"', 'content="' + escapeHtml(page.title) + '"')
-    .replace('content="Fast, free online PDF, image and exam utility tools. Process files in your browser without creating an account."', 'content="' + escapeHtml(page.description) + '"')
-    .replace('content="https://examgati.pages.dev/"', 'content="' + canonical + '"')
-    .replace('href="https://examgati.pages.dev/"', 'href="' + canonical + '"')
-    .replace('<main id="main">', '<main id="main">' + prerender);
+  function replaceRequired(source, search, replacement, label) {
+    const first = source.indexOf(search);
+    if (first === -1 || source.indexOf(search, first + search.length) !== -1) {
+      throw new Error("Expected exactly one " + label + " template marker while prerendering " + page.path);
+    }
+    return source.slice(0, first) + replacement + source.slice(first + search.length);
+  }
+  let html = template;
+  html = replaceRequired(html, '<title>ExamGati — Free Online Tools</title>', '<title>' + escapeHtml(page.title) + '</title>', "document title");
+  html = replaceRequired(html, '<meta name="description" content="Fast, free online PDF, image and exam utility tools. Process files in your browser without creating an account.">', '<meta name="description" content="' + escapeHtml(page.description) + '">', "meta description");
+  html = replaceRequired(html, '<meta property="og:title" content="ExamGati — Free Online Tools">', '<meta property="og:title" content="' + escapeHtml(page.title) + '">', "Open Graph title");
+  html = replaceRequired(html, '<meta property="og:description" content="Fast, free online PDF, image and exam utility tools. Process files in your browser without creating an account.">', '<meta property="og:description" content="' + escapeHtml(page.description) + '">', "Open Graph description");
+  html = replaceRequired(html, '<meta property="og:url" content="https://examgati.pages.dev/">', '<meta property="og:url" content="' + canonical + '">', "Open Graph URL");
+  html = replaceRequired(html, '<meta name="twitter:title" content="ExamGati — Free Online Tools">', '<meta name="twitter:title" content="' + escapeHtml(page.title) + '">', "Twitter title");
+  html = replaceRequired(html, '<meta name="twitter:description" content="Fast, free online PDF, image and exam utility tools. Process files in your browser without creating an account.">', '<meta name="twitter:description" content="' + escapeHtml(page.description) + '">', "Twitter description");
+  html = replaceRequired(html, '<link rel="canonical" href="https://examgati.pages.dev/">', '<link rel="canonical" href="' + canonical + '">', "canonical URL");
+  html = replaceRequired(html, '<main id="main">', '<main id="main">' + prerender, "main content insertion point");
   const destination = path.join(root, page.path.slice(1), "index.html");
   await mkdir(path.dirname(destination), { recursive: true });
   await writeFile(destination, html, "utf8");
