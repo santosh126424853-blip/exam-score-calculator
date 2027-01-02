@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {PDF_TO_JPG_LIMITS,parsePageSelection,validatePdfForJpg,calculateJpgScale,crc32,createStoredZip} from "../tools/pdf-to-jpg.js";
+import {PDF_TO_JPG_LIMITS,parsePageSelection,validatePdfForJpg,calculateJpgScale,calculateJpgDimensions,trackJpgOutputBytes,crc32,createStoredZip} from "../tools/pdf-to-jpg.js";
 
 test("PDF to JPG limits are explicit",()=>{
  assert.equal(PDF_TO_JPG_LIMITS.maxBytes,50*1024*1024);
@@ -54,3 +54,37 @@ test("PDF to JPG delegates loading-stage cancellation to the shared PDF loader",
 test("PDF to JPG stops after an in-flight JPEG encode when cancelled",()=>{const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");assert.ok(source.includes(")),\"image/jpeg\",quality));\n    checkAbort(signal);\n    const data=new Uint8Array(await blob.arrayBuffer());checkAbort(signal);"))});
 
 test("PDF to JPG rejects conflicting MIME types but accepts blank browser MIME",()=>{assert.throws(()=>validatePdfForJpg([{name:"fake.pdf",type:"text/plain",size:100}]),/Unsupported file type/);assert.equal(validatePdfForJpg([{name:"scan.pdf",type:"",size:100}]).name,"scan.pdf")});
+
+test("PDF to JPG rejects non-finite page area and unsafe pixel ceilings",()=>{
+ assert.throws(()=>calculateJpgScale(1e200,1e200),RangeError);
+ assert.throws(()=>calculateJpgScale(100,100,1.5),RangeError);
+});
+test("JPG canvas dimensions remain within the rounded pixel budget",()=>{
+ for(const [width,height] of [[10000.5,1599.5],[612,792],[1,1000000]]){
+  const result=calculateJpgDimensions(width,height,16_000_000);
+  assert.ok(result.pixels<=16_000_000);
+  assert.equal(result.pixels,result.width*result.height);
+ }
+});
+test("JPG output byte budget rejects invalid and cumulative oversized data",()=>{
+ assert.equal(trackJpgOutputBytes(100,200),300);
+ assert.throws(()=>trackJpgOutputBytes(-1,1),/Invalid JPG output size/);
+ assert.throws(()=>trackJpgOutputBytes(PDF_TO_JPG_LIMITS.maxOutputBytes,1),/120 MB/);
+});
+test("ZIP creation rejects invalid entry lists and names",()=>{
+ assert.throws(()=>createStoredZip([]),RangeError);
+ assert.throws(()=>createStoredZip([{name:"",data:new Uint8Array([1])}]),/non-empty/);
+});
+test("PDF to JPG validates direct conversion input using shared PDF rules",()=>{
+ assert.throws(()=>validatePdfForJpg([{name:"wrong.txt",type:"text/plain",size:1}]),/Unsupported file type/);
+ assert.throws(()=>validatePdfForJpg([{name:"huge.pdf",type:"application/pdf",size:PDF_TO_JPG_LIMITS.maxBytes+1}]),/larger/);
+});
+test("PDF to JPG rejects malformed page counts and always enforces final ZIP size",()=>{
+ const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");
+ assert.match(source,/!Number\.isInteger\(count\)\|\|count<1/);
+ assert.match(source,/if\(blob\.size>PDF_TO_JPG_LIMITS\.maxOutputBytes\)/);
+});
+test("PDF to JPG allows selecting the same file again after selection changes",()=>{
+ const source=readFileSync(new URL("../tools/pdf-to-jpg.js",import.meta.url),"utf8");
+ assert.match(source,/picker\.value="";title\.textContent=file\?file\.name/);
+});
