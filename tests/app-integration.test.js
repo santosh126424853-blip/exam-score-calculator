@@ -92,3 +92,18 @@ test("Cloudflare Pages serves baseline browser security headers",async()=>{
  assert.match(headers,/X-Frame-Options:\s*DENY/i);
  assert.match(headers,/Permissions-Policy:\s*camera=\(\), microphone=\(\), geolocation=\(\)/i);
 });
+
+test("prerendered tool pages expose unique route content without duplicating the homepage shell",async()=>{
+ for(const tool of tools){
+  const html=await readFile(new URL("../"+tool.path.slice(1)+"/index.html",import.meta.url),"utf8");
+  assert.ok(html.includes('<title>'+tool.name+' — ExamGati</title>'),"Missing unique title for "+tool.path);
+  assert.ok(html.includes('href="https://examgati.pages.dev'+tool.path+'"'),"Missing canonical URL for "+tool.path);
+  assert.ok(html.includes('id="route-prerender"'),"Missing prerendered content for "+tool.path);
+  assert.match(html,/<section class="hero" id="home-hero" hidden>/,"Homepage hero should be hidden on "+tool.path);
+  assert.match(html,/<section class="tools-section" id="tools" hidden>/,"Homepage tools should be hidden on "+tool.path);
+  assert.match(html,/<section class="privacy-strip" hidden>/,"Homepage privacy strip should be hidden on "+tool.path);
+ }
+ const policy=await readFile(new URL("../privacy-policy/index.html",import.meta.url),"utf8");
+ assert.ok(policy.includes("<title>Privacy Policy — ExamGati</title>"));
+ assert.ok(policy.includes('id="route-prerender"'));
+});
