@@ -25,3 +25,30 @@ test("normalizes negative zero in percentage decrease",()=>{
 test("handles negative original values without dividing by a signed baseline",()=>{
  assert.equal(calculatePercentage("change",-200,-150).value,25);
 });
+
+test("preserves up to eight fractional digits in calculated output",()=>{
+ const r=calculatePercentage("is-what",1,30000000);
+ assert.equal(r.value,0.0000033333333333333333);
+});
+test("accepts valid negative values for percentage-of and ratio calculations",()=>{
+ assert.equal(calculatePercentage("of",10,-80).value,-8);
+ assert.equal(calculatePercentage("is-what",-25,-200).value,12.5);
+});
+test("rejects numeric strings with whitespace only and values beyond absolute bounds",()=>{
+ assert.throws(()=>calculatePercentage("of"," ",10),/valid number/);
+ assert.throws(()=>calculatePercentage("change",1,1e16),/valid number/);
+});
+test("percentage change reports a negative result when the value decreases across zero",()=>{
+ assert.equal(calculatePercentage("change",50,-50).value,-200);
+});
+test("handles extremely small and large valid ratios without non-finite results",()=>{
+ assert.equal(calculatePercentage("is-what",1e-10,1e15).value,1e-23);
+ assert.throws(()=>calculatePercentage("is-what",1e15,1e-10),/supported range/);
+});
+test("percentage UI retains full supported display precision and explains its baseline",()=>{
+ const fs=await import("node:fs");
+ const source=fs.readFileSync(new URL("../tools/percentage-calculator.js",import.meta.url),"utf8");
+ assert.match(source,/maximumFractionDigits:8/);
+ assert.match(source,/absolute original value as its baseline/);
+ assert.match(source,/input.min=String(-MAX_VALUE);input.max=String(MAX_VALUE)/);
+});
