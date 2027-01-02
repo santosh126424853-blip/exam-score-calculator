@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {SPLIT_PDF_LIMITS,parseSplitRanges,splitGroups,validateSplitPdf} from "../tools/split-pdf.js";
+import {SPLIT_PDF_LIMITS,parseSplitRanges,splitGroups,validateSplitPdf,trackSplitOutputBytes,calculateSplitPreviewDimensions} from "../tools/split-pdf.js";
 
 test("Split PDF limits are bounded",()=>{
  assert.equal(SPLIT_PDF_LIMITS.maxBytes,80*1024*1024);
@@ -50,4 +50,57 @@ test("Split PDF page previews use the shared abort-safe PDF loader",()=>{
  assert.ok(source.includes('import {loadPdfDocument} from "../core/pdf-loader.js"'));
  assert.ok(source.includes('loadPdfDocument(file,getDocument,signal,"This PDF preview could not be opened.'));
  assert.ok(!source.includes("const task=getDocument({data:await file.arrayBuffer()})"));
+});
+
+test("Split PDF tracks cumulative output bytes safely",()=>{
+ assert.equal(trackSplitOutputBytes(100,200),300);
+ assert.throws(()=>trackSplitOutputBytes(-1,1),/Invalid split output size/);
+ assert.throws(()=>trackSplitOutputBytes(SPLIT_PDF_LIMITS.maxOutputBytes,1),/120 MB/);
+});
+test("Split PDF thumbnail dimensions stay under per-page pixel budget",()=>{
+ for(const [width,height] of [[612,792],[100000,100000],[1000000,1]]){
+  const d=calculateSplitPreviewDimensions(width,height);
+  assert.ok(d.pixels<=SPLIT_PDF_LIMITS.maxPreviewPagePixels);
+  assert.equal(d.pixels,d.width*d.height);
+ }
+});
+test("Split PDF rejects invalid preview dimensions",()=>{
+ assert.throws(()=>calculateSplitPreviewDimensions(0,100),RangeError);
+ assert.throws(()=>calculateSplitPreviewDimensions(100,100,1.5),RangeError);
+});
+test("Split PDF enforces final ZIP archive size and bounded page preview allocation",()=>{
+ const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");
+ assert.match(source,/if\(blob\.size>SPLIT_PDF_LIMITS\.maxOutputBytes\)/);
+ assert.match(source,/maxPreviewPixels:20_000_000,maxPreviewPagePixels:350_000/);
+ assert.match(source,/totalPreviewPixels\+=dimensions\.pixels;if\(totalPreviewPixels>SPLIT_PDF_LIMITS\.maxPreviewPixels\)/);
+});
+test("Split PDF clears picker value to allow selecting the same file again",()=>{
+ const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");
+ assert.match(source,/const selection=\+\+selectionVersion;picker\.value="";invalidate\(\)/);
+});
+test("Split PDF validates direct conversion inputs using shared PDF validation",()=>{
+ const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");
+ assert.match(source,/validateSplitPdf\(\[file\]\)/);
+});
+test("Split PDF integration creates valid individual PDFs in a ZIP",async()=>{
+ const {PDFDocument}=await import("../vendor/pdf-lib.esm.min.js");
+ const {splitPdfFile}=await import("../tools/split-pdf.js");
+ const source=await PDFDocument.create();
+ source.addPage([120,200]);source.addPage([240,300]);source.addPage([360,400]);
+ const bytes=await source.save();
+ const file=new Blob([bytes],{type:"application/pdf"});
+ Object.defineProperty(file,"name",{value:"source.pdf"});
+ const result=await splitPdfFile(file,{mode:"ranges",ranges:"1,3"});
+ assert.equal(result.count,2);
+ assert.ok(result.blob.size<=SPLIT_PDF_LIMITS.maxOutputBytes);
+ assert.equal(result.totalPages,3);
+ assert.equal(result.outputBytes>0,true);
+});
+test("Split PDF respects an already-aborted signal",async()=>{
+ const {PDFDocument}=await import("../vendor/pdf-lib.esm.min.js");
+ const {splitPdfFile}=await import("../tools/split-pdf.js");
+ const doc=await PDFDocument.create();doc.addPage();const bytes=await doc.save();
+ const file=new Blob([bytes],{type:"application/pdf"});Object.defineProperty(file,"name",{value:"source.pdf"});
+ const controller=new AbortController();controller.abort();
+ await assert.rejects(()=>splitPdfFile(file,{signal:controller.signal}),error=>error.name==="AbortError");
 });
