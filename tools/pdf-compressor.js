@@ -26,6 +26,7 @@ export async function compressPdfFile(file,{quality=0.62,signal,onProgress}={}){
  checkAbort(signal);
  const source=await loadPdfDocument(file,getDocument,signal);
  const pageCount=source.numPages;
+ if(!Number.isInteger(pageCount)||pageCount<1){await source.destroy();throw new Error("This PDF does not contain any readable pages.")}
  if(pageCount>PDF_COMPRESSOR_LIMITS.maxPages){await source.destroy();throw new RangeError("This PDF has more than 100 pages.")}
  let output,totalPixels=0,totalEncodedBytes=0;
  try{
@@ -54,6 +55,8 @@ export async function compressPdfFile(file,{quality=0.62,signal,onProgress}={}){
     checkAbort(signal);
     const bytes=new Uint8Array(await data.arrayBuffer());
     checkAbort(signal);
+    totalEncodedBytes+=bytes.byteLength;
+    if(totalEncodedBytes>PDF_COMPRESSOR_LIMITS.maxOutputBytes)throw new RangeError("The compressed page images exceeded the 120 MB safety limit. Try lower image quality or a smaller PDF.");
     const image=await output.embedJpg(bytes);
     const size=page.getViewport({scale:1});
     const outPage=output.addPage([size.width,size.height]);
