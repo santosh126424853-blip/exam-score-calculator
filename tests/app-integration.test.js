@@ -96,7 +96,8 @@ test("Cloudflare Pages serves baseline browser security headers",async()=>{
 test("prerendered tool pages expose unique route content without duplicating the homepage shell",async()=>{
  for(const tool of tools){
   const html=await readFile(new URL("../"+tool.path.slice(1)+"/index.html",import.meta.url),"utf8");
-  assert.ok(html.includes('<title>'+tool.name+' — ExamGati</title>'),"Missing unique title for "+tool.path);
+  const escapedName=tool.name.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  assert.ok(html.includes('<title>'+escapedName+' — ExamGati</title>'),"Missing unique title for "+tool.path);
   assert.ok(html.includes('href="https://examgati.pages.dev'+tool.path+'"'),"Missing canonical URL for "+tool.path);
   assert.ok(html.includes('id="route-prerender"'),"Missing prerendered content for "+tool.path);
   assert.match(html,/<section class="hero" id="home-hero" hidden>/,"Homepage hero should be hidden on "+tool.path);
