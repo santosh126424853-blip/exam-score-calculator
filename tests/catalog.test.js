@@ -148,7 +148,7 @@ test("Image tools invalidate in-flight and completed output when settings change
  assert.match(photo,/for\(const control of \[width,height,target,format,fitMode\]\)control\.addEventListener\("input",invalidateSettings\)/);
  assert.match(photo,/const selectedSource=source;const settings=\{width:width\.value,height:height\.value,targetKB:target\.value,format:format\.value,fitMode:fitMode\.value\}/);
  assert.match(compressor,/function invalidateResult\(\)\{\s*operationId\+\+;result=null;download\.disabled=true;run\.disabled=processing\|\|!source/);
- assert.match(compressor,/const selectedSource=source;const settings=\{quality:quality\.value,width:width\.value,format:format\.value\}/);
+ assert.match(compressor,/const selectedSource=source;let settings;try\{settings=\{quality:quality\.value,width:width\.value,format:format\.value\}/);
 });
 
 test("PDF conversion and split tools invalidate stale results when options change",()=>{
