@@ -1,5 +1,6 @@
 import {downloadBlob} from "../core/download-manager.js";
 import {validateFiles,formatBytes} from "../core/file-manager.js";
+import {loadPdfDocument} from "../core/pdf-loader.js";
 
 export const PDF_MERGER_LIMITS=Object.freeze({maxFiles:30,maxBytes:100*1024*1024,maxPages:500,previewPages:100,previewWorkers:3});
 export function validatePdfSelection(fileList){
@@ -100,9 +101,7 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
  try{
   for(let fileIndex=0;fileIndex<files.length;fileIndex++){
    const file=files[fileIndex];checkAbort(signal);
-   const task=getDocument({data:await file.arrayBuffer()});
-   let doc;
-   try{doc=await task.promise}catch(error){try{await task.destroy()}catch{}throw error}
+   const doc=await loadPdfDocument(file,getDocument,signal,"This PDF preview could not be opened. It may be damaged or password-protected.");
    documents.push(doc);
    for(let page=1;page<=doc.numPages&&queue.length<PDF_MERGER_LIMITS.previewPages;page++)queue.push({doc,page,fileName:file.name,file,fileIndex});
    if(queue.length>=PDF_MERGER_LIMITS.previewPages)break;
