@@ -72,7 +72,7 @@ test("Split PDF enforces final ZIP archive size and bounded page preview allocat
  const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");
  assert.match(source,/if\(blob\.size>SPLIT_PDF_LIMITS\.maxOutputBytes\)/);
  assert.match(source,/maxPreviewPixels:20_000_000,maxPreviewPagePixels:350_000/);
- assert.match(source,/totalPreviewPixels\+=dimensions\.pixels;if\(totalPreviewPixels>SPLIT_PDF_LIMITS\.maxPreviewPixels\)/);
+ assert.match(source,/if\(totalPreviewPixels\+dimensions\.pixels>SPLIT_PDF_LIMITS\.maxPreviewPixels\)\{previewLimited=true;break\}/);assert.match(source,/You can still split all pages by entering page ranges/);
 });
 test("Split PDF clears picker value to allow selecting the same file again",()=>{
  const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");
@@ -103,4 +103,11 @@ test("Split PDF respects an already-aborted signal",async()=>{
  const file=new Blob([bytes],{type:"application/pdf"});Object.defineProperty(file,"name",{value:"source.pdf"});
  const controller=new AbortController();controller.abort();
  await assert.rejects(()=>splitPdfFile(file,{signal:controller.signal}),error=>error.name==="AbortError");
+});
+
+test("Split PDF preview cap does not block conversion of the full document",()=>{
+ const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");
+ assert.match(source,/previewLimited=true;break/);
+ assert.match(source,/if\(previewLimited\)\{const message=document\.createElement\("p"\)/);
+ assert.doesNotMatch(source,/Page previews exceed the 20 MP preview limit/);
 });
