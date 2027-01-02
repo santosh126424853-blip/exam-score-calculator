@@ -12,6 +12,7 @@ const mobileNav=document.querySelector("#mobile-nav");
 let activeCategory="all";
 let activeToolCleanup=null;
 let routeVersion=0;
+let hasRenderedRoute=false;
 
 const toolIconPaths=Object.freeze({"score-check":"M9 12l2 2 4-4 M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z","image-resize":"M4 4h16v16H4z M8 9h.01 M20 15l-5-5-7 7","pdf-merge":"M7 3h7l4 4v14H7z M14 3v5h5 M4 8v13 M2 10l2-2 2 2","pdf-compress":"M7 3h7l4 4v14H7z M14 3v5h5 M10 13h4 M12 11v4 M10 13l2-2 2 2","image-pdf":"M4 4h10l6 6v10H4z M14 4v6h6 M8 15l2-2 2 2 2-2 2 2","pdf-image":"M7 3h7l4 4v14H7z M14 3v5h5 M9 15l2-2 2 2 2-2","pdf-split":"M7 3h10v18H7z M10 8h4 M10 12h4 M10 16h4 M4 8v8 M2 10l2-2 2 2 M2 14l2 2 2-2","image-compress":"M4 4h16v16H4z M8 9h.01 M20 15l-5-5-7 7 M2 2l4 4 M2 2v4 M2 2h4","age-calendar":"M7 3v4 M17 3v4 M4 7h16v14H4z M4 11h16 M12 14v3l2 1","typing-keyboard":"M3 6h18v12H3z M7 10h.01 M11 10h.01 M15 10h.01 M19 10h.01 M7 14h.01 M11 14h.01 M15 14h.01 M19 14h.01 M9 16h6","qr-code":"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h2v2h-2z M18 14h2v2h-2z M14 18h2v2h-2z M18 18h2v2h-2z","gst-percent":"M19 5L5 19 M7 7h.01 M17 17h.01 M5 5h4v4H5z M15 15h4v4h-4z","emi-calculator":"M5 3h14v18H5z M8 7h8 M8 11h2 M14 11h2 M8 15h2 M14 15h2 M8 18h8","percentage":"M4 4h16v16H4z M8 16l8-8 M8 8h.01 M16 16h.01","word-counter":"M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h5"});
 function card(tool){
@@ -52,13 +53,22 @@ function disposeActiveTool(){
 function isPlainPrimaryClick(event,link){
  return !event.defaultPrevented&&event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&(!link.target||link.target==="_self")&&!link.hasAttribute("download");
 }
+function focusRouteHeading(shouldFocus){
+ if(!shouldFocus)return;
+ const heading=document.querySelector("#route-view h1")||document.querySelector("#home-hero h1");
+ if(!heading)return;
+ heading.setAttribute("tabindex","-1");
+ heading.focus({preventScroll:true});
+}
 function renderRoute(path){
+ const shouldFocus=hasRenderedRoute;
+ hasRenderedRoute=true;
  const thisRoute=++routeVersion;
  document.querySelector("#route-prerender")?.remove();
  disposeActiveTool();
  const tool=tools.find(t=>t.path===path);
  const hero=document.querySelector("#home-hero"),section=document.querySelector("#tools"),privacy=document.querySelector(".privacy-strip");
- if(path==="/"||path==="/index.html"){hero.hidden=false;section.hidden=false;privacy.hidden=false;document.querySelector("#route-view")?.remove();setPageMetadata("ExamGati — Free Online Tools","Free browser-based PDF, image and everyday utility tools.");return}
+ if(path==="/"||path==="/index.html"){hero.hidden=false;section.hidden=false;privacy.hidden=false;document.querySelector("#route-view")?.remove();setPageMetadata("ExamGati — Free Online Tools","Free browser-based PDF, image and everyday utility tools.");focusRouteHeading(shouldFocus);return}
  hero.hidden=true;section.hidden=true;privacy.hidden=true;
  let view=document.querySelector("#route-view");if(!view){view=document.createElement("section");view.id="route-view";document.querySelector("main").prepend(view)}
  if(path==="/privacy-policy"){
@@ -76,9 +86,9 @@ function renderRoute(path){
   ];
   view.append(back,h,updated,intro);
   for(const [title,body] of sections){const section=document.createElement("section");section.className="policy-section";const heading=document.createElement("h2");heading.textContent=title;const paragraph=document.createElement("p");paragraph.textContent=body;section.append(heading,paragraph);view.append(section)}
-  setPageMetadata("Privacy Policy — ExamGati","Learn how ExamGati handles files and information when you use its browser-based tools.");return;
+  setPageMetadata("Privacy Policy — ExamGati","Learn how ExamGati handles files and information when you use its browser-based tools.");focusRouteHeading(shouldFocus);return;
  }
- if(!tool){view.className="tool-page not-found";view.innerHTML='<h1>Page not found</h1><p>The page you are looking for does not exist.</p><a class="primary-button" href="/" data-route="/">Back to home</a>';setPageMetadata("Page not found — ExamGati");return}
+ if(!tool){view.className="tool-page not-found";view.innerHTML='<h1>Page not found</h1><p>The page you are looking for does not exist.</p><a class="primary-button" href="/" data-route="/">Back to home</a>';setPageMetadata("Page not found — ExamGati");focusRouteHeading(shouldFocus);return}
  view.className="tool-page";view.replaceChildren();
  const category=categories.find(item=>item.id===tool.category);
  const intro=document.createElement("div");intro.className="tool-page-heading";
@@ -129,6 +139,7 @@ function renderRoute(path){
  }else{
   const note=document.createElement("div");note.className="tool-note";note.textContent="This tool is being built on the new ExamGati processing engine. It will be marked ready only after functionality and edge-case tests pass.";workspace.append(note);
  }
+ focusRouteHeading(shouldFocus);
 }
 const router=createRouter(renderRoute);
 document.addEventListener("click",e=>{
