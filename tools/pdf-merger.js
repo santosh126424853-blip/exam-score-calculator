@@ -36,10 +36,8 @@ export function shouldInsertAfterPage(sourceRect,targetRect,clientX,clientY){
 }
 function checkAbort(signal){if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError")}
 export async function mergePdfFiles(files,{signal,pageOrder=[]}={}){
- const selected=Array.from(files||[]);
- if(!selected.length)throw new Error("Choose at least one PDF file.");
- if(selected.length>PDF_MERGER_LIMITS.maxFiles)throw new RangeError("Choose up to 30 PDF files.");
- if(selected.reduce((sum,file)=>sum+file.size,0)>PDF_MERGER_LIMITS.maxBytes)throw new RangeError("The combined input size must be 100 MB or less.");
+ const selected=validatePdfSelection(files);
+ if(selected.some(file=>typeof file.arrayBuffer!=="function"))throw new TypeError("One or more selected files cannot be read by this browser.");
  const {PDFDocument}=await import("../vendor/pdf-lib.esm.min.js");
  const output=await PDFDocument.create(),sources=[];let pageCount=0;
  try{
@@ -94,7 +92,7 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
  const documents=[];
  const queue=[];
- const tiles=[];
+ const tiles=[];let totalPages=0;
  const renderTasks=new Set();
  const cancelRenders=()=>{for(const task of renderTasks)task.cancel?.()};
  signal.addEventListener("abort",cancelRenders);
@@ -102,7 +100,7 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
   for(let fileIndex=0;fileIndex<files.length;fileIndex++){
    const file=files[fileIndex];checkAbort(signal);
    const doc=await loadPdfDocument(file,getDocument,signal,"This PDF preview could not be opened. It may be damaged or password-protected.");
-   documents.push(doc);
+   documents.push(doc);totalPages+=doc.numPages;
    for(let page=1;page<=doc.numPages&&queue.length<PDF_MERGER_LIMITS.previewPages;page++)queue.push({doc,page,fileName:file.name,file,fileIndex});
    if(queue.length>=PDF_MERGER_LIMITS.previewPages)break;
   }
@@ -147,7 +145,7 @@ async function renderPdfPreviews(files,host,signal,onPageOrder){
   checkAbort(signal);
   for(const tile of tiles)if(tile)host.append(tile);
   syncPdfPageMoveControls(host);
-  return queue.length;
+  return {previewed:queue.length,total:totalPages};
  }finally{
   signal.removeEventListener("abort",cancelRenders);
   cancelRenders();
@@ -215,6 +213,9 @@ export function mountPdfMerger(container){
  drop.append(dropTitle,dropHint,picker);
  const list=document.createElement("ol");list.className="pdf-merge-list";list.setAttribute("aria-label","PDF file order");
  const previewTitle=document.createElement("h2");previewTitle.className="pdf-merge-preview-title";previewTitle.textContent="Page preview · Drag pages to reorder · Click to zoom";
+ const fileActions=document.createElement("div");fileActions.className="pdf-merge-file-actions";
+ const sortFiles=document.createElement("button");sortFiles.type="button";sortFiles.className="secondary-button";sortFiles.textContent="Sort files A–Z";
+ const clearFiles=document.createElement("button");clearFiles.type="button";clearFiles.className="secondary-button";clearFiles.textContent="Clear all";fileActions.append(sortFiles,clearFiles);
  const previews=document.createElement("div");previews.className="pdf-merge-previews";
  const actions=document.createElement("div");actions.className="pdf-merge-actions";
  const merge=document.createElement("button");merge.type="button";merge.className="primary-button";merge.textContent="Merge PDFs";merge.disabled=true;
@@ -222,7 +223,7 @@ export function mountPdfMerger(container){
  const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary-button";cancel.textContent="Cancel merge";cancel.hidden=true;
  const status=document.createElement("p");status.className="pdf-merge-status";status.setAttribute("role","status");
  const error=document.createElement("p");error.className="pdf-merge-error";error.setAttribute("role","alert");
- actions.append(merge,cancel,download);root.append(drop,list,previewTitle,previews,actions,status,error);container.replaceChildren(root);
+ actions.append(merge,cancel,download);root.append(drop,fileActions,list,previewTitle,previews,actions,status,error);container.replaceChildren(root);
  let files=[],result=null,dragIndex=-1,controller=null,previewController=null,revision=0,pageOrder=[],processing=false,mergeTask=null;const previewTasks=new Set();
  function clearResult(){result=null;download.disabled=true}
  function drawList(){
@@ -235,8 +236,9 @@ export function mountPdfMerger(container){
    const move=document.createElement("div");move.className="pdf-merge-move";
    const up=document.createElement("button");up.type="button";up.textContent="↑";up.disabled=index===0;up.setAttribute("aria-label","Move "+file.name+" up");
    const down=document.createElement("button");down.type="button";down.textContent="↓";down.disabled=index===files.length-1;down.setAttribute("aria-label","Move "+file.name+" down");
-   up.addEventListener("click",()=>moveFile(index,index-1));down.addEventListener("click",()=>moveFile(index,index+1));
-   move.append(up,down);item.append(grip,name,size,move);
+   const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";remove.className="pdf-merge-remove";remove.setAttribute("aria-label","Remove "+file.name);
+   up.addEventListener("click",()=>moveFile(index,index-1));down.addEventListener("click",()=>moveFile(index,index+1));remove.addEventListener("click",()=>removeFile(index));
+   move.append(up,down,remove);item.append(grip,name,size,move);
    item.addEventListener("dragstart",event=>{dragIndex=index;event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",String(index));item.classList.add("is-dragging")});
    item.addEventListener("dragend",()=>{dragIndex=-1;item.classList.remove("is-dragging");list.querySelectorAll(".is-over").forEach(el=>el.classList.remove("is-over"))});
    item.addEventListener("dragover",event=>{event.preventDefault();item.classList.add("is-over")});
@@ -250,7 +252,7 @@ export function mountPdfMerger(container){
  function renderPreviews(){
   const current=++revision;previewController?.abort();previewController=new AbortController();previews.replaceChildren();if(!files.length)return;
   status.textContent="Preparing page previews…";
-  const task=renderPdfPreviews(files,previews,previewController.signal,(order,message)=>{if(message){status.textContent=message;return}revision++;controller?.abort();cancel.hidden=true;pageOrder=order;clearResult();merge.disabled=processing||files.length<2;status.textContent="Page order updated. Merge again to apply it."}).then(count=>{if(current===revision)status.textContent=count+" page preview"+(count===1?"":"s")+" ready"+(count===PDF_MERGER_LIMITS.previewPages?" · Preview limited to first 100 pages":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted){previews.replaceChildren();status.textContent="Page previews unavailable for one or more files. You can still merge them."}}).finally(()=>previewTasks.delete(task));previewTasks.add(task);return task;
+  const task=renderPdfPreviews(files,previews,previewController.signal,(order,message)=>{if(message){status.textContent=message;return}revision++;controller?.abort();cancel.hidden=true;pageOrder=order;clearResult();merge.disabled=processing||files.length<2;status.textContent="Page order updated. Merge again to apply it."}).then(summary=>{if(current===revision)status.textContent=summary.previewed+" of "+summary.total+" pages previewed"+(summary.total>summary.previewed?" · Preview limited to first 100 pages; all pages will still be merged":"")}).catch(e=>{if(current===revision&&!previewController.signal.aborted){previews.replaceChildren();status.textContent="Page previews unavailable for one or more files. You can still merge them."}}).finally(()=>previewTasks.delete(task));previewTasks.add(task);return task;
  }
  async function acceptSelection(input){
   controller?.abort();previewController?.abort();const selection=++revision;pageOrder=[];clearResult();error.textContent="";status.textContent="Updating PDF selection…";
