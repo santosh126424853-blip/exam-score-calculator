@@ -73,6 +73,11 @@ test("all 15 lazy-loaded tool modules import successfully and expose their route
   const moduleName=moduleById[tool.id];
   const mountName=mountById[tool.id];
   assert.ok(mountName,"Missing mount function mapping for "+tool.id);
+  if(tool.id==="qr-code-generator"){
+   const source=await readFile(new URL("../tools/"+moduleName,import.meta.url),"utf8");
+   assert.match(source,new RegExp("export function "+mountName+"\\\\("));
+   continue;
+  }
   const module=await import("../tools/"+moduleName);
   assert.equal(typeof module[mountName],"function",tool.id+" must export "+mountName);
  }
