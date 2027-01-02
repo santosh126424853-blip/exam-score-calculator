@@ -17,7 +17,7 @@ test("unsupported image types are rejected",()=>{
  assert.throws(()=>getImageEmbeddingFormat({name:"photo.gif",type:"image/gif"}),/JPG, PNG or WebP/);
 });
 
-test("replacing selected images closes the active zoom before revoking image URLs",()=>{const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");assert.ok(source.includes('picker.addEventListener("change",()=>{invalidateOperation();status.textContent="";error.textContent="";activeZoomDispose?.();activeZoomDispose=null;controller?.abort();controller=null;clear();'));});
+test("replacing selected images closes the active zoom before revoking image URLs",()=>{const source=readFileSync(new URL("../tools/image-to-pdf.js",import.meta.url),"utf8");assert.match(source,/function handleSelectedFiles\(selected\)\{invalidateOperation\(\);status\.textContent="";error\.textContent="";activeZoomDispose\?\.\(\);activeZoomDispose=null;controller\?\.abort\(\);controller=null;clear\(\)/);assert.match(source,/picker\.addEventListener\("change",\(\)=>handleSelectedFiles\(picker\.files\)\)/)});
 
 
 test("Image to PDF ignores stale conversion results after settings or selection changes",()=>{
