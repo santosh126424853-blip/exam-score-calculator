@@ -3,7 +3,7 @@ import {validateFiles,formatBytes} from "../core/file-manager.js";
 import {createStoredZip} from "./pdf-to-jpg.js";
 import {loadPdfDocument} from "../core/pdf-loader.js";
 
-export const SPLIT_PDF_LIMITS=Object.freeze({maxBytes:80*1024*1024,maxPages:100,maxOutputBytes:120*1024*1024});
+export const SPLIT_PDF_LIMITS=Object.freeze({maxBytes:80*1024*1024,maxPages:100,maxOutputBytes:120*1024*1024,maxPreviewPixels:20_000_000,maxPreviewPagePixels:350_000});
 export function parseSplitRanges(input,totalPages){
  if(!Number.isInteger(totalPages)||totalPages<1||totalPages>SPLIT_PDF_LIMITS.maxPages)throw new RangeError("PDF page count is outside the supported range.");
  const value=String(input??"").trim();
@@ -25,9 +25,11 @@ export function splitGroups(totalPages,mode,rangeText){
  return parseSplitRanges(rangeText,totalPages);
 }
 export function validateSplitPdf(files){return validateFiles(files,{accept:["application/pdf"],maxCount:1,maxBytes:SPLIT_PDF_LIMITS.maxBytes})[0]}
+export function trackSplitOutputBytes(currentBytes,additionalBytes){if(!Number.isSafeInteger(currentBytes)||currentBytes<0||!Number.isSafeInteger(additionalBytes)||additionalBytes<0)throw new RangeError("Invalid split output size.");const total=currentBytes+additionalBytes;if(!Number.isSafeInteger(total)||total>SPLIT_PDF_LIMITS.maxOutputBytes)throw new RangeError("Split files exceed the 120 MB output limit.");return total}
+export function calculateSplitPreviewDimensions(width,height,maxPixels=SPLIT_PDF_LIMITS.maxPreviewPagePixels){if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0||!Number.isSafeInteger(maxPixels)||maxPixels<1)throw new RangeError("Invalid PDF preview dimensions.");const scale=Math.min(.22,Math.sqrt(maxPixels/(width*height)));const pixelWidth=Math.max(1,Math.floor(width*scale)),pixelHeight=Math.max(1,Math.floor(height*scale)),pixels=pixelWidth*pixelHeight;if(!Number.isSafeInteger(pixels)||pixels>maxPixels)throw new RangeError("PDF preview exceeds its pixel limit.");return {scale,width:pixelWidth,height:pixelHeight,pixels}}
 function checkAbort(signal){if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError")}
 export async function splitPdfFile(file,{mode="pages",ranges="",signal,onProgress}={}){
- if(!file||!Number.isFinite(file.size)||file.size>SPLIT_PDF_LIMITS.maxBytes)throw new RangeError("Choose one PDF up to 80 MB.");
+ validateSplitPdf([file]);
  const {PDFDocument}=await import("../vendor/pdf-lib.esm.min.js");
  checkAbort(signal);
  let source;
@@ -48,13 +50,13 @@ export async function splitPdfFile(file,{mode="pages",ranges="",signal,onProgres
   pages.forEach(page=>doc.addPage(page));
   const saved=await doc.save({useObjectStreams:true});
   checkAbort(signal);
-  outputBytes+=saved.byteLength;
-  if(outputBytes>SPLIT_PDF_LIMITS.maxOutputBytes)throw new RangeError("Split files exceed the 120 MB output limit.");
+  outputBytes=trackSplitOutputBytes(outputBytes,saved.byteLength);
   entries.push({name:"pages-"+String(group.start).padStart(3,"0")+"-"+String(group.end).padStart(3,"0")+".pdf",data:saved});
   onProgress?.({current:i+1,total:groups.length});
  }
  checkAbort(signal);
- return {blob:createStoredZip(entries),count:entries.length,totalPages:total,outputBytes};
+ const blob=createStoredZip(entries);if(blob.size>SPLIT_PDF_LIMITS.maxOutputBytes)throw new RangeError("The ZIP archive exceeds the 120 MB output limit.");
+ return {blob,count:entries.length,totalPages:total,outputBytes};
 }
 function syncSplitPageChecks(host,value,totalPages){
  let selected=new Set();
@@ -69,13 +71,16 @@ async function renderSplitPagePreviews(file,host,signal){
  const cancelRender=()=>activeRender?.cancel?.();
  signal.addEventListener("abort",cancelRender);
  try{
+  let totalPreviewPixels=0;
   for(let number=1;number<=doc.numPages;number++){
    if(signal.aborted)throw new DOMException("Preview cancelled.","AbortError");
    const page=await doc.getPage(number);
    try{
     if(signal.aborted)throw new DOMException("Preview cancelled.","AbortError");
-    const viewport=page.getViewport({scale:0.22});
-    const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
+    const base=page.getViewport({scale:1}),dimensions=calculateSplitPreviewDimensions(base.width,base.height);
+    const viewport=page.getViewport({scale:dimensions.scale});
+    totalPreviewPixels+=dimensions.pixels;if(totalPreviewPixels>SPLIT_PDF_LIMITS.maxPreviewPixels)throw new RangeError("Page previews exceed the 20 MP preview limit. Split conversion is still available; use fewer pages per selection or a smaller PDF.");
+    const canvas=document.createElement("canvas");canvas.width=dimensions.width;canvas.height=dimensions.height;
     const context=canvas.getContext("2d",{alpha:false});
     if(context){
      activeRender=page.render({canvasContext:context,viewport});
@@ -188,7 +193,7 @@ export function mountSplitPdf(container){
  };
  mode.addEventListener("change",updateMode);updateMode();
  picker.addEventListener("change",async()=>{
-  const selection=++selectionVersion;invalidate();error.textContent="";previewController?.abort();await activeSplitZoom?.();
+  const selection=++selectionVersion;picker.value="";invalidate();error.textContent="";previewController?.abort();await activeSplitZoom?.();
   if(selection!==selectionVersion)return;
   const oldPreview=previewDoc;previewDoc=null;await oldPreview?.destroy?.();
   if(selection!==selectionVersion)return;
@@ -208,7 +213,7 @@ export function mountSplitPdf(container){
  range.addEventListener("input",()=>{invalidate();if(previewDoc)syncSplitPageChecks(previews,range.value,previewDoc.numPages)});
  cancel.addEventListener("click",()=>{operationVersion++;controller?.abort();controller=null;cancel.hidden=true;run.disabled=processing||!file;status.textContent="Cancelled."});
  run.addEventListener("click",async()=>{
-  if(!file||processing)return;processing=true;controller?.abort();controller=new AbortController();const operation=++operationVersion;const selectedFile=file,selectedMode=mode.value,selectedRanges=range.value;result=null;download.disabled=true;error.textContent="";run.disabled=true;cancel.hidden=false;
+  if(!file||processing)return;processing=true;run.disabled=true;controller?.abort();controller=new AbortController();const operation=++operationVersion;const selectedFile=file,selectedMode=mode.value,selectedRanges=range.value;result=null;download.disabled=true;error.textContent="";run.disabled=true;cancel.hidden=false;
   try{const splitResult=await splitPdfFile(selectedFile,{mode:selectedMode,ranges:selectedRanges,signal:controller.signal,onProgress:({current,total})=>{if(operation===operationVersion)status.textContent="Creating PDF "+current+" of "+total+"…"}});if(operation!==operationVersion)return;result=splitResult;status.textContent=result.count+" PDF file"+(result.count===1?"":"s")+" ready · "+formatBytes(result.blob.size)+" ZIP.";download.disabled=false}
   catch(e){if(operation===operationVersion){if(e.name!=="AbortError")error.textContent=e.message;status.textContent=""}}
   finally{processing=false;if(operation===operationVersion)cancel.hidden=true;run.disabled=processing||!file}
