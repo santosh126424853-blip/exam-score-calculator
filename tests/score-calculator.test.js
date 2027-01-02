@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import { calculateScore, parseAnswerPairs, isPdfAnswerFile } from "../tools/score-calculator.js";
+import { calculateScore, parseAnswerPairs, isPdfAnswerFile, isSupportedAnswerFile } from "../tools/score-calculator.js";
 
 test("parses direct numbered answers",()=>{
  const parsed=parseAnswerPairs("1. A\n2. C\n3. D");
@@ -102,4 +102,23 @@ test("Score Calculator preserves AbortError when answer-key URL fetch is cancell
  const source=readFileSync(new URL("../tools/score-calculator.js",import.meta.url),"utf8");
  assert.ok(source.includes('if(signal?.aborted||error?.name==="AbortError")throw new DOMException("The operation was cancelled.","AbortError")'));
  assert.ok(source.includes("This website blocked browser access (CORS/login restriction)"));
+});
+
+test("accepts only supported answer-file MIME types or blank-MIME extensions",()=>{
+ assert.equal(isSupportedAnswerFile({type:"application/pdf",name:"key"}),true);
+ assert.equal(isSupportedAnswerFile({type:"text/plain",name:"key"}),true);
+ assert.equal(isSupportedAnswerFile({type:"text/html",name:"key"}),true);
+ assert.equal(isSupportedAnswerFile({type:"application/xhtml+xml",name:"key"}),true);
+ assert.equal(isSupportedAnswerFile({type:"",name:"answer.PDF"}),true);
+ assert.equal(isSupportedAnswerFile({type:"",name:"answer.html"}),true);
+ assert.equal(isSupportedAnswerFile({type:"",name:"answer.txt"}),true);
+ assert.equal(isSupportedAnswerFile({type:"image/png",name:"answer.png"}),false);
+ assert.equal(isSupportedAnswerFile({type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",name:"key.docx"}),false);
+ assert.equal(isSupportedAnswerFile({type:"application/octet-stream",name:"key.pdf"}),false);
+ assert.equal(isSupportedAnswerFile(null),false);
+});
+test("Score Calculator validates answer files and checks cancellation around text reads",()=>{
+ const source=readFileSync(new URL("../tools/score-calculator.js",import.meta.url),"utf8");
+ assert.match(source,/if\(!isSupportedAnswerFile\(file\)\) throw new Error\("Choose a PDF, HTML or TXT answer file\."\)/);
+ assert.match(source,/if\(signal\?\.aborted\) throw new DOMException\("The operation was cancelled\.","AbortError"\)/);
 });
