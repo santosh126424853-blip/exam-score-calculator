@@ -108,3 +108,13 @@ test("prerendered tool pages expose unique route content without duplicating the
  assert.ok(policy.includes("<title>Privacy Policy — ExamGati</title>"));
  assert.ok(policy.includes('id="route-prerender"'));
 });
+
+test("SPA route changes move keyboard focus to the new page heading",async()=>{
+ const app=await readFile(new URL("../app.js",import.meta.url),"utf8");
+ assert.match(app,/let hasRenderedRoute=false/);
+ assert.match(app,/function focusRouteHeading\(shouldFocus\)/);
+ assert.match(app,/heading\.setAttribute\("tabindex","-1"\)/);
+ assert.match(app,/heading\.focus\(\{preventScroll:true\}\)/);
+ assert.match(app,/focusRouteHeading\(shouldFocus\);return\}/);
+ assert.match(app,/focusRouteHeading\(shouldFocus\);\s*\n\}/);
+});
