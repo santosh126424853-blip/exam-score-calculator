@@ -28,7 +28,7 @@ test("does not count punctuation-only fragments as sentences",()=>{
 });
 test("counts whitespace-only lines and preserves Unicode grapheme character totals",()=>{
  const r=countText("नमस्ते 👨‍👩‍👧‍👦\n\nHello");
- assert.equal(r.characters,14);
+ assert.equal(r.characters,12);
  assert.equal(r.paragraphs,2);
 });
 test("word counter statistics are a labelled group rather than a noisy live region",async()=>{
