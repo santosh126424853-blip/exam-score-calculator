@@ -20,14 +20,14 @@ export function calculateEMI(principalValue,annualRateValue,yearsValue){
 }
 export function mountEMICalculator(container){
  const form=document.createElement("form");form.className="emi-tool";form.noValidate=true;
- const makeField=(id,title,placeholder)=>{const label=document.createElement("label");label.className="emi-field";label.htmlFor=id;label.append(document.createTextNode(title));const input=document.createElement("input");input.id=id;input.type="number";input.inputMode="decimal";input.min="0";input.step="any";input.placeholder=placeholder;input.required=true;label.append(input);form.append(label);return input};
- const principal=makeField("emi-principal","Loan amount (₹)","e.g. 500000");
- const rate=makeField("emi-rate","Annual interest rate (%)","e.g. 8.5");
- const years=makeField("emi-years","Loan tenure (years)","e.g. 5");
+ const makeField=(id,title,placeholder)=>{const label=document.createElement("label");label.className="emi-field";label.htmlFor=id;label.append(document.createTextNode(title));const input=document.createElement("input");input.id=id;input.type="number";input.inputMode="decimal";input.min="0";input.step="0.01";input.placeholder=placeholder;input.required=true;label.append(input);form.append(label);return input};
+ const principal=makeField("emi-principal","Loan amount (₹)","e.g. 500000");principal.max=String(MAX_AMOUNT);
+ const rate=makeField("emi-rate","Annual interest rate (%)","e.g. 8.5");rate.max="100";
+ const years=makeField("emi-years","Loan tenure (years)","e.g. 5");years.max="100";years.step="0.01";
  const submit=document.createElement("button");submit.type="submit";submit.className="primary-button";submit.textContent="Calculate EMI";
  const error=document.createElement("p");error.className="form-error";error.setAttribute("role","alert");
  const result=document.createElement("section");result.className="emi-result";result.setAttribute("aria-live","polite");
  form.addEventListener("input",()=>{error.textContent="";result.replaceChildren()});
  form.addEventListener("submit",e=>{e.preventDefault();error.textContent="";result.replaceChildren();try{const r=calculateEMI(principal.value,rate.value,years.value);const rows=[["Monthly EMI",r.emi],["Principal amount",r.principal],["Total interest",r.totalInterest],["Total payment",r.totalPayment],["Number of monthly payments",r.months]];rows.forEach(([name,value])=>{const row=document.createElement("div");row.className="emi-result-row";const label=document.createElement("span");label.textContent=name;const amount=document.createElement("strong");amount.textContent=name==="Number of monthly payments"?String(value):"₹"+value.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});row.append(label,amount);result.append(row)})}catch(err){error.textContent=err.message}});
- form.append(submit,error);container.replaceChildren(form,result);
+ const note=document.createElement("p");note.className="emi-calculation-note";note.textContent="Estimate assumes a fixed annual interest rate with monthly repayments. Processing fees, insurance, rate changes and lender-specific rounding are not included.";form.append(submit,error,note);container.replaceChildren(form,result);
 }
