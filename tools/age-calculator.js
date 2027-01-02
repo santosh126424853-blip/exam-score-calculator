@@ -17,9 +17,16 @@ function addMonthsClamped(date,months){
  const lastDay=utcDate(first.getUTCFullYear(),first.getUTCMonth()+2,0).getUTCDate();
  return utcDate(first.getUTCFullYear(),first.getUTCMonth()+1,Math.min(date.getUTCDate(),lastDay));
 }
+function normalizeDateInput(value){
+ if(!(value instanceof Date))return parseDDMMYYYY(value);
+ if(!Number.isFinite(value.getTime()))throw new Error("Enter valid dates.");
+ const year=value.getFullYear(),month=value.getMonth()+1,day=value.getDate();
+ if(year<1||year>9999||!isValidDate(year,month,day))throw new Error("Enter valid dates.");
+ return utcDate(year,month,day);
+}
 export function calculateAge(dateOfBirth,asOf=new Date()){
- const birth=dateOfBirth instanceof Date?utcDate(dateOfBirth.getUTCFullYear(),dateOfBirth.getUTCMonth()+1,dateOfBirth.getUTCDate()):parseDDMMYYYY(dateOfBirth);
- const today=asOf instanceof Date?utcDate(asOf.getFullYear(),asOf.getMonth()+1,asOf.getDate()):parseDDMMYYYY(asOf);
+ const birth=normalizeDateInput(dateOfBirth);
+ const today=normalizeDateInput(asOf);
  if(!Number.isFinite(birth.getTime())||!Number.isFinite(today.getTime()))throw new Error("Enter valid dates.");
  if(today<birth)throw new Error("Date of birth cannot be in the future.");
  let years=today.getUTCFullYear()-birth.getUTCFullYear();
@@ -44,8 +51,8 @@ function daysUntilNextBirthday(birth,today){
 export function mountAgeCalculator(container){
  const form=document.createElement("form");form.className="age-form";form.noValidate=true;
  const label=document.createElement("label");label.htmlFor="age-dob";label.textContent="Date of birth";
- const input=document.createElement("input");input.id="age-dob";input.name="dob";input.type="text";input.inputMode="numeric";input.placeholder="DD/MM/YYYY";input.autocomplete="bday";input.maxLength=10;input.required=true;
- const hint=document.createElement("small");hint.className="field-hint";hint.textContent="Use day/month/year, for example 09/08/2001.";
+ const input=document.createElement("input");input.id="age-dob";input.name="dob";input.type="text";input.inputMode="numeric";input.placeholder="DD/MM/YYYY";input.autocomplete="bday";input.maxLength=10;input.required=true;input.setAttribute("aria-describedby","age-dob-hint");input.autocapitalize="off";input.spellcheck=false;
+ const hint=document.createElement("small");hint.id="age-dob-hint";hint.className="field-hint";hint.textContent="Use day/month/year, for example 09/08/2001.";
  const submit=document.createElement("button");submit.className="primary-button";submit.type="submit";submit.textContent="Calculate age";
  const error=document.createElement("p");error.className="form-error";error.setAttribute("role","alert");
  const result=document.createElement("div");result.className="age-result";result.setAttribute("aria-live","polite");
@@ -58,7 +65,8 @@ export function mountAgeCalculator(container){
    const heading=document.createElement("h2");heading.textContent="Your age";
    const primary=document.createElement("p");primary.className="age-primary";primary.textContent=age.years+" years, "+age.months+" months, "+age.days+" days";
    const detail=document.createElement("p");detail.className="age-detail";detail.textContent="Next birthday in "+age.nextBirthdayDays+" days";
-   result.append(heading,primary,detail);
+   const total=document.createElement("p");total.className="age-detail";total.textContent="Total days lived: "+age.totalDays.toLocaleString();
+   result.append(heading,primary,detail,total);
   }catch(err){error.textContent=err.message}
  });
 }
