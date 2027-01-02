@@ -83,3 +83,12 @@ test("all 15 lazy-loaded tool modules import successfully and expose their route
  }
  assert.equal(Object.keys(mountById).length,tools.length);
 });
+
+test("Cloudflare Pages serves baseline browser security headers",async()=>{
+ const headers=await readFile(new URL("../_headers",import.meta.url),"utf8");
+ assert.match(headers,/^\/\*\s*$/m);
+ assert.match(headers,/X-Content-Type-Options:\s*nosniff/i);
+ assert.match(headers,/Referrer-Policy:\s*strict-origin-when-cross-origin/i);
+ assert.match(headers,/X-Frame-Options:\s*DENY/i);
+ assert.match(headers,/Permissions-Policy:\s*camera=\(\), microphone=\(\), geolocation=\(\)/i);
+});
