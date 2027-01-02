@@ -50,5 +50,5 @@ test("percentage UI retains full supported display precision and explains its ba
  const source=fs.readFileSync(new URL("../tools/percentage-calculator.js",import.meta.url),"utf8");
  assert.match(source,/maximumFractionDigits:8/);
  assert.match(source,/absolute original value as its baseline/);
- assert.match(source,/input.min=String(-MAX_VALUE);input.max=String(MAX_VALUE)/);
+ assert.ok(source.includes("input.min=String(-MAX_VALUE);input.max=String(MAX_VALUE)"));
 });
