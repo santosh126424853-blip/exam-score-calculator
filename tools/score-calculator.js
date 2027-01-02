@@ -24,6 +24,7 @@ export async function extractPdfText(file,getDocument,signal){
       const page=await pdf.getPage(number);
       try{
         const content=await page.getTextContent();
+        if(signal?.aborted)throw new DOMException("The operation was cancelled.","AbortError");
         pages.push((content.items||[]).map(item=>String(item.str||"")).join(" ").trim().split(/\s+/).join(" "));
       }finally{page.cleanup?.()}
     }
