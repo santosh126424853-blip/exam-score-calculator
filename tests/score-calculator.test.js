@@ -120,7 +120,7 @@ test("accepts only supported answer-file MIME types or blank-MIME extensions",()
 test("Score Calculator validates answer files and checks cancellation around text reads",()=>{
  const source=readFileSync(new URL("../tools/score-calculator.js",import.meta.url),"utf8");
  assert.match(source,/if\s*\(!isSupportedAnswerFile\(file\)\)\s*throw new Error\("Choose a PDF, HTML or TXT answer file\."\)/);
- assert.match(source,/if\(signal\?\.aborted\) throw new DOMException\("The operation was cancelled\.","AbortError"\)/);
+ assert.match(source,/if\s*\(signal\?\.aborted\)\s*throw new DOMException\("The operation was cancelled\.","AbortError"\)/);
 });
 
 test("PDF extraction preserves cancellation during the final page and cleans up",async()=>{
