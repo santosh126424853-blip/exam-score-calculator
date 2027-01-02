@@ -98,6 +98,11 @@ for (const page of routePages) {
   html = replaceRequired(html, '<meta name="twitter:title" content="ExamGati — Free Online Tools">', '<meta name="twitter:title" content="' + escapeHtml(page.title) + '">', "Twitter title");
   html = replaceRequired(html, '<meta name="twitter:description" content="Fast, free online PDF, image and exam utility tools. Process files in your browser without creating an account.">', '<meta name="twitter:description" content="' + escapeHtml(page.description) + '">', "Twitter description");
   html = replaceRequired(html, '<link rel="canonical" href="https://examgati.pages.dev/">', '<link rel="canonical" href="' + canonical + '">', "canonical URL");
+  // Keep the homepage shell out of the initial HTML for tool routes. The client router
+  // restores it when navigating back to the homepage after hydration.
+  html = replaceRequired(html, '<section class="hero" id="home-hero">', '<section class="hero" id="home-hero" hidden>', "homepage hero");
+  html = replaceRequired(html, '<section class="tools-section" id="tools">', '<section class="tools-section" id="tools" hidden>', "homepage tools section");
+  html = replaceRequired(html, '<section class="privacy-strip">', '<section class="privacy-strip" hidden>', "homepage privacy strip");
   html = replaceRequired(html, '<main id="main">', '<main id="main">' + prerender, "main content insertion point");
   const destination = path.join(root, page.path.slice(1), "index.html");
   await mkdir(path.dirname(destination), { recursive: true });
