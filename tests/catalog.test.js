@@ -177,7 +177,7 @@ test("download object URLs remain available long enough for slower browsers and 
  const source=readFileSync(new URL("../core/download-manager.js",import.meta.url),"utf8");
  assert.match(source,/if\(clicked\)window\.setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),60_000\)/);
  assert.match(source,/else URL\.revokeObjectURL\(url\)/);
- assert.match(source,/finally\{\s*link\.remove\(\)/);
+ assert.match(source,/finally\{\s*try\{link\.remove\(\)\}catch\{\}/);
 });
 
 test("Score Calculator aborts answer-key network requests when inputs change or tool closes",()=>{

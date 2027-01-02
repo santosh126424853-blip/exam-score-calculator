@@ -378,13 +378,3 @@
 .pdf-merge-page-controls .pdf-merge-drag-handle{touch-action:none;cursor:grab;user-select:none}.pdf-merge-page.is-dragging{opacity:.65;outline:2px dashed var(--blue);outline-offset:2px}.pdf-merge-page-controls .pdf-merge-drag-handle:active{cursor:grabbing}
 
 .image-to-pdf-drag-handle{touch-action:none;cursor:grab;user-select:none;min-width:34px}.image-to-pdf-item.is-dragging{opacity:.65;outline:2px dashed var(--blue);outline-offset:2px}.image-to-pdf-drag-handle:active{cursor:grabbing}
-
-/* Homepage category navigation lives in the header menu; keep one uninterrupted tool grid. */
-.tool-filter-row{display:none!important}
-.tools-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.tool-card{min-height:158px;border-radius:16px;box-shadow:0 2px 8px rgba(25,42,75,.025)}
-.tool-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(25,42,75,.09)}
-.tool-icon{width:43px;height:43px;border-radius:14px}
-@media(max-width:900px){.tools-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}}
-@media(max-width:680px){.tools-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.tool-card{min-height:148px;padding:15px}.tool-icon{width:39px;height:39px}}
-@media(max-width:360px){.tools-grid{gap:8px}.tool-card{min-height:140px;padding:12px}}
