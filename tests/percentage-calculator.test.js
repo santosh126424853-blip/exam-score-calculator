@@ -45,7 +45,7 @@ test("handles extremely small and large valid ratios without non-finite results"
  assert.equal(calculatePercentage("is-what",1e-10,1e15).value,1e-23);
  assert.throws(()=>calculatePercentage("is-what",1e15,1e-10),/supported range/);
 });
-test("percentage UI retains full supported display precision and explains its baseline",()=>{
+test("percentage UI retains full supported display precision and explains its baseline",async()=>{
  const fs=await import("node:fs");
  const source=fs.readFileSync(new URL("../tools/percentage-calculator.js",import.meta.url),"utf8");
  assert.match(source,/maximumFractionDigits:8/);
