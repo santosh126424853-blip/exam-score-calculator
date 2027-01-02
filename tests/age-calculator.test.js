@@ -38,3 +38,18 @@ test("rejects invalid Date objects instead of returning NaN age values",()=>{
  assert.throws(()=>calculateAge(new Date("invalid"),new Date("2026-01-01")),/valid dates/);
  assert.throws(()=>calculateAge("01/01/2000",new Date("invalid")),/valid dates/);
 });
+
+test("clamps month-end birthdays to the last valid day of the target month",()=>{
+ const february=calculateAge("31/01/2000","28/02/2024");
+ assert.deepEqual({years:february.years,months:february.months,days:february.days},{years:24,months:1,days:0});
+ const leapFebruary=calculateAge("31/01/2000","29/02/2024");
+ assert.deepEqual({years:leapFebruary.years,months:leapFebruary.months,days:leapFebruary.days},{years:24,months:1,days:1});
+ const september=calculateAge("31/08/2000","30/09/2024");
+ assert.deepEqual({years:september.years,months:september.months,days:september.days},{years:24,months:1,days:0});
+});
+test("keeps exact month anniversaries distinct from the following day",()=>{
+ const exact=calculateAge("15/04/2000","15/05/2024");
+ const next=calculateAge("15/04/2000","16/05/2024");
+ assert.deepEqual({years:exact.years,months:exact.months,days:exact.days},{years:24,months:1,days:0});
+ assert.deepEqual({years:next.years,months:next.months,days:next.days},{years:24,months:1,days:1});
+});
