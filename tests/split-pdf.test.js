@@ -44,3 +44,10 @@ test("Split PDF checks cancellation after copying and saving each output group",
 test("Split PDF preserves AbortError from file reads instead of reporting a damaged PDF",()=>{const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");assert.ok(source.includes('catch(error){if(error?.name==="AbortError")throw error;'))});
 
 test("Split PDF rejects conflicting MIME types but accepts blank browser MIME",()=>{assert.throws(()=>validateSplitPdf([{name:"fake.pdf",type:"text/plain",size:100}]),/Unsupported file type/);assert.equal(validateSplitPdf([{name:"scan.pdf",type:"",size:100}]).name,"scan.pdf")});
+
+test("Split PDF page previews use the shared abort-safe PDF loader",()=>{
+ const source=readFileSync(new URL("../tools/split-pdf.js",import.meta.url),"utf8");
+ assert.ok(source.includes('import {loadPdfDocument} from "../core/pdf-loader.js"'));
+ assert.ok(source.includes('loadPdfDocument(file,getDocument,signal,"This PDF preview could not be opened.'));
+ assert.ok(!source.includes("const task=getDocument({data:await file.arrayBuffer()})"));
+});

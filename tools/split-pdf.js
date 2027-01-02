@@ -1,6 +1,7 @@
 import {downloadBlob} from "../core/download-manager.js";
 import {validateFiles,formatBytes} from "../core/file-manager.js";
 import {createStoredZip} from "./pdf-to-jpg.js";
+import {loadPdfDocument} from "../core/pdf-loader.js";
 
 export const SPLIT_PDF_LIMITS=Object.freeze({maxBytes:80*1024*1024,maxPages:100,maxOutputBytes:120*1024*1024});
 export function parseSplitRanges(input,totalPages){
@@ -63,9 +64,7 @@ function syncSplitPageChecks(host,value,totalPages){
 async function renderSplitPagePreviews(file,host,signal){
  const {getDocument,GlobalWorkerOptions}=await import("../vendor/pdf.mjs");
  GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.mjs",import.meta.url).href;
- const task=getDocument({data:await file.arrayBuffer()});
- let doc;
- try{doc=await task.promise}catch(error){try{await task.destroy()}catch{}throw error}
+ const doc=await loadPdfDocument(file,getDocument,signal,"This PDF preview could not be opened. It may be damaged or password-protected.");
  let activeRender=null;
  const cancelRender=()=>activeRender?.cancel?.();
  signal.addEventListener("abort",cancelRender);
