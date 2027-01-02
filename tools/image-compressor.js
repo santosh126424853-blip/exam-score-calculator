@@ -19,7 +19,7 @@ export function validateCompressionOptions({quality,width,format}){
 }
 export async function compressImage(file,options){
  if(!(file instanceof Blob))throw new TypeError("Choose an image file first.");
- if(!["image/jpeg","image/png","image/webp"].includes(String(file.type||"").toLowerCase()))throw new TypeError("Choose a valid JPG, PNG or WebP image.");
+ const inputType=String(file.type||"").toLowerCase();if(inputType&&!["image/jpeg","image/png","image/webp"].includes(inputType))throw new TypeError("Choose a valid JPG, PNG or WebP image.");
  if(!Number.isFinite(file.size)||file.size<1)throw new RangeError("The selected image is empty or invalid.");
  if(file.size>MAX_INPUT_BYTES)throw new RangeError("Image must be 40 MB or smaller.");
  const settings=validateCompressionOptions(options);
