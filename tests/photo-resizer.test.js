@@ -35,3 +35,11 @@ test("exam presets and unsupported encoder fallback are explained in the UI",asy
  assert.ok(source.includes('blob.type!==format'));
  assert.ok(source.includes('Choose Fit inside or Fill and crop.'));
 });
+
+test("Photo resizer displays the resized output and revokes its object URL",async()=>{
+ const source=await (await import("node:fs/promises")).readFile(new URL("../tools/photo-resizer.js",import.meta.url),"utf8");
+ assert.ok(source.includes('resultPreview.className="photo-result-preview"'));
+ assert.ok(source.includes('resultImg.alt="Resized image preview"'));
+ assert.ok(source.includes('URL.revokeObjectURL(resultURL)'));
+ assert.ok(source.includes('if(resultURL)URL.revokeObjectURL(resultURL)'));
+});
