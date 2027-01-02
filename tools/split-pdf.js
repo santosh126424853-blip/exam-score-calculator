@@ -71,7 +71,7 @@ async function renderSplitPagePreviews(file,host,signal){
  const cancelRender=()=>activeRender?.cancel?.();
  signal.addEventListener("abort",cancelRender);
  try{
-  let totalPreviewPixels=0;
+  let totalPreviewPixels=0,previewLimited=false;
   for(let number=1;number<=doc.numPages;number++){
    if(signal.aborted)throw new DOMException("Preview cancelled.","AbortError");
    const page=await doc.getPage(number);
@@ -79,7 +79,7 @@ async function renderSplitPagePreviews(file,host,signal){
     if(signal.aborted)throw new DOMException("Preview cancelled.","AbortError");
     const base=page.getViewport({scale:1}),dimensions=calculateSplitPreviewDimensions(base.width,base.height);
     const viewport=page.getViewport({scale:dimensions.scale});
-    totalPreviewPixels+=dimensions.pixels;if(totalPreviewPixels>SPLIT_PDF_LIMITS.maxPreviewPixels)throw new RangeError("Page previews exceed the 20 MP preview limit. Split conversion is still available; use fewer pages per selection or a smaller PDF.");
+    if(totalPreviewPixels+dimensions.pixels>SPLIT_PDF_LIMITS.maxPreviewPixels){previewLimited=true;break}totalPreviewPixels+=dimensions.pixels;
     const canvas=document.createElement("canvas");canvas.width=dimensions.width;canvas.height=dimensions.height;
     const context=canvas.getContext("2d",{alpha:false});
     if(context){
@@ -98,6 +98,7 @@ async function renderSplitPagePreviews(file,host,signal){
     pickLabel.append(pick,pickText);tile.append(zoom,pickLabel);host.append(tile);
    }finally{page.cleanup?.()}
   }
+  if(previewLimited){const message=document.createElement("p");message.className="split-pdf-note";message.textContent="Preview limited to protect browser memory. You can still split all pages by entering page ranges.";host.append(message)}
   return doc;
  }catch(error){
   activeRender?.cancel?.();
