@@ -42,3 +42,20 @@ test("UPI amount rejects unsafe integer paise instead of rounding a large paymen
 });
 
 test("Email and Contact QR reject URI query and fragment injection in email fields",()=>{for(const email of ["a@example.com?cc=attacker@example.net","a@example.com#fragment","a@example.com&bcc=x@example.net"]){assert.throws(()=>buildQRPayload("email",{email}),/valid email address/);assert.throws(()=>buildQRPayload("contact",{name:"Asha",email}),/valid contact email/)}assert.match(buildQRPayload("email",{email:"student+exam@example.com"}),/^mailto:/)});
+
+test("QR payload size limit counts UTF-8 bytes rather than JavaScript characters",()=>{
+ assert.throws(()=>buildQRPayload("whatsapp",{phone:"+919876543210",message:"😀".repeat(501)}),/2,000 UTF-8 bytes/);
+ assert.match(buildQRPayload("whatsapp",{phone:"+919876543210",message:"नमस्ते"}),/^https:\/\/wa\.me\//);
+});
+test("QR download protects against stale asynchronous canvas callbacks",()=>{
+ const source=readFileSync(new URL("../tools/qr-generator-ui.js",import.meta.url),"utf8");
+ assert.match(source,/payloadAtRequest!==lastPayload\|\|!preview\.contains\(canvas\)/);
+ assert.match(source,/typeof canvas\.toBlob!=="function"/);
+ assert.match(source,/download\.disabled=true;error\.textContent=""/);
+});
+test("QR encoder handles supplementary Unicode code points as four-byte UTF-8",()=>{
+ const source=readFileSync(new URL("../vendor/qrcode.js",import.meta.url),"utf8");
+ assert.match(source,/this\.data\.codePointAt\(i\)/);
+ assert.match(source,/if \(code > 0xFFFF\) i\+\+/);
+ assert.match(source,/byteArray\[0\] = 0xF0/);
+});
