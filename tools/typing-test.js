@@ -13,7 +13,7 @@ const PASSAGE_BANK=Object.freeze([
  {id:"science",topic:"General Science",level:"medium",text:"Scientific investigation begins with observation and a question that can be tested. Researchers collect evidence, compare results and repeat experiments to check reliability. A useful explanation must agree with available evidence and remain open to revision when new findings emerge. This method is important in physics, chemistry, biology and everyday problem solving."}
 ]);
 export const TYPING_TEXT=PASSAGE_BANK[0].text;
-export const TYPING_DURATIONS=Object.freeze([60,120,300,600]);
+export const TYPING_DURATIONS=Object.freeze([60,120,300,600,900]);
 export const TYPING_TOPICS=Object.freeze(["All topics",...new Set(PASSAGE_BANK.map(p=>p.topic))]);
 export function getTypingPassage(level="medium",index=0){
  const pool=PASSAGE_BANK.filter(p=>level==="all"||p.level===level);
@@ -21,7 +21,7 @@ export function getTypingPassage(level="medium",index=0){
  return list[((Math.trunc(index)%list.length)+list.length)%list.length].text;
 }
 export function createTypingPassageQueue(duration=120,topic="All topics",random=Math.random,level="all",previousId=""){
- const count=({60:1,120:2,300:5,600:10})[duration]||2;
+ const count=({60:1,120:2,300:5,600:10,900:12})[duration]||2;
  const topicPool=PASSAGE_BANK.filter(p=>topic==="All topics"||p.topic===topic);
  const base=topicPool.length?topicPool:PASSAGE_BANK;
  const levelPool=level==="all"?base:base.filter(p=>p.level===level);
@@ -32,7 +32,7 @@ export function createTypingPassageQueue(duration=120,topic="All topics",random=
  return shuffled.slice(0,Math.min(count,shuffled.length));
 }
 export function scoreTypingPassage(target,typed){
- const expected=String(target),actual=String(typed);
+ const expected=String(target),actual=String(typed).replace(/\\s+$/,"");
  let correctCharacters=0,wrongCharacters=0;
  for(let i=0;i<actual.length;i++){if(i<expected.length&&actual[i]===expected[i])correctCharacters++;else wrongCharacters++}
  const typedWords=actual.trim()?actual.trim().split(/\s+/):[],targetWords=expected.trim()?expected.trim().split(/\s+/):[];
@@ -55,7 +55,7 @@ export function mountTypingTest(container){
  const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node};
  const wrap=el("section","typing-tool"),controls=el("div","typing-controls");
  const durationLabel=el("label","","Test duration"),durationSelect=el("select");durationSelect.setAttribute("aria-label","Test duration");
- [[60,"1 minute"],[120,"2 minutes"],[300,"5 minutes"],[600,"10 minutes"]].forEach(([v,l])=>{const o=el("option","",l);o.value=String(v);durationSelect.append(o)});
+ [[60,"1 minute"],[120,"2 minutes"],[300,"5 minutes"],[600,"10 minutes"],[900,"15 minutes"]].forEach(([v,l])=>{const o=el("option","",l);o.value=String(v);durationSelect.append(o)});
  const topicLabel=el("label","","Passage topic"),topicSelect=el("select");topicSelect.setAttribute("aria-label","Passage topic");
  TYPING_TOPICS.forEach(t=>{const o=el("option","",t);o.value=t;topicSelect.append(o)});
  const levelLabel=el("label","","Difficulty"),levelSelect=el("select");levelSelect.setAttribute("aria-label","Passage difficulty");
