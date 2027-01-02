@@ -110,7 +110,7 @@ test("PDF merge validates actual file types and readable file objects before loa
  await assert.rejects(()=>mergePdfFiles([{name:"fake.pdf",type:"text/plain",size:10,arrayBuffer:async()=>new ArrayBuffer(1)}]),/Unsupported file type/);
  await assert.rejects(()=>mergePdfFiles([{name:"no-reader.pdf",type:"application/pdf",size:10}]),/cannot be read by this browser/);
 });
-test("PDF Merger reports total pages when preview is capped and exposes file management controls",()=>{
+test("PDF Merger explains the preview cap and exposes file management controls",()=>{
  const source=readFileSync(new URL("../tools/pdf-merger.js",import.meta.url),"utf8");
  assert.match(source,/return \{previewed:queue\.length,total:totalPages\}/);
  assert.match(source,/summary\.previewed\+" of "\+summary\.total\+" pages previewed/);
